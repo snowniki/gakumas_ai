@@ -1,0 +1,17 @@
+﻿key,value,note
+name,H.I.F 本戦 ラウンド1,
+max_turn,9,9ターン
+trend_attr,Vo/Da/Vi,流行1/流行2/流行3 の属性(アイドルの審査基準。例は篠澤広)
+trend_turns,4/3/2,流行ごとのターン数(バランス型。突出型も 4/3/2)
+bonus_Vo,2500,Vo のスコアボーナス%(仮。試験前の画面の値を入れる)
+bonus_Da,2500,Da のスコアボーナス%(仮)
+bonus_Vi,2500,Vi のスコアボーナス%(仮)
+last_turn_trend1,1,最終ターンを流行1にする(要確認)
+start_hp,35,試験開始時の体力(仮。試験前に最大体力の50%回復した後の値)
+rating_percent,120,獲得点はスコア×1.2(切り捨て)
+start_motivation,6,カスタムPアイテムの試験開始時効果(やる気+6)
+start_good_impression,6,カスタムPアイテムの試験開始時効果(好印象+6)
+start_sleepy,0,山札に入っている眠気の枚数(本戦までに増えた分を入れる)
+fill_deck_to,22,H.I.F応援棒: 22枚に満たなければ基本カードを足す
+fill_cards,logic_059/logic_060/logic_066/logic_069,足す基本カード(やる気向けの4種から推定。要確認)
+max_hp,35,最大体力(仮。自分のアイドルの値にする)

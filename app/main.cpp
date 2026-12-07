@@ -1,5 +1,5 @@
 // ターミナルで自分が操作して試験を遊ぶ
-//   使い方: ./gakumas [シード値]
+//   使い方: ./gakumas [シード値] [デッキのcsv] [試験のcsv]
 //   gakumas_ai フォルダ(data/ がある場所)で実行する
 #include <iostream>
 #include <stdexcept>
@@ -14,11 +14,27 @@
 
 namespace {
 
-void print_state(const State& s, const Exam& exam) {
-    std::cout << "\n========== ターン " << s.turn << " / " << exam.max_turn << " ==========\n";
+const char* stance_name(Stance st) {
+    switch (st) {
+        case Stance::Strong1: return "強気";
+        case Stance::Strong2: return "強気2段階目";
+        case Stance::Conserve1: return "温存";
+        case Stance::Conserve2: return "温存2段階目";
+        case Stance::Relax: return "のんびり";
+        case Stance::Full: return "全力";
+        default: return "なし";
+    }
+}
+
+void print_state(const State& s) {
+    const Exam& exam = s.exam;
+    std::cout << "\n========== ターン " << s.turn << " / " << last_turn(s) << " " << turn_attr_name(s, s.turn)
+              << "(スコアボーナス " << current_bonus_percent(s) << "%) ==========\n";
     std::cout << "スコア " << s.score << "  体力 " << s.hp << "/" << exam.max_hp << "  元気 " << s.genki
               << "  好調 " << s.good_condition << "  絶好調 " << s.perfect_condition << "  集中 "
               << s.concentration << "\n";
+    std::cout << "好印象 " << s.good_impression << "  やる気 " << s.motivation << "  全力値 " << s.full_power
+              << "  指針 " << stance_name(s.stance) << "  保留 " << s.hold.size() << "枚\n";
     std::cout << "山札 " << s.deck.size() << "枚  捨て札 " << s.discard.size() << "枚  除外 "
               << s.exile.size() << "枚\n";
 }
@@ -35,16 +51,18 @@ int main(int argc, char** argv) {
 
         CardDb db = load_cards("data/cards.csv");
         load_effects("data/effects.csv", db);
-        std::vector<DeckCard> deck = load_deck("data/deck_sense_first.csv", db);
-        Exam exam = load_exam("data/exam_sample.csv");
+        set_card_pool(card_pool(db));
+        std::string deck_path = argc > 2 ? argv[2] : "data/deck_sense_first.csv";
+        std::vector<DeckCard> deck = load_deck(deck_path, db);
+        Exam exam = load_exam(argc > 3 ? argv[3] : "data/exam_sample.csv");
 
         Rng rng(seed);
         State s = init_state(deck, exam, rng);
         start_turn(s, rng);
         std::cout << "シード値: " << seed << "(同じ値を指定すると同じ展開を再現できます)\n";
 
-        while (!is_end(s, exam)) {
-            print_state(s, exam);
+        while (!is_end(s)) {
+            print_state(s);
             std::cout << "手札:\n";
             for (size_t i = 0; i < s.hand.size(); ++i) {
                 const DeckCard& c = s.cards[s.hand[i]];
@@ -64,17 +82,17 @@ int main(int argc, char** argv) {
             }
 
             if (choice == 0) {
-                step(s, Action::rest(), exam, rng);
+                step(s, PlayerAction::rest(), rng);
             } else if (choice >= 1 && choice <= static_cast<int>(s.hand.size()) &&
                        can_use(s, s.hand[choice - 1])) {
-                step(s, Action::use(s.hand[choice - 1]), exam, rng);
+                step(s, PlayerAction::use(s.hand[choice - 1]), rng);
             } else {
                 std::cout << "その番号は選べません\n";
             }
         }
 
         std::cout << "\n========== 試験終了 ==========\n";
-        std::cout << "最終スコア: " << s.score << "\n";
+        std::cout << "最終スコア: " << s.score << "  獲得点: " << rating_points(s) << "\n";
     } catch (const std::exception& e) {
         std::cerr << "エラー: " << e.what() << "\n";
         return 1;

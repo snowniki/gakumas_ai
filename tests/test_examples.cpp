@@ -34,11 +34,13 @@ struct Fixture {
     CardDb db;
     std::vector<DeckCard> deck;
     Exam exam;
+    mutable Rng rng{7};
 
     Fixture() {
         db = load_cards("data/cards.csv");
         load_effects("data/effects.csv", db);
         deck = load_deck("data/deck_sense_first.csv", db);
+        set_card_pool(card_pool(db));
         exam.max_turn = 8;
         exam.max_hp = 30;
         exam.start_hp = 30;
@@ -52,9 +54,32 @@ struct Fixture {
         throw std::runtime_error("デッキにないカード: " + name);
     }
 
+    // デッキに関係なく、名前で指定したカードを1枚だけ持った状態を作る
+    State state_with_any(const std::string& card_name, bool plus = false) const {
+        for (const auto& [id, def] : db) {
+            if (def.name != card_name) continue;
+            DeckCard c;
+            c.uid = 0;
+            c.card_id = id;
+            c.def = &def;
+            c.plus = plus;
+            State s;
+            s.exam = exam;
+            s.turn = 1;
+            s.hp = 30;
+            s.uses_left = 1;
+            s.cards.push_back(c);
+            s.hand.push_back(0);
+            return s;
+        }
+        throw std::runtime_error("cards.csv にないカード: " + card_name);
+    }
+
     // 指定したカードだけを手札に持った状態を作る
     State state_with(const std::string& card_name) const {
         State s;
+        s.exam = exam;
+        s.turn = 1;
         s.cards = deck;
         s.hp = 30;
         s.uses_left = 1;
@@ -77,14 +102,14 @@ int main() {
         std::cout << "design.md の確認用の例\n";
         {  // 例1
             State s = f.state_with("アピールの基本");
-            use_card(s, s.hand[0], f.exam);
+            use_card(s, s.hand[0], f.rng);
             check_eq(s.hp, 26, "例1 体力30・元気0でアピールの基本 → 体力26");
             check_eq(s.score, 9, "例1 スコア+9");
         }
         {  // 例2
             State s = f.state_with("アピールの基本");
             s.genki = 2;
-            use_card(s, s.hand[0], f.exam);
+            use_card(s, s.hand[0], f.rng);
             check_eq(s.genki, 0, "例2 元気2でアピールの基本 → 元気0");
             check_eq(s.hp, 28, "例2 体力28");
             check_eq(s.score, 9, "例2 スコア+9");
@@ -93,7 +118,7 @@ int main() {
             State s = f.state_with("ハイタッチ");
             s.good_condition = 2;
             s.concentration = 3;
-            use_card(s, s.hand[0], f.exam);
+            use_card(s, s.hand[0], f.rng);
             check_eq(s.score, 33, "例3 好調2・集中3でハイタッチ → スコア+33");
         }
         {  // 例3b(レッスンで確認済み)
@@ -101,7 +126,7 @@ int main() {
             s.good_condition = 10;
             s.perfect_condition = 4;
             s.concentration = 1;
-            use_card(s, s.hand[0], f.exam);
+            use_card(s, s.hand[0], f.rng);
             check_eq(s.score, 48, "例3b 好調10・絶好調4・集中1でハイタッチ → スコア+48");
         }
         {  // 例4
@@ -111,14 +136,14 @@ int main() {
         }
         {  // 例5
             State s = f.state_with("勢い任せ");
-            use_card(s, s.hand[0], f.exam);
+            use_card(s, s.hand[0], f.rng);
             check_eq(s.score, 6, "例5 好調0で勢い任せ → スコア+6");
             check_eq(s.concentration, 0, "例5 集中は増えない");
         }
         {  // 例6
             State s = f.state_with("勢い任せ");
             s.good_condition = 1;
-            use_card(s, s.hand[0], f.exam);
+            use_card(s, s.hand[0], f.rng);
             check_eq(s.score, 9, "例6 好調1で勢い任せ → スコア+9");
             check_eq(s.concentration, 3, "例6 集中+3");
         }
@@ -126,13 +151,13 @@ int main() {
             State s = f.state_with("試行錯誤");
             s.good_condition = 2;
             s.concentration = 1;
-            use_card(s, s.hand[0], f.exam);
+            use_card(s, s.hand[0], f.rng);
             check_eq(s.score, 28, "例7 好調2・集中1で試行錯誤 → スコア+28");
         }
         {  // 例8
             State s = f.state_with("アピールの基本");
             s.hp = 29;
-            rest(s, f.exam);
+            rest(s, f.rng);
             check_eq(s.hp, 30, "例8 体力29で休む → 体力30(最大体力を超えない)");
         }
 
@@ -140,22 +165,22 @@ int main() {
         {
             State s = f.state_with("表現の基本");
             int uid = s.hand[0];
-            use_card(s, uid, f.exam);
+            use_card(s, uid, f.rng);
             check(s.exile.size() == 1 && s.exile[0] == uid, "レッスン中1回のカードは除外へ");
         }
         {
             State s = f.state_with("アピールの基本");
             int uid = s.hand[0];
-            use_card(s, uid, f.exam);
+            use_card(s, uid, f.rng);
             check(s.discard.size() == 1 && s.discard[0] == uid, "それ以外のカードは捨て札へ");
         }
         {
             State s = f.state_with("振る舞いの基本");
-            use_card(s, s.hand[0], f.exam);
+            use_card(s, s.hand[0], f.rng);
             check_eq(s.good_condition, 2, "振る舞いの基本で好調2");
-            end_turn(s);
+            end_turn(s, f.rng);
             check_eq(s.good_condition, 2, "付いたターンの終了時には減らない(要確認)");
-            end_turn(s);
+            end_turn(s, f.rng);
             check_eq(s.good_condition, 1, "次のターンの終了時に1減る");
         }
         {
@@ -177,13 +202,114 @@ int main() {
             check(s.hand.size() == 3 && s.deck.size() == 9 && s.discard.empty(),
                   "山札が空なら捨て札をシャッフルして山札にする");
         }
+
+        std::cout << "ロジック・アノマリーの仕組み(仮のルール。要確認)\n";
+        {
+            State s = f.state_with_any("ファーストステップ");
+            s.genki = 0;
+            use_card(s, s.hand[0], f.rng);
+            check(s.genki > 0, "ファーストステップで元気が増える");
+        }
+        {
+            State s = f.state_with_any("アピールの基本");
+            s.good_impression = 5;
+            end_turn(s, f.rng);
+            check_eq(s.score, 5, "好印象5ならターン終了時にパラメータ+5");
+            check_eq(s.good_impression, 4, "そのあと好印象が1減る");
+        }
+        {
+            State s = f.state_with_any("アピールの基本");
+            s.full_power = 10;
+            s.turn = 0;
+            end_turn(s, f.rng);
+            start_turn(s, f.rng);
+            check(s.stance == Stance::Full, "全力値10でターン開始 → 全力");
+            check_eq(s.full_power, 0, "全力値を10消費");
+            end_turn(s, f.rng);
+            check(s.stance == Stance::None, "全力はそのターンの終了時に解除");
+        }
+        {
+            State s = f.state_with_any("アピールの基本");
+            s.stance = Stance::Strong1;
+            check_eq(calc_param(s, 9), 18, "強気はパラメータ2倍");
+            s.stance = Stance::Full;
+            check_eq(calc_param(s, 9), 27, "全力はパラメータ3倍");
+        }
+        {
+            Rng rng(3);
+            State s = init_state(f.deck, f.exam, rng);
+            start_turn(s, rng);
+            std::string err = check_invariants(s);
+            check(err.empty(), "初期状態でカードの重複・紛失がない", err);
+        }
+
+        std::cout << "カスタマイズと H.I.F\n";
+        {
+            std::vector<DeckCard> hdeck = load_deck("data/deck_logic_motivation_sample.csv", f.db);
+            check_eq(static_cast<int>(hdeck.size()), 22, "やる気サンプルデッキは22枚");
+            const DeckCard* todoite = nullptr;
+            for (const DeckCard& c : hdeck) {
+                if (c.def->name == "届いて!") todoite = &c;
+            }
+            check(todoite && todoite->version().text.find("500%") != std::string::npos,
+                  "届いて!+ を元気分パラメータ+でカスタマイズすると 500%");
+            State s;
+            s.exam = f.exam;
+            s.turn = 1;
+            s.hp = 30;
+            s.uses_left = 1;
+            s.cards = hdeck;
+            s.hand.push_back(todoite->uid);
+            s.genki = 10;
+            use_card(s, todoite->uid, f.rng);
+            check_eq(s.score, 50, "元気10で届いて!+[カスタム] → スコア+50");
+            check_eq(s.genki, 0, "元気は0になる");
+
+            Exam ex = load_exam("data/exam_hif_round1.csv");
+            ex.trend_bonus = {2000, 1500, 1000};
+            Rng rng(5);
+            State h = init_state(hdeck, ex, rng);
+            check_eq(h.motivation, 6, "H.I.F ラウンド1はやる気6から始まる");
+            check_eq(h.good_impression, 6, "好印象6から始まる");
+            check_eq(static_cast<int>(h.turn_trend.size()), 9, "9ターン分の属性が決まる");
+            int cnt[3] = {0, 0, 0};
+            for (int t : h.turn_trend) ++cnt[t];
+            check(cnt[0] == 4 && cnt[1] == 3 && cnt[2] == 2, "流行ごとのターン数は 4/3/2");
+            check_eq(h.turn_trend.back(), 0, "最終ターンは流行1(要確認)");
+            start_turn(h, rng);
+            bool wakuwaku = false;
+            for (int uid : h.hand) {
+                if (h.cards[uid].def->name == "ワクワクが止まらない") wakuwaku = true;
+            }
+            check(wakuwaku, "開始時手札に入るカスタマイズで、ワクワクが止まらないが1ターン目の手札にある");
+            h.turn_trend[0] = 1;  // 1ターン目を流行2(1500%)にして好印象のスコアを確かめる
+            int before = h.score;
+            end_turn(h, rng);
+            check_eq(h.score - before, 90, "好印象6 × 1500% → ターン終了時にスコア+90");
+            h.score = 1001;
+            check_eq(static_cast<int>(rating_points(h)), 1201, "ラウンド1の獲得点はスコア×1.2(切り捨て)");
+
+            Exam fill = ex;
+            std::vector<DeckCard> small(hdeck.begin(), hdeck.begin() + 15);
+            State fs = init_state(small, fill, rng);
+            check_eq(static_cast<int>(fs.cards.size()), 22, "15枚のデッキは応援棒で22枚になる");
+        }
+        {
+            State s = f.state_with_any("アピールの基本");
+            s.cards[0].hif = HifAbility::Uses;
+            s.cards[0].hif_left = 2;
+            s.genki = 10;
+            use_card(s, 0, f.rng);
+            check_eq(s.uses_left, 1, "HIFアビリティ(使用数追加)でもう1枚使える");
+            check_eq(s.cards[0].hif_left, 1, "残り1回");
+        }
         {  // 最後まで休み続けても止まらないこと
             Rng rng(42);
             State s = init_state(f.deck, f.exam, rng);
             start_turn(s, rng);
             int guard = 0;
-            while (!is_end(s, f.exam) && guard++ < 100) step(s, Action::rest(), f.exam, rng);
-            check(is_end(s, f.exam) && s.turn == f.exam.max_turn + 1, "8ターンで試験が終わる");
+            while (!is_end(s) && guard++ < 100) step(s, PlayerAction::rest(), rng);
+            check(is_end(s) && s.turn == f.exam.max_turn + 1, "8ターンで試験が終わる");
         }
     } catch (const std::exception& e) {
         std::cout << "エラー: " << e.what() << "\n";

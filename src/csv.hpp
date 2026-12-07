@@ -18,6 +18,10 @@ struct CsvTable {
     int column(const std::string& name) const;
     // row の name 列の値を返す
     const std::string& get(const CsvRow& row, const std::string& name) const;
+    // 列があるか
+    bool has(const std::string& name) const;
+    // 列があれば値、なければ空文字
+    std::string get_or(const CsvRow& row, const std::string& name) const;
     // エラーメッセージの頭に「ファイル名:行番号」を付ける
     std::string where(const CsvRow& row) const;
 };

@@ -87,3 +87,14 @@ CsvTable read_csv(const std::string& path) {
     if (table.header.empty()) throw std::runtime_error(path + ": 中身が空です");
     return table;
 }
+
+bool CsvTable::has(const std::string& name) const {
+    for (const std::string& h : header) {
+        if (h == name) return true;
+    }
+    return false;
+}
+
+std::string CsvTable::get_or(const CsvRow& row, const std::string& name) const {
+    return has(name) ? get(row, name) : std::string();
+}

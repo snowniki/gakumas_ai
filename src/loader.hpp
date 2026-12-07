@@ -17,5 +17,9 @@ CardDb load_cards(const std::string& path);
 void load_effects(const std::string& path, CardDb& db);
 // 3. デッキの csv を読み、枚数分の DeckCard を作る
 std::vector<DeckCard> load_deck(const std::string& path, const CardDb& db);
+// 生成効果で使うカードの一覧(set_card_pool に渡す)
+std::vector<const CardDef*> card_pool(const CardDb& db);
+// デッキの custom 列を、variants.csv のキーと同じ形にそろえる
+std::string normalize_variant(const std::string& spec);
 // 試験の設定(key,value 形式)を読む
 Exam load_exam(const std::string& path);

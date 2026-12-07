@@ -5,3 +5,5 @@ gakumas
 test_examples
 server
 build/
+simulate
+__pycache__/

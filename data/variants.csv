@@ -1,0 +1,10 @@
+id,name,plus,variant,cost_type,cost,effect
+free_001,テレビ出演,yes,uses_add:1,normal,1,元気+5・消費体力減少5ターン・スキルカード使用数追加+1
+free_006,アイドル宣言,yes,genki_add:1,normal,0,スキルカード使用数追加+1・スキルカードを2枚引く・消費体力減少1ターン・元気+4
+free_022,紅葉ランニング,yes,genki_add:1,normal,0,低下状態無効1回・スキルカードを2枚引く・スキルカード使用数追加+1・元気+4
+logic_008,届いて!,yes,genki_param:1,hp,1,元気が7以上の場合使用可・元気の500%分パラメータ上昇させ元気を0にする
+logic_012,せのびの魔法,yes,genki_add:1,hp,3,以降3ターンの間ターン開始時元気+2・4ターン後元気の280%分パラメータ上昇・元気+4
+logic_026,きらきら紙吹雪,yes,genki_param:2,motivation,2,元気の170%分パラメータ上昇・次のターンスキルカードを2枚引く
+logic_027,あふれる思い出,yes,motivation_up:2,normal,3,元気+4・やる気+9
+logic_031,ワクワクが止まらない,yes,motivation_up:1;start_in_hand:1,normal,3,やる気+6・以降メンタルスキルカード使用時やる気+1・レッスン開始時手札に入る
+logic_036,ゆめみごこち,yes,cost_down:1,good_impression,0,やる気+5・スキルカード使用数追加+1

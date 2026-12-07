@@ -2,28 +2,111 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <string>
 
 namespace {
 
-// 正の整数どうしの割り算を切り上げる
-int ceil_div(int a, int b) { return (a + b - 1) / b; }
+// 生成・ランダム生成で使うカードの一覧
+std::vector<const CardDef*> g_pool;
 
-bool satisfies(const State& s, Condition c) {
-    switch (c) {
-        case Condition::None: return true;
-        case Condition::GoodCondition: return s.good_condition > 0;
+constexpr int kMaxDepth = 12;  // トリガーの連鎖が止まらなくならないための上限
+
+long long ceil_div(long long a, long long b) {
+    if (a <= 0) return 0;
+    return (a + b - 1) / b;
+}
+
+int buff_sum(const State& s, int kind) {
+    int sum = 0;
+    for (const Buff& b : s.buffs) {
+        if (b.kind == kind) sum += b.value;
+    }
+    return sum;
+}
+
+int remaining_turns(const State& s) { return last_turn(s) - s.turn + 1; }
+
+bool is_strong(Stance st) { return st == Stance::Strong1 || st == Stance::Strong2; }
+bool is_conserve(Stance st) { return st == Stance::Conserve1 || st == Stance::Conserve2; }
+
+int stance_mult_permille(const State& s) {
+    switch (s.stance) {
+        case Stance::Full: return static_cast<int>(3000LL * (100 + buff_sum(s, kFullStrength)) / 100);
+        case Stance::Strong2: return 2500;
+        case Stance::Strong1: return 2000;
+        case Stance::Conserve1: return 500;
+        case Stance::Conserve2: return 250;
+        case Stance::Relax: return 0;
+        default: return 1000;
+    }
+}
+
+int trouble_count(const State& s) {
+    int n = 0;
+    for (const auto* zone : {&s.deck, &s.hand, &s.discard, &s.hold}) {
+        for (int uid : *zone) {
+            if (s.cards[uid].def->type == CardType::Trouble) ++n;
+        }
+    }
+    return n;
+}
+
+int hp_percent(const State& s) {
+    if (s.exam.max_hp <= 0) return 0;
+    return static_cast<int>(100LL * s.hp / s.exam.max_hp);
+}
+
+bool cond_ok(const State& s, const Cond& c) {
+    switch (c.kind) {
+        case CondKind::GoodGe: return s.good_condition >= c.value;
+        case CondKind::GoodLe: return s.good_condition <= c.value;
+        case CondKind::PerfectGe: return s.perfect_condition >= c.value;
+        case CondKind::ConcGe: return s.concentration >= c.value;
+        case CondKind::GiGe: return s.good_impression >= c.value;
+        case CondKind::MotGe: return s.motivation >= c.value;
+        case CondKind::MotLe: return s.motivation <= c.value;
+        case CondKind::GenkiGe: return s.genki >= c.value;
+        case CondKind::GenkiEq: return s.genki == c.value;
+        case CondKind::HpPctGe: return hp_percent(s) >= c.value;
+        case CondKind::HpPctLe: return hp_percent(s) <= c.value;
+        case CondKind::TroubleGe: return trouble_count(s) >= c.value;
+        case CondKind::ExileGe: return static_cast<int>(s.exile.size()) >= c.value;
+        case CondKind::DeckDiscGe: return static_cast<int>(s.deck.size() + s.discard.size()) >= c.value;
+        case CondKind::StanceStrong: return is_strong(s.stance);
+        case CondKind::StanceStrong2: return s.stance == Stance::Strong2;
+        case CondKind::StanceConserve: return is_conserve(s.stance);
+        case CondKind::StanceFull: return s.stance == Stance::Full;
+        case CondKind::StanceAny: return s.stance != Stance::None;
+        case CondKind::NotFull: return s.stance != Stance::Full;
+        case CondKind::NotConserve: return !is_conserve(s.stance);
+        case CondKind::NotStrong: return !is_strong(s.stance);
+        case CondKind::FpGe: return s.full_power >= c.value;
+        case CondKind::FpLe: return s.full_power <= c.value;
+        case CondKind::TfpGe: return s.total_full_power >= c.value;
+        case CondKind::ChangeGe: return s.stance_changes >= c.value;
+        case CondKind::ConserveCntGe: return s.conserve_count >= c.value;
+        case CondKind::StrongCntGe: return s.strong_count >= c.value;
+        case CondKind::FullCntGe: return s.full_count >= c.value;
+        case CondKind::TurnGe: return s.turn >= c.value;
+        case CondKind::FinalTurn: return s.turn == last_turn(s);
+        case CondKind::RemainingLe: return remaining_turns(s) <= c.value;
+        case CondKind::ScoreLe: return s.score <= c.value;
+        case CondKind::HandNamedGe: {
+            int n = 0;
+            for (int uid : s.hand) {
+                if (s.cards[uid].def->name == c.name) ++n;
+            }
+            return n >= c.value;
+        }
     }
     return false;
 }
 
-bool can_pay(const State& s, const CardVersion& v) {
-    switch (v.cost_type) {
-        case CostType::Normal: return s.genki + s.hp >= v.cost;  // 体力がマイナスになるなら使えない
-        case CostType::Hp: return s.hp >= v.cost;
-        case CostType::GoodCondition: return s.good_condition >= v.cost;
-        case CostType::Concentration: return s.concentration >= v.cost;
-        default: return false;  // まだ対応していないコスト
+bool conds_ok(const State& s, const std::vector<Cond>& conds) {
+    for (const Cond& c : conds) {
+        if (!cond_ok(s, c)) return false;
     }
+    return true;
 }
 
 void remove_from(std::vector<int>& zone, int uid) {
@@ -42,23 +125,776 @@ void tick(int& turns, bool& fresh) {
     }
 }
 
+const CardDef* find_def_by_name(const std::string& name) {
+    for (const CardDef* d : g_pool) {
+        if (d->name == name) return d;
+    }
+    return nullptr;
+}
+
+int new_card(State& s, const CardDef* def, bool plus) {
+    DeckCard c;
+    c.uid = static_cast<int>(s.cards.size());
+    c.card_id = def->id;
+    c.def = def;
+    c.plus = plus && def->plus.exists && def->plus.has_effects;
+    s.cards.push_back(c);
+    return c.uid;
+}
+
+// 実行中の文脈
+struct Ctx {
+    int source = -1;          // 効果を出したカード
+    bool apply_mods = false;  // カードの補正(パラメータ値増加など)を使うか
+    int depth = 0;
+};
+
+void fire(State& s, Event ev, Rng& rng, int uid, int amount, int depth);
+void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng);
+void run_effect(State& s, const Effect& e, const Ctx& ctx, Rng& rng);
+void apply_card_effects(State& s, int uid, Rng& rng, int depth, bool skip_reuse);
+
+void add_score(State& s, int param) {
+    s.score += static_cast<int>(ceil_div(1LL * param * current_bonus_percent(s), 100));
+}
+
+const CardDef* find_def_by_id(const std::string& id) {
+    for (const CardDef* d : g_pool) {
+        if (d->id == id) return d;
+    }
+    return nullptr;
+}
+
+// 各ターンの流行を決める。turn_order があればそれを使い、なければ乱数で並べる
+std::vector<int> make_turn_trend(const Exam& exam, Rng& rng) {
+    std::vector<int> out;
+    if (exam.trend_attr.empty()) return out;
+    if (!exam.turn_order.empty()) {
+        for (int t : exam.turn_order) out.push_back(t - 1);
+        return out;
+    }
+    std::vector<int> counts = exam.trend_turns;
+    counts.resize(3, 0);
+    if (exam.last_turn_trend1 && counts[0] > 0) --counts[0];  // 最終ターンの分を取っておく
+    for (int i = 0; i < 3; ++i) out.insert(out.end(), counts[i], i);
+    std::shuffle(out.begin(), out.end(), rng);
+    if (exam.last_turn_trend1 && exam.trend_turns.size() > 0 && exam.trend_turns[0] > 0) out.push_back(0);
+    return out;
+}
+
+// H.I.F 専用アビリティ。カードを使い終わった後に発動する
+void apply_hif(State& s, int uid, Rng& rng) {
+    DeckCard& c = s.cards[uid];
+    if (c.hif == HifAbility::None || c.hif_left <= 0) return;
+    --c.hif_left;
+    switch (c.hif) {
+        case HifAbility::SleepyExile: {
+            Action a;
+            a.kind = ActionKind::ExileSleepy;
+            do_action(s, a, Ctx{uid, false, 1}, rng);
+            break;
+        }
+        case HifAbility::UsesDraw:
+            s.uses_left += 1;
+            draw(s, 1, rng);
+            break;
+        case HifAbility::Uses: s.uses_left += 1; break;
+        case HifAbility::None: break;
+    }
+}
+
+// ---------- 値の増減(「直接効果で〜が増加」のイベントもここで出す) ----------
+
+void gain_genki(State& s, int amount, Rng& rng, int depth) {
+    if (amount <= 0 || s.genki_block_turns > 0) return;
+    s.genki += amount;
+    fire(s, Event::GenkiGain, rng, -1, amount, depth);
+}
+
+void gain_good(State& s, int n) {
+    int amount = static_cast<int>(ceil_div(1LL * n * (100 + buff_sum(s, kGoodGainUp)), 100));
+    if (amount <= 0) return;
+    if (s.good_condition == 0) s.good_condition_fresh = true;
+    s.good_condition += amount;
+}
+
+void gain_perfect(State& s, int n) {
+    if (n <= 0) return;
+    if (s.perfect_condition == 0) s.perfect_condition_fresh = true;
+    s.perfect_condition += n;
+}
+
+void gain_conc(State& s, int n, Rng& rng, int depth) {
+    int amount = static_cast<int>(ceil_div(1LL * (n + buff_sum(s, kConcGainAdd)) * (100 + buff_sum(s, kConcGainUp)), 100));
+    if (amount <= 0) return;
+    s.concentration += amount;
+    fire(s, Event::ConcGain, rng, -1, amount, depth);
+}
+
+void gain_gi(State& s, int n, Rng& rng, int depth) {
+    int amount = static_cast<int>(ceil_div(1LL * n * (100 + buff_sum(s, kGiGainUp)), 100));
+    if (amount <= 0) return;
+    s.good_impression += amount;
+    fire(s, Event::GiGain, rng, -1, amount, depth);
+}
+
+void gain_mot(State& s, int n, Rng& rng, int depth) {
+    int amount = static_cast<int>(ceil_div(1LL * n * (100 + buff_sum(s, kMotGainUp)), 100)) + buff_sum(s, kMotGainAdd);
+    if (amount <= 0) return;
+    s.motivation += amount;
+    fire(s, Event::MotGain, rng, -1, amount, depth);
+}
+
+void gain_fp(State& s, int n, Rng& rng, int depth) {
+    int amount = static_cast<int>(ceil_div(1LL * n * (100 + buff_sum(s, kFpGainUp)), 100));
+    if (amount <= 0) return;
+    s.full_power += amount;
+    s.total_full_power += amount;
+    fire(s, Event::FpGain, rng, -1, amount, depth);
+}
+
+void change_stance(State& s, int code, Rng& rng, int depth) {
+    if (s.stance == Stance::Full || s.stance_lock_turns > 0) return;  // 全力中と指針固定中は変わらない(要確認)
+    Stance target = Stance::None;
+    switch (code) {
+        case 1: target = is_strong(s.stance) ? Stance::Strong2 : Stance::Strong1; break;
+        case 11: target = Stance::Strong2; break;
+        case 3: target = is_conserve(s.stance) ? Stance::Conserve2 : Stance::Conserve1; break;
+        case 13: target = Stance::Conserve2; break;
+        case 5: target = Stance::Relax; break;
+        default: return;
+    }
+    if (target == s.stance) return;
+    bool was_strong = is_strong(s.stance), was_conserve = is_conserve(s.stance);
+    s.stance = target;
+    ++s.stance_changes;
+    fire(s, Event::StanceChange, rng, -1, 0, depth);
+    if (is_strong(target) && !was_strong) {
+        ++s.strong_count;
+        fire(s, Event::StrongEnter, rng, -1, 0, depth);
+    }
+    if (is_conserve(target) && !was_conserve) {
+        ++s.conserve_count;
+        fire(s, Event::ConserveEnter, rng, -1, 0, depth);
+    }
+    if (target == Stance::Strong2) fire(s, Event::StanceStrong2, rng, -1, 0, depth);
+}
+
+void move_to_hand(State& s, std::vector<int>& from, int uid, Rng& rng, int depth) {
+    remove_from(from, uid);
+    s.hand.push_back(uid);
+    fire(s, Event::SelfToHand, rng, uid, 0, depth);
+}
+
+void move_to_hold(State& s, std::vector<int>& from, int uid, Rng& rng, int depth) {
+    remove_from(from, uid);
+    s.hold.push_back(uid);
+    fire(s, Event::SelfToHold, rng, uid, 0, depth);
+}
+
+// 山札と捨て札から、条件に合うカードを集める(どちらの山にあるかも返す)
+template <class Pred>
+std::vector<std::pair<std::vector<int>*, int>> collect(State& s, bool deck, bool discard, Pred pred) {
+    std::vector<std::pair<std::vector<int>*, int>> out;
+    if (deck) {
+        for (int uid : s.deck) if (pred(uid)) out.push_back({&s.deck, uid});
+    }
+    if (discard) {
+        for (int uid : s.discard) if (pred(uid)) out.push_back({&s.discard, uid});
+    }
+    return out;
+}
+
+// カードを効果だけ使う(コストなし・使用数を減らさない)。保留のカードを使うときなど
+void use_free(State& s, std::vector<int>& from, int uid, Rng& rng, int depth) {
+    remove_from(from, uid);
+    apply_card_effects(s, uid, rng, depth + 1, false);
+    ++s.used_count;
+    if (s.cards[uid].def->once_per_lesson) {
+        s.exile.push_back(uid);
+        fire(s, Event::Exile, rng, uid, 0, depth + 1);
+    } else {
+        s.discard.push_back(uid);
+    }
+}
+
+void apply_mod(State& s, const Action& a, const Ctx& ctx) {
+    int target = a.arg(0), field = a.arg(1), value = a.arg(2);
+    auto add = [&](int uid) {
+        CardMods& m = s.cards[uid].mods;
+        switch (field) {
+            case 0: m.param += value; break;
+            case 1: m.genki += value; break;
+            case 2: m.gi += value; break;
+            case 3: m.hits += value; break;
+            case 4: m.cost += value; break;
+            case 5: m.hp_cost += value; break;
+            case 6: m.fp_cost += value; break;
+        }
+    };
+    auto matches = [&](int uid) {
+        const DeckCard& c = s.cards[uid];
+        const CardVersion& v = c.version();
+        switch (target) {
+            case 0: return true;
+            case 1: return c.def->type == CardType::Active;
+            case 2: return c.def->type == CardType::Mental;
+            case 5: return v.tag_strong;
+            case 6: return v.tag_full;
+            case 7: return v.tag_full && c.def->type == CardType::Active;
+            case 9: return c.def->name == a.text;
+            default: return false;
+        }
+    };
+    if (target == 3) {
+        for (int uid : s.hand) add(uid);
+    } else if (target == 4) {
+        for (int uid : s.hold) add(uid);
+    } else if (target == 8) {
+        if (ctx.source >= 0) add(ctx.source);
+    } else {
+        for (const DeckCard& c : s.cards) {
+            if (matches(c.uid)) add(c.uid);
+        }
+    }
+}
+
+std::string dominant_plan(const State& s) {
+    int counts[3] = {0, 0, 0};
+    for (const DeckCard& c : s.cards) {
+        if (c.def->plan == "sense") ++counts[0];
+        if (c.def->plan == "logic") ++counts[1];
+        if (c.def->plan == "anomaly") ++counts[2];
+    }
+    int best = static_cast<int>(std::max_element(counts, counts + 3) - counts);
+    return best == 0 ? "sense" : best == 1 ? "logic" : "anomaly";
+}
+
+void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
+    const int depth = ctx.depth;
+    switch (a.kind) {
+        case ActionKind::None:
+        case ActionKind::UseCondition:
+        case ActionKind::StartInHand:
+        case ActionKind::DebuffGuard:
+            return;
+        case ActionKind::Param: {
+            int value = a.arg(0), times = a.arg(1, 1);
+            if (ctx.apply_mods && ctx.source >= 0) {
+                value += s.cards[ctx.source].mods.param;
+                times += s.cards[ctx.source].mods.hits;
+            }
+            for (int t = 0; t < times; ++t) {
+                int extra = static_cast<int>(ceil_div(1LL * s.total_full_power * a.arg(5), 100)) + a.arg(6) * s.used_count;
+                add_score(s, calc_param(s, value, a.arg(2, 10), a.arg(3, 10), a.arg(4, 10), extra));
+            }
+            return;
+        }
+        case ActionKind::ParamPct: {
+            int stat = 0;
+            switch (a.arg(0)) {
+                case 1: stat = s.good_condition; break;
+                case 2: stat = s.good_impression; break;
+                case 3: stat = s.genki; break;
+                case 4: stat = s.motivation; break;
+                case 5: stat = s.hp; break;
+                case 6: stat = s.total_full_power; break;
+                case 7: stat = s.consumed_genki; break;
+            }
+            int base = static_cast<int>(ceil_div(1LL * stat * a.arg(1), 100));
+            if (a.arg(2) == 2) s.genki /= 2;  // 元気を半分にしてから
+            int times = 1 + (ctx.apply_mods && ctx.source >= 0 ? s.cards[ctx.source].mods.hits : 0);
+            for (int t = 0; t < times; ++t) add_score(s, calc_param(s, base, 0, 10, 0, 0));
+            if (a.arg(2) == 1) {
+                if (a.arg(0) == 1) s.good_condition = 0;
+                if (a.arg(0) == 3) s.genki = 0;
+            }
+            return;
+        }
+        case ActionKind::Genki: {
+            if (s.genki_block_turns > 0) return;
+            int amount = a.arg(0) + a.arg(2) * s.used_count;
+            if (ctx.apply_mods && ctx.source >= 0) amount += s.cards[ctx.source].mods.genki;
+            amount += static_cast<int>(ceil_div(1LL * s.motivation * a.arg(1, 10), 10));
+            gain_genki(s, amount, rng, depth);
+            return;
+        }
+        case ActionKind::GenkiFixed: s.genki += a.arg(0); return;
+        case ActionKind::Good: gain_good(s, a.arg(0)); return;
+        case ActionKind::Perfect: gain_perfect(s, a.arg(0)); return;
+        case ActionKind::Conc: gain_conc(s, a.arg(0), rng, depth); return;
+        case ActionKind::Gi: {
+            int n = a.arg(0) + (ctx.apply_mods && ctx.source >= 0 ? s.cards[ctx.source].mods.gi : 0);
+            gain_gi(s, n, rng, depth);
+            return;
+        }
+        case ActionKind::Mot: gain_mot(s, a.arg(0), rng, depth); return;
+        case ActionKind::Fp: gain_fp(s, a.arg(0), rng, depth); return;
+        case ActionKind::Heal: s.hp = std::min(s.hp + a.arg(0), s.exam.max_hp); return;
+        case ActionKind::HealPct:
+            s.hp = std::min(s.hp + static_cast<int>(ceil_div(1LL * s.exam.max_hp * a.arg(0), 100)), s.exam.max_hp);
+            return;
+        case ActionKind::HpLosePct:
+            s.hp = std::max(0, s.hp - static_cast<int>(ceil_div(1LL * s.exam.max_hp * a.arg(0), 100)));
+            return;
+        case ActionKind::GoodDec: s.good_condition = std::max(0, s.good_condition - a.arg(0)); return;
+        case ActionKind::PerfectDec: s.perfect_condition = std::max(0, s.perfect_condition - a.arg(0)); return;
+        case ActionKind::ConcFromGood:
+            gain_conc(s, static_cast<int>(ceil_div(1LL * s.good_condition * a.arg(0), 100)), rng, depth);
+            return;
+        case ActionKind::GiFromConsumed:
+            gain_gi(s, static_cast<int>(ceil_div(1LL * s.consumed_gi * a.arg(0), 100)), rng, depth);
+            return;
+        case ActionKind::GenkiFromConsumed:
+            gain_genki(s, static_cast<int>(ceil_div(1LL * s.consumed_genki * a.arg(0), 100)), rng, depth);
+            return;
+        case ActionKind::Uses: s.uses_left += a.arg(0); return;
+        case ActionKind::ExtraTurn: s.extra_turns += a.arg(0); return;
+        case ActionKind::CostDown: s.cost_down_turns += a.arg(0); return;
+        case ActionKind::CostUp: s.cost_up_turns += a.arg(0); return;
+        case ActionKind::CostCut: s.cost_cut += a.arg(0); return;
+        case ActionKind::GenkiBlock: s.genki_block_turns += a.arg(0); return;
+        case ActionKind::StanceLock: s.stance_lock_turns += a.arg(0); return;
+        case ActionKind::Enth:
+            s.enthusiasm += static_cast<int>(ceil_div(1LL * a.arg(0) * (100 + buff_sum(s, kEnthUp)), 100));
+            return;
+        case ActionKind::Mult: {
+            int* target = a.arg(0) == 8 ? &s.concentration : a.arg(0) == 2 ? &s.good_impression : &s.motivation;
+            *target = static_cast<int>(ceil_div(1LL * *target * a.arg(1), 10));
+            return;
+        }
+        case ActionKind::GiPerDeckDisc: {
+            int per = std::max(1, a.arg(0));
+            int k = static_cast<int>(s.deck.size() + s.discard.size()) / per;
+            gain_gi(s, a.arg(1) * k, rng, depth);
+            return;
+        }
+        case ActionKind::Draw: draw(s, a.arg(0, 1), rng); return;
+        case ActionKind::EnhanceHand:
+            for (int uid : s.hand) {
+                DeckCard& c = s.cards[uid];
+                if (c.def->plus.exists && c.def->plus.has_effects) c.plus = true;
+            }
+            return;
+        case ActionKind::RerollHand: {
+            int n = static_cast<int>(s.hand.size());
+            for (int uid : s.hand) s.discard.push_back(uid);
+            s.hand.clear();
+            draw(s, n, rng);
+            return;
+        }
+        case ActionKind::ZeroCostNext: s.zero_cost_next += a.arg(0); return;
+        case ActionKind::DoubleNext:
+            s.double_next += a.arg(0);
+            s.double_next_active_only = a.arg(1);
+            s.double_next_turns = a.arg(2, -1);
+            return;
+        case ActionKind::Buff: {
+            Buff b;
+            b.kind = a.arg(0);
+            b.value = a.arg(1);
+            b.turns = a.arg(2, -1);
+            b.fresh = true;
+            if (b.kind == kEnthAdd) s.enthusiasm += b.value;
+            s.buffs.push_back(b);
+            return;
+        }
+        case ActionKind::Stance: change_stance(s, a.arg(0), rng, depth); return;
+        case ActionKind::Generate: {
+            const CardDef* def = find_def_by_name(a.text);
+            if (!def) return;
+            int uid = new_card(s, def, false);
+            if (a.arg(0) == 1 || s.deck.empty()) {
+                s.deck.insert(s.deck.begin(), uid);
+            } else {
+                std::uniform_int_distribution<size_t> pos(0, s.deck.size());
+                s.deck.insert(s.deck.begin() + static_cast<long>(pos(rng)), uid);
+            }
+            return;
+        }
+        case ActionKind::ExileSleepy: {
+            auto found = collect(s, true, true, [&](int uid) { return s.cards[uid].def->name == "眠気"; });
+            if (found.empty()) return;
+            std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
+            auto [zone, uid] = found[pick(rng)];
+            remove_from(*zone, uid);
+            s.exile.push_back(uid);
+            fire(s, Event::Exile, rng, uid, 0, depth);
+            return;
+        }
+        case ActionKind::GenerateRandomPlus: {
+            std::string plan = dominant_plan(s);
+            std::vector<const CardDef*> candidates;
+            for (const CardDef* d : g_pool) {
+                if ((d->plan == plan || d->plan == "free") && d->source == "common" && d->rarity != "LR" &&
+                    d->rarity != "-" && d->plus.exists && d->plus.has_effects) {
+                    candidates.push_back(d);
+                }
+            }
+            if (candidates.empty()) return;
+            std::uniform_int_distribution<size_t> pick(0, candidates.size() - 1);
+            int uid = new_card(s, candidates[pick(rng)], true);
+            if (static_cast<int>(s.hand.size()) < kHandLimit) {
+                s.hand.push_back(uid);
+            } else {
+                s.discard.push_back(uid);
+            }
+            return;
+        }
+        case ActionKind::MoveTop: {
+            for (int i = 0; i < a.arg(0, 1); ++i) {
+                auto found = collect(s, true, true, [&](int uid) {
+                    const DeckCard& c = s.cards[uid];
+                    return a.arg(1) == 1 ? c.def->rarity == "SSR" : c.def->type == CardType::Active;
+                });
+                if (found.empty()) return;
+                std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
+                auto [zone, uid] = found[pick(rng)];
+                remove_from(*zone, uid);
+                s.deck.insert(s.deck.begin(), uid);
+            }
+            return;
+        }
+        case ActionKind::MoveNamedTop: {
+            auto found = collect(s, true, true, [&](int uid) { return s.cards[uid].def->name == a.text; });
+            if (found.empty()) return;
+            auto [zone, uid] = found.front();
+            remove_from(*zone, uid);
+            s.deck.insert(s.deck.begin(), uid);
+            return;
+        }
+        case ActionKind::MoveNamedHand: {
+            for (int i = 0; i < a.arg(0, 1); ++i) {
+                auto found = collect(s, true, true, [&](int uid) { return s.cards[uid].def->name == a.text; });
+                if (found.empty()) return;
+                auto [zone, uid] = found.front();
+                move_to_hand(s, *zone, uid, rng, depth);
+            }
+            return;
+        }
+        case ActionKind::HoldChoose: {
+            // どのカードを選ぶかは、今はランダムに決める(AI に選ばせるのは今後の課題)
+            for (int i = 0; i < a.arg(1, 1); ++i) {
+                std::vector<std::pair<std::vector<int>*, int>> found;
+                if (a.arg(0) == 0) {
+                    for (int uid : s.hand) found.push_back({&s.hand, uid});
+                } else {
+                    found = collect(s, true, a.arg(0) == 1, [](int) { return true; });
+                }
+                if (found.empty()) return;
+                std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
+                auto [zone, uid] = found[pick(rng)];
+                move_to_hold(s, *zone, uid, rng, depth);
+            }
+            return;
+        }
+        case ActionKind::SelfHold: return;  // use_card が見て、使い終わったカードを保留へ移す
+        case ActionKind::HoldToHand: {
+            std::vector<int> ids = s.hold;
+            for (int uid : ids) move_to_hand(s, s.hold, uid, rng, depth);
+            return;
+        }
+        case ActionKind::HoldUseFree: {
+            std::vector<int> ids = s.hold;
+            for (int uid : ids) use_free(s, s.hold, uid, rng, depth);
+            return;
+        }
+        case ActionKind::UseRandomRFree: {
+            for (int i = 0; i < a.arg(0, 1); ++i) {
+                std::vector<int> found;
+                for (int uid : s.hand) {
+                    if (s.cards[uid].def->rarity == "R") found.push_back(uid);
+                }
+                if (found.empty()) return;
+                std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
+                use_free(s, s.hand, found[pick(rng)], rng, depth);
+            }
+            return;
+        }
+        case ActionKind::Mod: apply_mod(s, a, ctx); return;
+        case ActionKind::ReuseSelf:
+            if (ctx.source >= 0) apply_card_effects(s, ctx.source, rng, depth + 1, true);
+            return;
+    }
+}
+
+void run_effect(State& s, const Effect& e, const Ctx& ctx, Rng& rng) {
+    if (!conds_ok(s, e.conds)) return;
+    if (e.timing == Timing::Now) {
+        do_action(s, e.action, ctx, rng);
+        return;
+    }
+    Scheduled sc;
+    sc.timing = e.timing;
+    // 「次のターンのターン終了時」は、予約したターンの終了時にも1つ減るので1つ多く持たせる
+    sc.turns_left = e.timing == Timing::DelayEnd ? e.timing_n + 1 : e.timing_n;
+    sc.effect = e;
+    sc.effect.timing = Timing::Now;
+    sc.effect.conds.clear();  // 条件は予約した時点で確認済み
+    sc.source_uid = ctx.source;
+    s.scheduled.push_back(sc);
+}
+
+ActiveTrigger make_trigger(const std::vector<Effect>& effects, size_t first, int source) {
+    ActiveTrigger t;
+    t.spec = effects[first].trigger;
+    t.source_uid = source;
+    t.turns_left = t.spec.turns;
+    t.fresh = true;
+    for (size_t j = first; j < effects.size(); ++j) {
+        if (!effects[j].has_trigger || effects[j].group != effects[first].group) continue;
+        Effect e = effects[j];
+        e.has_trigger = false;
+        e.conds.clear();  // 「〜の場合、以降…」の条件は登録するときに確認済み
+        t.effects.push_back(e);
+    }
+    return t;
+}
+
+// カードの効果を順番に実行する。トリガーは登録だけする
+void apply_card_effects(State& s, int uid, Rng& rng, int depth, bool skip_reuse) {
+    if (depth > kMaxDepth) return;
+    const std::vector<Effect>& effects = s.cards[uid].version().effects;  // CardDef の中なので、cards が増えても無効にならない
+    Ctx ctx{uid, true, depth};
+    int registered_group = -1;
+    for (size_t i = 0; i < effects.size(); ++i) {
+        const Effect& e = effects[i];
+        if (e.has_trigger) {
+            if (e.trigger.scope == Scope::Growth || e.trigger.scope == Scope::Move) continue;  // 最初から登録済み
+            if (e.trigger.scope == Scope::Reuse && skip_reuse) continue;
+            if (e.group == registered_group) continue;
+            registered_group = e.group;
+            if (!conds_ok(s, e.conds)) continue;  // 「〜の場合以降…」の外側の条件
+            s.triggers.push_back(make_trigger(effects, i, uid));
+            continue;
+        }
+        run_effect(s, e, ctx, rng);
+    }
+}
+
+bool filter_ok(const State& s, Filter f, int uid, const std::string& name) {
+    if (f == Filter::Any) return true;
+    if (uid < 0) return false;
+    const DeckCard& c = s.cards[uid];
+    const CardVersion& v = c.version();
+    switch (f) {
+        case Filter::Active: return c.def->type == CardType::Active;
+        case Filter::Mental: return c.def->type == CardType::Mental;
+        case Filter::TagGenki: return v.tag_genki;
+        case Filter::TagGi: return v.tag_gi;
+        case Filter::TagStrong: return v.tag_strong;
+        case Filter::TagFull: return v.tag_full;
+        case Filter::Named: return c.def->name == name;
+        default: return true;
+    }
+}
+
+void fire(State& s, Event ev, Rng& rng, int uid, int amount, int depth) {
+    if (depth > kMaxDepth) return;
+    size_t n = s.triggers.size();  // 発動中に増えたトリガーは、このイベントでは発動しない
+    for (size_t i = 0; i < n; ++i) {
+        ActiveTrigger& t = s.triggers[i];
+        if (t.spec.event != ev) continue;
+        if (t.spec.count >= 0 && t.fired >= t.spec.count) continue;
+        if (t.turns_left == 0) continue;
+        if (t.spec.per_turn >= 0 && t.fired_this_turn >= t.spec.per_turn) continue;
+        // 自分自身の移動・使用にだけ反応するもの
+        if ((ev == Event::SelfToHand || ev == Event::SelfToHold || ev == Event::SelfUsed) && uid != t.source_uid) continue;
+        if ((ev == Event::UsePre || ev == Event::UsePost) && !filter_ok(s, t.spec.filter, uid, t.spec.name)) continue;
+        if ((ev == Event::ConcGain || ev == Event::GenkiGain) && amount < t.spec.threshold) continue;
+        if (!conds_ok(s, t.spec.conds)) continue;
+        ++s.triggers[i].counter;
+        if (s.triggers[i].counter % std::max(1, s.triggers[i].spec.every) != 0) continue;
+        ++s.triggers[i].fired;
+        ++s.triggers[i].fired_this_turn;
+        // 発動中に triggers が増えると参照が無効になるので、必要なものをコピーしておく
+        std::vector<Effect> effects = s.triggers[i].effects;
+        int source = s.triggers[i].source_uid;
+        bool growth = s.triggers[i].spec.scope == Scope::Growth;
+        Ctx ctx{source, false, depth + 1};
+        for (const Effect& e : effects) {
+            if (growth && e.action.kind != ActionKind::Mod) continue;
+            run_effect(s, e, ctx, rng);
+        }
+    }
+}
+
+void run_scheduled(State& s, Timing timing, Rng& rng) {
+    // 予約の実行中に新しい予約が増えることがあるので、先に取り出してから実行する
+    std::vector<Scheduled> due;
+    std::vector<Scheduled> keep;
+    for (Scheduled& sc : s.scheduled) {
+        if (sc.timing != timing) {
+            keep.push_back(sc);
+            continue;
+        }
+        if (timing == Timing::FinalEnd) {
+            if (s.turn == last_turn(s)) due.push_back(sc); else keep.push_back(sc);
+            continue;
+        }
+        if (--sc.turns_left <= 0) due.push_back(sc); else keep.push_back(sc);
+    }
+    s.scheduled = keep;
+    for (const Scheduled& sc : due) {
+        Ctx ctx{sc.source_uid, false, 1};
+        do_action(s, sc.effect.action, ctx, rng);
+    }
+}
+
+int effective_cost(const State& s, int uid) {
+    const DeckCard& c = s.cards[uid];
+    const CardVersion& v = c.version();
+    int cost = v.cost + c.mods.cost;
+    if (v.cost_type == CostType::Hp) cost += c.mods.hp_cost;
+    if (v.cost_type == CostType::FullPower) cost += c.mods.fp_cost;
+    cost = std::max(0, cost);
+    if (v.cost_type == CostType::Normal || v.cost_type == CostType::Hp) {
+        if (s.zero_cost_next > 0) return 0;
+        bool down = s.cost_down_turns > 0, up = s.cost_up_turns > 0;
+        if (down && !up) cost = static_cast<int>(ceil_div(cost, 2));
+        if (up && !down) cost *= 2;
+        cost = std::max(0, cost - s.cost_cut);
+    }
+    return cost;
+}
+
+bool can_pay(const State& s, int uid) {
+    int cost = effective_cost(s, uid);
+    switch (s.cards[uid].version().cost_type) {
+        case CostType::Normal: return s.genki + s.hp >= cost;  // 体力がマイナスになるなら使えない
+        case CostType::Hp: return s.hp >= cost;
+        case CostType::GoodCondition: return s.good_condition >= cost;
+        case CostType::Concentration: return s.concentration >= cost;
+        case CostType::PerfectCondition: return s.perfect_condition >= cost;
+        case CostType::Motivation: return s.motivation >= cost;
+        case CostType::GoodImpression: return s.good_impression >= cost;
+        case CostType::FullPower: return s.full_power >= cost;
+    }
+    return false;
+}
+
+void pay_cost(State& s, int uid, Rng& rng) {
+    int cost = effective_cost(s, uid);
+    CostType type = s.cards[uid].version().cost_type;
+    if ((type == CostType::Normal || type == CostType::Hp) && s.zero_cost_next > 0) --s.zero_cost_next;
+    int hp_lost = 0;
+    switch (type) {
+        case CostType::Normal: {
+            int from_genki = std::min(s.genki, cost);
+            s.genki -= from_genki;
+            s.consumed_genki += from_genki;
+            hp_lost = cost - from_genki;
+            s.hp -= hp_lost;
+            break;
+        }
+        case CostType::Hp: hp_lost = cost; s.hp -= cost; break;
+        case CostType::GoodCondition: s.good_condition -= cost; break;
+        case CostType::Concentration: s.concentration -= cost; break;
+        case CostType::PerfectCondition: s.perfect_condition -= cost; break;
+        case CostType::Motivation: s.motivation -= cost; break;
+        case CostType::GoodImpression: s.good_impression -= cost; s.consumed_gi += cost; break;
+        case CostType::FullPower: s.full_power -= cost; break;
+    }
+    if (hp_lost > 0) fire(s, Event::HpCost, rng, uid, hp_lost, 0);
+}
+
 }  // namespace
+
+void set_card_pool(const std::vector<const CardDef*>& pool) { g_pool = pool; }
+
+int calc_param(const State& s, int value, int conc_rate10, int good_rate10, int enth_rate10, int extra) {
+    // 1. 集中の部分は先に切り上げる(レッスンで確認済み)。集中強化があれば集中の効果を強める
+    long long conc_part = ceil_div(1LL * s.concentration * conc_rate10 * (100 + buff_sum(s, kConcStrength)), 1000);
+    long long enth_part = ceil_div(1LL * s.enthusiasm * enth_rate10, 10);
+    // 2. カードのパラメータ値(最終)
+    long long base = std::max(0LL, value + conc_part + enth_part + extra);
+    // 3. 好調・絶好調の倍率(1000分率)。「好調効果をN倍適用」は好調の上乗せ分をN倍する
+    long long good = 1000;
+    if (s.good_condition > 0) {
+        long long bonus = 500 + (s.perfect_condition > 0 ? 100LL * s.good_condition : 0);
+        good = 1000 + bonus * good_rate10 / 10;
+    }
+    // 4. 指針とパラメータ上昇量増加をかけて切り上げる
+    long long num = base * good * stance_mult_permille(s) * (100 + buff_sum(s, kParamUp));
+    return static_cast<int>(ceil_div(num, 1000LL * 1000 * 100));
+}
 
 State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng) {
     State s;
+    s.exam = exam;
     s.turn = 1;
     s.hp = exam.start_hp;
     s.cards = cards;
-    for (const DeckCard& c : cards) s.deck.push_back(c.uid);
+    for (DeckCard& c : s.cards) {
+        c.hif_left = c.hif == HifAbility::Uses ? 2 : c.hif == HifAbility::None ? 0 : 1;
+    }
+    // H.I.F応援棒: デッキが足りなければ基本カードをランダムに足す
+    if (!exam.fill_card_ids.empty()) {
+        std::uniform_int_distribution<size_t> pick(0, exam.fill_card_ids.size() - 1);
+        while (static_cast<int>(s.cards.size()) < exam.fill_deck_to) {
+            const CardDef* def = find_def_by_id(exam.fill_card_ids[pick(rng)]);
+            if (!def) throw std::runtime_error("試験の設定の fill_cards に知らない id があります");
+            new_card(s, def, false);
+        }
+    }
+    // 眠気を入れておく
+    if (exam.start_sleepy > 0) {
+        const CardDef* sleepy = find_def_by_name("眠気");
+        if (!sleepy) throw std::runtime_error("眠気が cards.csv にありません");
+        for (int i = 0; i < exam.start_sleepy; ++i) new_card(s, sleepy, false);
+    }
+    s.turn_trend = make_turn_trend(exam, rng);
+    // 試験開始時の効果
+    s.genki = exam.start_genki;
+    s.motivation = exam.start_motivation;
+    s.good_impression = exam.start_good_impression;
+    s.good_condition = exam.start_good_condition;
+    s.concentration = exam.start_concentration;
+    if (exam.start_param_mod != 0) {
+        for (DeckCard& c : s.cards) c.mods.param += exam.start_param_mod;
+    }
+    std::vector<int> start_hand;
+    for (const DeckCard& c : s.cards) {
+        if (c.version().start_in_hand) start_hand.push_back(c.uid); else s.deck.push_back(c.uid);
+    }
     std::shuffle(s.deck.begin(), s.deck.end(), rng);
+    // 「レッスン開始時手札に入る」カードは山札の一番上に置き、最初に引く
+    s.deck.insert(s.deck.begin(), start_hand.begin(), start_hand.end());
+    // [成長] と [移動時効果] は試験の最初から有効
+    for (const DeckCard& c : s.cards) {
+        const std::vector<Effect>& effects = c.version().effects;
+        int done_group = -1;
+        for (size_t i = 0; i < effects.size(); ++i) {
+            const Effect& e = effects[i];
+            if (!e.has_trigger || (e.trigger.scope != Scope::Growth && e.trigger.scope != Scope::Move)) continue;
+            if (e.group == done_group) continue;
+            done_group = e.group;
+            ActiveTrigger t = make_trigger(effects, i, c.uid);
+            t.fresh = false;
+            s.triggers.push_back(t);
+        }
+    }
     return s;
 }
 
 void start_turn(State& s, Rng& rng) {
+    for (ActiveTrigger& t : s.triggers) t.fired_this_turn = 0;
+    // 全力値が貯まっていたら全力になる(要確認)
+    if (s.stance != Stance::Full && s.full_power >= kFullPowerNeed) {
+        s.full_power -= kFullPowerNeed;
+        s.stance = Stance::Full;
+        ++s.full_count;
+        fire(s, Event::FullEnter, rng, -1, 0, 0);
+        std::vector<int> ids = s.hold;
+        for (int uid : ids) move_to_hand(s, s.hold, uid, rng, 0);  // 保留のカードが手札に戻る
+    }
     s.uses_left = 1;
-    int n = kDrawPerTurn;  // ドロー枚数を増減する効果は、ここで足し引きする
-    if (n < 0) n = 0;
-    draw(s, n, rng);
+    for (const Buff& b : s.buffs) {
+        if (b.kind == kEnthAdd) s.enthusiasm += b.value;
+    }
+    draw(s, kDrawPerTurn, rng);
+    run_scheduled(s, Timing::Delay, rng);
+    fire(s, Event::TurnStart, rng, -1, 0, 0);
 }
 
 void draw(State& s, int n, Rng& rng) {
@@ -70,146 +906,178 @@ void draw(State& s, int n, Rng& rng) {
             std::shuffle(s.deck.begin(), s.deck.end(), rng);
         }
         if (static_cast<int>(s.hand.size()) >= kHandLimit) return;
-        s.hand.push_back(s.deck.front());
-        s.deck.erase(s.deck.begin());
+        int uid = s.deck.front();
+        move_to_hand(s, s.deck, uid, rng, 0);
     }
 }
 
 bool can_use(const State& s, int uid) {
     if (s.uses_left <= 0) return false;
+    if (uid < 0 || uid >= static_cast<int>(s.cards.size())) return false;
     if (std::find(s.hand.begin(), s.hand.end(), uid) == s.hand.end()) return false;
-    const CardVersion& v = s.cards[uid].version();
+    const DeckCard& c = s.cards[uid];
+    if (c.def->type == CardType::Trouble) return false;  // トラブルカードは使えない(要確認)
+    if (c.def->type == CardType::Active && buff_sum(s, kActiveBan) > 0) return false;
+    const CardVersion& v = c.version();
     if (!v.exists || !v.has_effects) return false;
-    for (const UseCondition& u : v.use_conditions) {
-        switch (u.kind) {
-            case UseConditionKind::GoodCondition:
-                if (s.good_condition <= 0) return false;
-                break;
-        }
-    }
-    return can_pay(s, v);
+    if (!conds_ok(s, v.use_conditions)) return false;
+    return can_pay(s, uid);
 }
 
-std::vector<Action> legal_actions(const State& s) {
-    std::vector<Action> actions;
+bool use_conditions_ok(const State& s, int uid) {
+    return conds_ok(s, s.cards[uid].version().use_conditions);
+}
+
+std::vector<PlayerAction> legal_actions(const State& s) {
+    std::vector<PlayerAction> actions;
     for (int uid : s.hand) {
-        if (can_use(s, uid)) actions.push_back(Action::use(uid));
+        if (can_use(s, uid)) actions.push_back(PlayerAction::use(uid));
     }
-    actions.push_back(Action::rest());
+    actions.push_back(PlayerAction::rest());
     return actions;
 }
 
-void pay_cost(State& s, const CardVersion& v) {
-    switch (v.cost_type) {
-        case CostType::Normal:
-            if (s.genki >= v.cost) {
-                s.genki -= v.cost;
-            } else {
-                s.hp -= v.cost - s.genki;
-                s.genki = 0;
-            }
-            break;
-        case CostType::Hp: s.hp -= v.cost; break;
-        case CostType::GoodCondition: s.good_condition -= v.cost; break;
-        case CostType::Concentration: s.concentration -= v.cost; break;
-        default: throw std::logic_error("まだ対応していないコストです");
-    }
-}
-
-int calc_param(const State& s, const Effect& e) {
-    // 1. 集中の部分は先に切り上げる(レッスンで確認済み)
-    int concentration_part = ceil_div(s.concentration * e.concentration_rate10, 10);
-    // 2. カードのパラメータ値(最終)
-    int base = e.value + concentration_part;
-    // 3. 好調・絶好調の倍率 × 10
-    int rate10 = 10;
-    if (s.good_condition > 0) {
-        rate10 = 15;
-        if (s.perfect_condition > 0) rate10 += s.good_condition;  // 1.5 + 0.1 × 好調のターン数
-    }
-    // 4. 倍率をかけて切り上げる
-    return ceil_div(base * rate10, 10);
-}
-
-void apply_effect(State& s, const Effect& e, const Exam& exam) {
-    for (int t = 0; t < e.times; ++t) {
-        if (!satisfies(s, e.condition)) return;
-        switch (e.kind) {
-            case EffectKind::Param: {
-                int param = calc_param(s, e);
-                s.score += ceil_div(param * exam.score_bonus_percent, 100);
-                break;
-            }
-            case EffectKind::Genki:
-                s.genki += e.value;
-                break;
-            case EffectKind::GoodCondition:
-                if (s.good_condition == 0) s.good_condition_fresh = true;
-                s.good_condition += e.value;
-                break;
-            case EffectKind::Concentration:
-                s.concentration += e.value;
-                break;
-        }
-    }
-}
-
-void use_card(State& s, int uid, const Exam& exam) {
+void use_card(State& s, int uid, Rng& rng) {
     if (!can_use(s, uid)) throw std::logic_error("使えないカードです: uid " + std::to_string(uid));
-    const DeckCard& card = s.cards[uid];
-    const CardVersion& v = card.version();
-
-    pay_cost(s, v);
-    for (const Effect& e : v.effects) apply_effect(s, e, exam);
-
+    pay_cost(s, uid, rng);
     remove_from(s.hand, uid);
-    if (card.def->once_per_lesson) {
+    fire(s, Event::UsePre, rng, uid, 0, 0);
+
+    bool is_active = s.cards[uid].def->type == CardType::Active;
+    int reps = 1;
+    if (s.double_next > 0 && (!s.double_next_active_only || is_active)) {
+        --s.double_next;
+        reps = 2;
+    }
+    bool to_hold = false;
+    for (int r = 0; r < reps; ++r) {
+        apply_card_effects(s, uid, rng, 0, r > 0);
+    }
+    // 「自身を保留に移動」は、条件つきのこともあるので効果の中で判定済みのものだけを見る
+    for (const Effect& e : s.cards[uid].version().effects) {
+        if (e.action.kind == ActionKind::SelfHold && !e.has_trigger && conds_ok(s, e.conds)) to_hold = true;
+    }
+    ++s.used_count;
+
+    if (to_hold) {
+        s.hold.push_back(uid);
+        fire(s, Event::SelfToHold, rng, uid, 0, 0);
+    } else if (s.cards[uid].def->once_per_lesson) {
         s.exile.push_back(uid);
+        fire(s, Event::Exile, rng, uid, 0, 0);
     } else {
         s.discard.push_back(uid);
     }
+    fire(s, Event::SelfUsed, rng, uid, 0, 0);
+    fire(s, Event::UsePost, rng, uid, 0, 0);
+    apply_hif(s, uid, rng);
     --s.uses_left;
 }
 
-void rest(State& s, const Exam& exam) {
-    s.hp = std::min(s.hp + kRestHeal, exam.max_hp);
+void rest(State& s, Rng& rng) {
+    s.hp = std::min(s.hp + kRestHeal, s.exam.max_hp);
+    fire(s, Event::Rest, rng, -1, 0, 0);
 }
 
-void end_turn(State& s) {
+void end_turn(State& s, Rng& rng) {
     // 使わなかった手札は捨て札へ(要確認)
     for (int uid : s.hand) s.discard.push_back(uid);
     s.hand.clear();
 
+    fire(s, Event::TurnEnd, rng, -1, 0, 0);
+    run_scheduled(s, Timing::DelayEnd, rng);
+    run_scheduled(s, Timing::FinalEnd, rng);
+
+    // 好印象: ターン終了時に好印象の分だけパラメータが上がり、1減る(要確認)
+    if (s.good_impression > 0) {
+        int base = static_cast<int>(ceil_div(1LL * s.good_impression * (100 + buff_sum(s, kGiStrengthen)), 100));
+        add_score(s, calc_param(s, base, 0, 0, 0, 0));
+        --s.good_impression;
+    }
+
+    // 全力はそのターンだけ(要確認)
+    if (s.stance == Stance::Full) {
+        s.stance = Stance::None;
+        fire(s, Event::FullRelease, rng, -1, 0, 0);
+    }
+
     tick(s.good_condition, s.good_condition_fresh);
     tick(s.perfect_condition, s.perfect_condition_fresh);
-
     for (Buff& b : s.buffs) {
-        if (b.turns < 0) continue;  // 試験の最後まで続く
-        if (b.fresh) {
-            b.fresh = false;
-        } else {
-            --b.turns;
-        }
+        if (b.turns < 0) continue;
+        if (b.fresh) b.fresh = false; else --b.turns;
     }
-    s.buffs.erase(std::remove_if(s.buffs.begin(), s.buffs.end(),
-                                 [](const Buff& b) { return b.turns == 0; }),
+    s.buffs.erase(std::remove_if(s.buffs.begin(), s.buffs.end(), [](const Buff& b) { return b.turns == 0; }),
                   s.buffs.end());
-
+    for (ActiveTrigger& t : s.triggers) {
+        if (t.turns_left < 0) continue;
+        if (t.fresh) t.fresh = false; else --t.turns_left;
+    }
+    s.triggers.erase(std::remove_if(s.triggers.begin(), s.triggers.end(),
+                                    [](const ActiveTrigger& t) {
+                                        return t.turns_left == 0 || (t.spec.count >= 0 && t.fired >= t.spec.count);
+                                    }),
+                     s.triggers.end());
+    auto dec = [](int& v) { if (v > 0) --v; };
+    dec(s.cost_down_turns);
+    dec(s.cost_up_turns);
+    dec(s.genki_block_turns);
+    dec(s.stance_lock_turns);
+    if (s.double_next_turns > 0 && --s.double_next_turns == 0) s.double_next = 0;
+    s.enthusiasm = 0;
     s.uses_left = 0;
     ++s.turn;
 }
 
-bool is_end(const State& s, const Exam& exam) { return s.turn > exam.max_turn; }
+int current_bonus_percent(const State& s) {
+    if (s.turn_trend.empty() || s.exam.trend_bonus.empty()) return s.exam.score_bonus_percent;
+    int idx = s.turn - 1;
+    // 「ターン追加」で増えたターンは流行1として扱う(要確認)
+    int trend = idx >= 0 && idx < static_cast<int>(s.turn_trend.size()) ? s.turn_trend[idx] : 0;
+    return trend < static_cast<int>(s.exam.trend_bonus.size()) ? s.exam.trend_bonus[trend] : s.exam.score_bonus_percent;
+}
 
-void step(State& s, const Action& a, const Exam& exam, Rng& rng) {
-    if (a.type == Action::Type::Rest) {
-        rest(s, exam);
+std::string turn_attr_name(const State& s, int turn) {
+    if (s.turn_trend.empty()) return "";
+    int idx = turn - 1;
+    int trend = idx >= 0 && idx < static_cast<int>(s.turn_trend.size()) ? s.turn_trend[idx] : 0;
+    return trend < static_cast<int>(s.exam.trend_attr.size()) ? s.exam.trend_attr[trend] : "";
+}
+
+long long rating_points(const State& s) { return 1LL * s.score * s.exam.rating_percent / 100; }
+
+int last_turn(const State& s) { return s.exam.max_turn + s.extra_turns; }
+
+bool is_end(const State& s) { return s.turn > last_turn(s); }
+
+void step(State& s, const PlayerAction& a, Rng& rng) {
+    if (a.type == PlayerAction::Type::Rest) {
+        rest(s, rng);
         s.uses_left = 0;
     } else {
-        use_card(s, a.uid, exam);
+        use_card(s, a.uid, rng);
     }
-    if (s.uses_left > 0) return;  // まだ使える(スキルカード使用数追加があったとき)
+    if (s.uses_left > 0 && !s.hand.empty()) return;  // まだ使える(スキルカード使用数追加があったとき)
 
-    end_turn(s);
-    if (!is_end(s, exam)) start_turn(s, rng);
+    end_turn(s, rng);
+    if (!is_end(s)) start_turn(s, rng);
+}
+
+std::string check_invariants(const State& s) {
+    std::vector<int> seen(s.cards.size(), 0);
+    for (const auto* zone : {&s.deck, &s.hand, &s.discard, &s.exile, &s.hold}) {
+        for (int uid : *zone) {
+            if (uid < 0 || uid >= static_cast<int>(s.cards.size())) return "範囲外の uid " + std::to_string(uid);
+            ++seen[uid];
+        }
+    }
+    for (size_t i = 0; i < seen.size(); ++i) {
+        if (seen[i] != 1) {
+            return s.cards[i].display_name() + " が " + std::to_string(seen[i]) + " か所にあります";
+        }
+    }
+    if (s.hp < 0) return "体力がマイナスです";
+    if (s.genki < 0) return "元気がマイナスです";
+    if (static_cast<int>(s.hand.size()) > kHandLimit + 5) return "手札が多すぎます";
+    return "";
 }

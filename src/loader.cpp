@@ -1,7 +1,10 @@
 #include "loader.hpp"
 
 #include <algorithm>
+#include <fstream>
+#include <sstream>
 #include <stdexcept>
+#include <tuple>
 
 #include "csv.hpp"
 
@@ -23,18 +26,6 @@ int parse_int(const CsvTable& t, const CsvRow& r, const std::string& col) {
     }
     if (pos != s.size()) throw error(t, r, col + " が整数として読めません: " + s);
     return v;
-}
-
-// "1.5" → 15、"2" → 20 のように、10倍した整数にする(小数第1位まで)
-int parse_tenths(const CsvTable& t, const CsvRow& r, const std::string& col) {
-    const std::string& s = t.get(r, col);
-    size_t dot = s.find('.');
-    std::string whole = s.substr(0, dot);
-    std::string frac = dot == std::string::npos ? "0" : s.substr(dot + 1);
-    bool ok = !whole.empty() && frac.size() == 1 &&
-              std::all_of(whole.begin(), whole.end(), ::isdigit) && ::isdigit(frac[0]);
-    if (!ok) throw error(t, r, col + " が小数第1位までの数として読めません: " + s);
-    return std::stoi(whole) * 10 + (frac[0] - '0');
 }
 
 bool parse_yes_no(const CsvTable& t, const CsvRow& r, const std::string& col) {
@@ -85,6 +76,8 @@ CardDb load_cards(const std::string& path) {
         c.id = t.get(r, "id");
         c.name = t.get(r, "name");
         c.plan = t.get(r, "plan");
+        c.source = t.get(r, "source");
+        c.rarity = t.get(r, "rarity");
         c.type = parse_card_type(t, r);
         c.once_per_lesson = parse_yes_no(t, r, "once_per_lesson");
         c.no_duplicate = parse_yes_no(t, r, "no_duplicate");
@@ -96,62 +89,277 @@ CardDb load_cards(const std::string& path) {
     return db;
 }
 
+namespace {
+
+template <class E>
+E lookup(const std::map<std::string, E>& m, const CsvTable& t, const CsvRow& r, const std::string& col) {
+    const std::string& s = t.get(r, col);
+    auto it = m.find(s);
+    if (it == m.end()) throw error(t, r, col + " が知らない値です: " + s);
+    return it->second;
+}
+
+int int_or(const CsvTable& t, const CsvRow& r, const std::string& col, int def) {
+    return t.get(r, col).empty() ? def : parse_int(t, r, col);
+}
+
+const std::map<std::string, CondKind> kConds = {
+    {"good_ge", CondKind::GoodGe}, {"good_le", CondKind::GoodLe}, {"perfect_ge", CondKind::PerfectGe},
+    {"conc_ge", CondKind::ConcGe}, {"gi_ge", CondKind::GiGe}, {"mot_ge", CondKind::MotGe},
+    {"mot_le", CondKind::MotLe}, {"genki_ge", CondKind::GenkiGe}, {"genki_eq", CondKind::GenkiEq},
+    {"hp_pct_ge", CondKind::HpPctGe}, {"hp_pct_le", CondKind::HpPctLe}, {"trouble_ge", CondKind::TroubleGe},
+    {"exile_ge", CondKind::ExileGe}, {"deckdisc_ge", CondKind::DeckDiscGe},
+    {"stance_strong", CondKind::StanceStrong}, {"stance_strong2", CondKind::StanceStrong2},
+    {"stance_conserve", CondKind::StanceConserve}, {"stance_full", CondKind::StanceFull},
+    {"stance_any", CondKind::StanceAny}, {"not_full", CondKind::NotFull}, {"not_conserve", CondKind::NotConserve},
+    {"not_strong", CondKind::NotStrong}, {"fp_ge", CondKind::FpGe}, {"fp_le", CondKind::FpLe},
+    {"tfp_ge", CondKind::TfpGe}, {"change_ge", CondKind::ChangeGe}, {"conserve_cnt_ge", CondKind::ConserveCntGe},
+    {"strong_cnt_ge", CondKind::StrongCntGe}, {"full_cnt_ge", CondKind::FullCntGe}, {"turn_ge", CondKind::TurnGe},
+    {"final_turn", CondKind::FinalTurn}, {"remaining_le", CondKind::RemainingLe}, {"score_le", CondKind::ScoreLe},
+    {"hand_named_ge", CondKind::HandNamedGe},
+};
+
+const std::map<std::string, Event> kEvents = {
+    {"turn_start", Event::TurnStart}, {"turn_end", Event::TurnEnd}, {"use_pre", Event::UsePre},
+    {"use_post", Event::UsePost}, {"gi_gain", Event::GiGain}, {"fp_gain", Event::FpGain},
+    {"conc_gain", Event::ConcGain}, {"genki_gain", Event::GenkiGain}, {"mot_gain", Event::MotGain},
+    {"exile", Event::Exile}, {"hp_cost", Event::HpCost}, {"full_release", Event::FullRelease},
+    {"full_enter", Event::FullEnter}, {"rest", Event::Rest}, {"stance_strong2", Event::StanceStrong2},
+    {"stance_change", Event::StanceChange}, {"strong_enter", Event::StrongEnter},
+    {"conserve_enter", Event::ConserveEnter}, {"self_used", Event::SelfUsed},
+    {"self_to_hand", Event::SelfToHand}, {"self_to_hold", Event::SelfToHold},
+};
+
+const std::map<std::string, Scope> kScopes = {
+    {"card", Scope::Card}, {"growth", Scope::Growth}, {"reuse", Scope::Reuse}, {"move", Scope::Move}};
+
+const std::map<std::string, Filter> kFilters = {
+    {"", Filter::Any}, {"any", Filter::Any}, {"active", Filter::Active}, {"mental", Filter::Mental},
+    {"tag_genki", Filter::TagGenki}, {"tag_gi", Filter::TagGi}, {"tag_strong", Filter::TagStrong},
+    {"tag_full", Filter::TagFull}, {"named", Filter::Named}};
+
+const std::map<std::string, Timing> kTimings = {
+    {"now", Timing::Now}, {"delay", Timing::Delay}, {"delay_end", Timing::DelayEnd}, {"final_end", Timing::FinalEnd}};
+
+const std::map<std::string, ActionKind> kActions = {
+    {"none", ActionKind::None}, {"use_condition", ActionKind::UseCondition},
+    {"start_in_hand", ActionKind::StartInHand}, {"param", ActionKind::Param}, {"param_pct", ActionKind::ParamPct},
+    {"genki", ActionKind::Genki}, {"genki_fixed", ActionKind::GenkiFixed}, {"good", ActionKind::Good},
+    {"perfect", ActionKind::Perfect}, {"conc", ActionKind::Conc}, {"gi", ActionKind::Gi}, {"mot", ActionKind::Mot},
+    {"fp", ActionKind::Fp}, {"heal", ActionKind::Heal}, {"heal_pct", ActionKind::HealPct},
+    {"hp_lose_pct", ActionKind::HpLosePct}, {"good_dec", ActionKind::GoodDec},
+    {"perfect_dec", ActionKind::PerfectDec}, {"conc_from_good", ActionKind::ConcFromGood},
+    {"gi_from_consumed", ActionKind::GiFromConsumed}, {"genki_from_consumed", ActionKind::GenkiFromConsumed},
+    {"uses", ActionKind::Uses}, {"extra_turn", ActionKind::ExtraTurn}, {"cost_down", ActionKind::CostDown},
+    {"cost_up", ActionKind::CostUp}, {"cost_cut", ActionKind::CostCut}, {"genki_block", ActionKind::GenkiBlock},
+    {"debuff_guard", ActionKind::DebuffGuard}, {"stance_lock", ActionKind::StanceLock}, {"enth", ActionKind::Enth},
+    {"mult", ActionKind::Mult}, {"gi_per_deckdisc", ActionKind::GiPerDeckDisc}, {"draw", ActionKind::Draw},
+    {"enhance_hand", ActionKind::EnhanceHand}, {"reroll_hand", ActionKind::RerollHand},
+    {"zero_cost_next", ActionKind::ZeroCostNext}, {"double_next", ActionKind::DoubleNext},
+    {"buff", ActionKind::Buff}, {"stance", ActionKind::Stance}, {"generate", ActionKind::Generate},
+    {"exile_sleepy", ActionKind::ExileSleepy}, {"generate_random_plus", ActionKind::GenerateRandomPlus},
+    {"move_top", ActionKind::MoveTop}, {"move_named_top", ActionKind::MoveNamedTop},
+    {"move_named_hand", ActionKind::MoveNamedHand}, {"hold_choose", ActionKind::HoldChoose},
+    {"self_hold", ActionKind::SelfHold}, {"hold_to_hand", ActionKind::HoldToHand},
+    {"hold_use_free", ActionKind::HoldUseFree}, {"use_random_r_free", ActionKind::UseRandomRFree},
+    {"mod", ActionKind::Mod}, {"reuse_self", ActionKind::ReuseSelf},
+};
+
+// "good_ge:1;stance_full" → 条件のリスト。hand_named_ge は "hand_named_ge:1" で、カード名は name 列から
+std::vector<Cond> parse_conds(const CsvTable& t, const CsvRow& r, const std::string& col, const std::string& name) {
+    std::vector<Cond> out;
+    std::string s = t.get(r, col);
+    size_t start = 0;
+    while (start <= s.size()) {
+        size_t end = s.find(';', start);
+        if (end == std::string::npos) end = s.size();
+        std::string item = s.substr(start, end - start);
+        start = end + 1;
+        if (item.empty()) continue;
+        size_t colon = item.find(':');
+        std::string key = item.substr(0, colon);
+        auto it = kConds.find(key);
+        if (it == kConds.end()) throw error(t, r, col + " に知らない条件があります: " + key);
+        Cond c;
+        c.kind = it->second;
+        if (colon != std::string::npos) {
+            try {
+                c.value = std::stoi(item.substr(colon + 1));
+            } catch (...) {
+                throw error(t, r, col + " の数字が読めません: " + item);
+            }
+        }
+        c.name = name;
+        out.push_back(c);
+    }
+    return out;
+}
+
+std::vector<int> parse_args(const CsvTable& t, const CsvRow& r) {
+    std::vector<int> out;
+    std::string s = t.get(r, "args");
+    size_t pos = 0;
+    while (pos < s.size()) {
+        while (pos < s.size() && s[pos] == ' ') ++pos;
+        if (pos >= s.size()) break;
+        size_t used = 0;
+        try {
+            out.push_back(std::stoi(s.substr(pos), &used));
+        } catch (...) {
+            throw error(t, r, "args が整数として読めません: " + s);
+        }
+        pos += used;
+    }
+    return out;
+}
+
+void set_tags(CardVersion& v) {
+    for (const Effect& e : v.effects) {
+        if (e.has_trigger) continue;  // トリガーの中身は「そのカードの効果」に数えない
+        switch (e.action.kind) {
+            case ActionKind::Genki: v.tag_genki = true; break;
+            case ActionKind::Gi: v.tag_gi = true; break;
+            case ActionKind::Fp: v.tag_full = true; break;
+            case ActionKind::Stance:
+                if (e.action.arg(0) == 1 || e.action.arg(0) == 11) v.tag_strong = true;
+                break;
+            default: break;
+        }
+    }
+}
+
+}  // namespace
+
+// "genki_param:2;start_in_hand" → "genki_param:2;start_in_hand:1"(名前順。compile_effects.py と同じ形)
+std::string normalize_variant(const std::string& spec) {
+    std::vector<std::string> items;
+    size_t start = 0;
+    while (start <= spec.size()) {
+        size_t end = spec.find(';', start);
+        if (end == std::string::npos) end = spec.size();
+        std::string item = spec.substr(start, end - start);
+        start = end + 1;
+        while (!item.empty() && item.front() == ' ') item.erase(item.begin());
+        while (!item.empty() && item.back() == ' ') item.pop_back();
+        if (item.empty()) continue;
+        if (item.find(':') == std::string::npos) item += ":1";
+        items.push_back(item);
+    }
+    std::sort(items.begin(), items.end());
+    std::string out;
+    for (size_t i = 0; i < items.size(); ++i) out += (i ? ";" : "") + items[i];
+    return out;
+}
+
+namespace {
+
+// data/variants.csv(カスタマイズした版のコストと文章)を読む
+void load_variants(const std::string& path, CardDb& db) {
+    std::ifstream probe(path);
+    if (!probe) return;  // カスタマイズがなければファイルもない
+    probe.close();
+    CsvTable t = read_csv(path);
+    for (const CsvRow& r : t.rows) {
+        const std::string& id = t.get(r, "id");
+        if (!db.count(id)) throw error(t, r, "id が cards.csv にありません: " + id);
+        CardVersion v;
+        v.exists = true;
+        v.text = t.get(r, "effect");
+        v.cost_type = parse_cost_type(t, r, "cost_type");
+        v.cost = parse_int(t, r, "cost");
+        db.at(id).variants[t.get(r, "plus") + "|" + t.get(r, "variant")] = v;
+    }
+}
+
+std::string dir_of(const std::string& path) {
+    size_t slash = path.find_last_of("/\\");
+    return slash == std::string::npos ? "." : path.substr(0, slash);
+}
+
+}  // namespace
+
 void load_effects(const std::string& path, CardDb& db) {
+    load_variants(dir_of(path) + "/variants.csv", db);
     CsvTable t = read_csv(path);
 
     struct Item {
         int order;
         const CsvRow* row;
     };
-    // (id, plus) ごとに行を集めて、order 順に並べてから入れる
-    std::map<std::pair<std::string, bool>, std::vector<Item>> groups;
+    // (id, plus, variant) ごとに行を集めて、order 順に並べてから入れる
+    std::map<std::tuple<std::string, bool, std::string>, std::vector<Item>> groups;
     for (const CsvRow& r : t.rows) {
         const std::string& id = t.get(r, "id");
         if (!db.count(id)) throw error(t, r, "id が cards.csv にありません: " + id);
         bool plus = parse_yes_no(t, r, "plus");
-        groups[{id, plus}].push_back({parse_int(t, r, "order"), &r});
+        groups[{id, plus, t.get_or(r, "variant")}].push_back({parse_int(t, r, "order"), &r});
     }
 
     for (auto& [key, items] : groups) {
         std::stable_sort(items.begin(), items.end(),
                          [](const Item& a, const Item& b) { return a.order < b.order; });
-        CardDef& card = db.at(key.first);
-        CardVersion& v = key.second ? card.plus : card.base;
+        const auto& [id, is_plus, variant] = key;
+        CardDef& card = db.at(id);
+        CardVersion* vp = is_plus ? &card.plus : &card.base;
+        if (!variant.empty()) {
+            auto it = card.variants.find(std::string(is_plus ? "yes" : "no") + "|" + variant);
+            if (it == card.variants.end()) {
+                throw error(t, *items.front().row, card.name + " のカスタマイズ " + variant + " が variants.csv にありません");
+            }
+            vp = &it->second;
+        }
+        CardVersion& v = *vp;
         if (!v.exists) {
-            throw error(t, *items.front().row, card.name + (key.second ? "+" : "") +
+            throw error(t, *items.front().row, card.name + (is_plus ? "+" : "") +
                                                    " は cards.csv にコストがありません");
         }
         v.has_effects = true;
 
         for (const Item& item : items) {
             const CsvRow& r = *item.row;
-            const std::string& kind = t.get(r, "kind");
-            const std::string& cond = t.get(r, "condition");
+            const std::string& name = t.get(r, "t_name");
+            Effect e;
+            e.group = parse_int(t, r, "group");
+            e.conds = parse_conds(t, r, "cond", name);
+            e.timing = lookup(kTimings, t, r, "timing");
+            e.timing_n = int_or(t, r, "timing_n", 0);
+            e.action.kind = lookup(kActions, t, r, "action");
+            e.action.args = parse_args(t, r);
+            e.action.text = t.get(r, "text");
 
-            if (kind == "use_condition") {
-                if (cond != "good_condition") throw error(t, r, "知らない使用条件です: " + cond);
-                v.use_conditions.push_back({UseConditionKind::GoodCondition});
-                continue;
+            if (!t.get(r, "trigger").empty()) {
+                e.has_trigger = true;
+                TriggerSpec& sp = e.trigger;
+                sp.event = lookup(kEvents, t, r, "trigger");
+                sp.scope = lookup(kScopes, t, r, "scope");
+                sp.filter = lookup(kFilters, t, r, "filter");
+                sp.count = int_or(t, r, "t_count", -1);
+                sp.turns = int_or(t, r, "t_turns", -1);
+                sp.every = std::max(1, int_or(t, r, "t_every", 1));
+                sp.threshold = int_or(t, r, "t_threshold", 0);
+                sp.per_turn = int_or(t, r, "t_per_turn", -1);
+                sp.conds = parse_conds(t, r, "t_cond", name);
+                sp.name = name;
             }
 
-            Effect e;
-            if (kind == "param") e.kind = EffectKind::Param;
-            else if (kind == "genki") e.kind = EffectKind::Genki;
-            else if (kind == "good_condition") e.kind = EffectKind::GoodCondition;
-            else if (kind == "concentration") e.kind = EffectKind::Concentration;
-            else throw error(t, r, "kind が知らない値です: " + kind);
-
-            if (cond == "none") e.condition = Condition::None;
-            else if (cond == "good_condition") e.condition = Condition::GoodCondition;
-            else throw error(t, r, "condition が知らない値です: " + cond);
-
-            e.value = parse_int(t, r, "value");
-            e.times = parse_int(t, r, "times");
-            e.concentration_rate10 = parse_tenths(t, r, "concentration_rate");
-            if (e.times < 1) throw error(t, r, "times は1以上にしてください");
+            if (e.action.kind == ActionKind::UseCondition) {
+                for (const Cond& c : e.conds) v.use_conditions.push_back(c);
+                continue;
+            }
+            if (e.action.kind == ActionKind::StartInHand) {
+                v.start_in_hand = true;
+                continue;
+            }
             v.effects.push_back(e);
         }
+        set_tags(v);
     }
+}
+
+std::vector<const CardDef*> card_pool(const CardDb& db) {
+    std::vector<const CardDef*> out;
+    for (const auto& [id, def] : db) out.push_back(&def);
+    return out;
 }
 
 std::vector<DeckCard> load_deck(const std::string& path, const CardDb& db) {
@@ -164,10 +372,21 @@ std::vector<DeckCard> load_deck(const std::string& path, const CardDb& db) {
         if (it == db.end()) throw error(t, r, "id が cards.csv にありません: " + id);
         const CardDef& def = it->second;
         bool plus = parse_yes_no(t, r, "plus");
-        const CardVersion& v = def.version(plus);
+        std::string variant = normalize_variant(t.get_or(r, "custom"));
         std::string name = def.name + (plus ? "+" : "");
+        if (!variant.empty() && !def.variants.count(std::string(plus ? "yes" : "no") + "|" + variant)) {
+            throw error(t, r, name + " のカスタマイズ " + variant +
+                                  " がありません(python tools/compile_effects.py を実行してください)");
+        }
+        const CardVersion& v = def.version(plus, variant);
         if (!v.exists) throw error(t, r, name + " は存在しない版です");
         if (!v.has_effects) throw error(t, r, name + " の効果が effects.csv にありません");
+        HifAbility hif = HifAbility::None;
+        std::string hif_s = t.get_or(r, "hif");
+        if (hif_s == "sleepy") hif = HifAbility::SleepyExile;
+        else if (hif_s == "uses_draw") hif = HifAbility::UsesDraw;
+        else if (hif_s == "uses") hif = HifAbility::Uses;
+        else if (!hif_s.empty()) throw error(t, r, "hif は sleepy / uses_draw / uses のどれかにしてください: " + hif_s);
 
         int count = parse_int(t, r, "count");
         if (count < 1) throw error(t, r, "count は1以上にしてください");
@@ -180,6 +399,8 @@ std::vector<DeckCard> load_deck(const std::string& path, const CardDb& db) {
             c.card_id = id;
             c.def = &def;
             c.plus = plus;
+            c.variant = variant;
+            c.hif = hif;
             deck.push_back(c);
         }
     }
@@ -187,19 +408,86 @@ std::vector<DeckCard> load_deck(const std::string& path, const CardDb& db) {
     return deck;
 }
 
+namespace {
+
+std::vector<std::string> split_list(const std::string& s) {
+    std::vector<std::string> out;
+    std::string cur;
+    for (char ch : s) {
+        if (ch == '/' || ch == ',' || ch == ' ') {
+            if (!cur.empty()) out.push_back(cur);
+            cur.clear();
+        } else {
+            cur += ch;
+        }
+    }
+    if (!cur.empty()) out.push_back(cur);
+    return out;
+}
+
+}  // namespace
+
 Exam load_exam(const std::string& path) {
     CsvTable t = read_csv(path);
-    std::map<std::string, int> kv;
-    for (const CsvRow& r : t.rows) kv[t.get(r, "key")] = parse_int(t, r, "value");
+    std::map<std::string, std::string> kv;
+    for (const CsvRow& r : t.rows) kv[t.get(r, "key")] = t.get(r, "value");
+    auto to_int = [&](const std::string& key, const std::string& v) {
+        size_t pos = 0;
+        int x = 0;
+        try {
+            x = std::stoi(v, &pos);
+        } catch (...) {
+            pos = 0;
+        }
+        if (v.empty() || pos != v.size()) throw std::runtime_error(path + ": " + key + " が整数として読めません: " + v);
+        return x;
+    };
     auto need = [&](const std::string& key) {
         if (!kv.count(key)) throw std::runtime_error(path + ": " + key + " がありません");
-        return kv[key];
+        return to_int(key, kv[key]);
     };
+    auto opt = [&](const std::string& key, int def) { return kv.count(key) ? to_int(key, kv[key]) : def; };
+    auto ints = [&](const std::string& key) {
+        std::vector<int> out;
+        if (kv.count(key)) {
+            for (const std::string& x : split_list(kv[key])) out.push_back(to_int(key, x));
+        }
+        return out;
+    };
+
     Exam e;
+    if (kv.count("name")) e.name = kv["name"];
     e.max_turn = need("max_turn");
     e.max_hp = need("max_hp");
     e.start_hp = need("start_hp");
-    e.score_bonus_percent = need("score_bonus_percent");
+    e.score_bonus_percent = opt("score_bonus_percent", 100);
     if (e.start_hp > e.max_hp) throw std::runtime_error(path + ": start_hp が max_hp より大きいです");
+
+    if (kv.count("trend_attr")) {
+        e.trend_attr = split_list(kv["trend_attr"]);
+        e.trend_turns = ints("trend_turns");
+        if (e.trend_attr.size() != 3 || e.trend_turns.size() != 3) {
+            throw std::runtime_error(path + ": trend_attr と trend_turns は3つずつ書いてください(例 Vo/Da/Vi、4/3/2)");
+        }
+        // スコアボーナスは属性名で書く(bonus_Vo など)
+        for (const std::string& attr : e.trend_attr) e.trend_bonus.push_back(need("bonus_" + attr));
+        int sum = e.trend_turns[0] + e.trend_turns[1] + e.trend_turns[2];
+        if (sum != e.max_turn) throw std::runtime_error(path + ": trend_turns の合計が max_turn と違います");
+        e.turn_order = ints("turn_order");
+        if (!e.turn_order.empty() && static_cast<int>(e.turn_order.size()) != e.max_turn) {
+            throw std::runtime_error(path + ": turn_order の数が max_turn と違います");
+        }
+        e.last_turn_trend1 = opt("last_turn_trend1", 1) != 0;
+    }
+    e.start_genki = opt("start_genki", 0);
+    e.start_motivation = opt("start_motivation", 0);
+    e.start_good_impression = opt("start_good_impression", 0);
+    e.start_good_condition = opt("start_good_condition", 0);
+    e.start_concentration = opt("start_concentration", 0);
+    e.start_param_mod = opt("start_param_mod", 0);
+    e.start_sleepy = opt("start_sleepy", 0);
+    e.fill_deck_to = opt("fill_deck_to", 0);
+    if (kv.count("fill_cards")) e.fill_card_ids = split_list(kv["fill_cards"]);
+    e.rating_percent = opt("rating_percent", 100);
     return e;
 }

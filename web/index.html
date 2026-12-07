@@ -19,6 +19,9 @@
     --good: #FF9A1F;      /* 好調 */
     --perfect: #D7268F;   /* 絶好調 */
     --focus: #4A4FD8;     /* 集中 */
+    --impression: #2FA36B; /* 好印象 */
+    --motivation: #E0B400; /* やる気 */
+    --full: #E2452B;      /* 全力値・指針 */
     --paper: #FFFFFF;
     --display: "Dela Gothic One", "Hiragino Kaku Gothic StdN", "Yu Gothic", sans-serif;
     --body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
@@ -60,6 +63,10 @@
     border: 2px solid var(--ink-soft);
   }
   .lamps li.done { background: var(--ink); border-color: var(--ink); }
+  .lamps li.attr { width: auto; min-width: 30px; height: 22px; border-radius: 11px; padding: 0 6px;
+    font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; color: var(--ink-soft); }
+  .lamps li.attr.done { color: #fff; }
+  .lamps li.attr.now { color: #fff; }
   .lamps li.now {
     background: var(--good); border-color: var(--good);
     box-shadow: 0 0 0 4px rgba(255,154,31,.25), 0 0 14px rgba(255,154,31,.7);
@@ -107,6 +114,10 @@
   .chip.good.on { background: var(--good); }
   .chip.perfect.on { background: var(--perfect); }
   .chip.focus.on { background: var(--focus); }
+  .chip.impression.on { background: var(--impression); }
+  .chip.motivation.on { background: var(--motivation); }
+  .chip.fullpower.on, .chip.stance.on { background: var(--full); }
+  .chip[hidden] { display: none; }
 
   /* ---------- 予測 ---------- */
   .preview {
@@ -238,7 +249,7 @@
 <main class="app">
   <header class="stage">
     <div>
-      <p class="turn-label">ターン <strong id="turn">-</strong> / <span id="maxTurn">-</span></p>
+      <p class="turn-label">ターン <strong id="turn">-</strong> / <span id="maxTurn">-</span> <span id="bonus"></span></p>
       <ol class="lamps" id="lamps" aria-label="ターンの進み具合"></ol>
     </div>
     <div class="score">
@@ -258,6 +269,10 @@
       <span class="chip good" id="chipGood">好調 <b>0</b></span>
       <span class="chip perfect" id="chipPerfect">絶好調 <b>0</b></span>
       <span class="chip focus" id="chipFocus">集中 <b>0</b></span>
+      <span class="chip impression" id="chipImpression">好印象 <b>0</b></span>
+      <span class="chip motivation" id="chipMotivation">やる気 <b>0</b></span>
+      <span class="chip fullpower" id="chipFullPower">全力値 <b>0</b></span>
+      <span class="chip stance" id="chipStance">指針 <b>なし</b></span>
     </div>
   </section>
 
@@ -274,6 +289,7 @@
     <button class="pile" data-pile="deck">山札<b id="deckCount">0</b></button>
     <button class="pile" data-pile="discard">捨て札<b id="discardCount">0</b></button>
     <button class="pile" data-pile="exile">除外<b id="exileCount">0</b></button>
+    <button class="pile" data-pile="hold">保留<b id="holdCount">0</b></button>
   </nav>
 
   <details class="log">
@@ -308,7 +324,7 @@ let state = null;
 let selected = null;   // 選んでいるカードの uid
 let busy = false;
 
-const pileNames = { deck: "山札", discard: "捨て札", exile: "除外" };
+const pileNames = { deck: "山札", discard: "捨て札", exile: "除外", hold: "保留" };
 
 async function api(method, path) {
   const res = await fetch(path, { method });
@@ -338,7 +354,7 @@ function renderPreview() {
   const p = card.preview;
   const parts = [];
   parts.push(`<span class="gain">スコア ${signed(p.score)}</span>`);
-  const rows = [["体力", p.hp], ["元気", p.genki], ["好調", p.good_condition], ["絶好調", p.perfect_condition], ["集中", p.concentration]];
+  const rows = [["体力", p.hp], ["元気", p.genki], ["好調", p.good_condition], ["絶好調", p.perfect_condition], ["集中", p.concentration], ["好印象", p.good_impression], ["やる気", p.motivation], ["全力値", p.full_power]];
   for (const [name, v] of rows) {
     if (v !== 0) parts.push(`<span class="delta ${v < 0 ? "minus" : ""}">${name} ${signed(v)}</span>`);
   }
@@ -374,6 +390,7 @@ function render() {
   const s = state;
   $("turn").textContent = Math.min(s.turn, s.max_turn);
   $("maxTurn").textContent = s.max_turn;
+  $("bonus").textContent = s.bonus !== 100 ? `スコアボーナス ${s.bonus}%` : "";
 
   const lamps = $("lamps");
   lamps.innerHTML = "";
@@ -381,7 +398,12 @@ function render() {
     const li = document.createElement("li");
     if (t < s.turn) li.className = "done";
     else if (t === s.turn && !s.ended) li.className = "now";
-    li.title = `ターン${t}`;
+    const attr = (s.attrs || [])[t - 1];
+    if (attr) {
+      li.classList.add("attr");
+      li.textContent = attr;
+    }
+    li.title = attr ? `ターン${t}(${attr})` : `ターン${t}`;
     lamps.appendChild(li);
   }
 
@@ -400,11 +422,17 @@ function render() {
   $("hpBar").setAttribute("aria-valuemax", s.max_hp);
   $("hpBar").setAttribute("aria-valuenow", s.hp);
 
-  const chips = [["chipGenki", s.genki], ["chipGood", s.good_condition], ["chipPerfect", s.perfect_condition], ["chipFocus", s.concentration]];
+  const chips = [["chipGenki", s.genki], ["chipGood", s.good_condition], ["chipPerfect", s.perfect_condition], ["chipFocus", s.concentration],
+                 ["chipImpression", s.good_impression], ["chipMotivation", s.motivation], ["chipFullPower", s.full_power]];
   for (const [id, v] of chips) {
     $(id).querySelector("b").textContent = v;
     $(id).classList.toggle("on", v > 0);
   }
+  // 好印象・やる気・全力値は、0 のときはデッキに関係ないことが多いので隠す
+  for (const [id, v] of chips.slice(4)) $(id).hidden = v === 0;
+  $("chipStance").querySelector("b").textContent = s.stance || "なし";
+  $("chipStance").classList.toggle("on", s.stance !== "");
+  $("chipStance").hidden = s.stance === "";
 
   if (!s.hand.some((c) => c.uid === selected && c.usable)) selected = null;
   renderHand();
@@ -416,6 +444,7 @@ function render() {
   $("deckCount").textContent = s.deck.length;
   $("discardCount").textContent = s.discard.length;
   $("exileCount").textContent = s.exile.length;
+  $("holdCount").textContent = s.hold.length;
 
   const log = $("log");
   log.innerHTML = "";

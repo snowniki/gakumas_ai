@@ -1,5 +1,5 @@
 // ブラウザで遊ぶためのサーバー
-//   使い方: ./server [ポート番号(省略時 8080)]
+//   使い方: ./server [ポート番号(省略時 8080)] [デッキのcsv] [試験のcsv]
 //   gakumas_ai フォルダ(data/ と web/ がある場所)で実行し、ブラウザで http://localhost:8080 を開く
 //
 // ルールの計算はすべて src/ の C++ で行い、ブラウザは表示と操作だけを担当する。
@@ -65,11 +65,12 @@ struct Game {
     unsigned seed = 0;
     std::vector<std::string> log;
 
-    void load() {
+    void load(const std::string& deck_path, const std::string& exam_path) {
         db = load_cards("data/cards.csv");
         load_effects("data/effects.csv", db);
-        deck = load_deck("data/deck_sense_first.csv", db);
-        exam = load_exam("data/exam_sample.csv");
+        set_card_pool(card_pool(db));
+        deck = load_deck(deck_path, db);
+        exam = load_exam(exam_path);
     }
 
     void new_game(unsigned s) {
@@ -87,6 +88,10 @@ const char* cost_type_name(CostType t) {
         case CostType::Hp: return "hp";
         case CostType::GoodCondition: return "good_condition";
         case CostType::Concentration: return "concentration";
+        case CostType::PerfectCondition: return "perfect_condition";
+        case CostType::Motivation: return "motivation";
+        case CostType::GoodImpression: return "good_impression";
+        case CostType::FullPower: return "full_power";
         default: return "other";
     }
 }
@@ -94,32 +99,51 @@ const char* cost_type_name(CostType t) {
 // カードが使えない理由(使えるなら空文字)
 std::string unusable_reason(const State& s, int uid) {
     if (can_use(s, uid)) return "";
-    const CardVersion& v = s.cards[uid].version();
-    for (const UseCondition& u : v.use_conditions) {
-        if (u.kind == UseConditionKind::GoodCondition && s.good_condition <= 0) {
-            return "好調のときだけ使えます";
-        }
-    }
+    const DeckCard& c = s.cards[uid];
+    const CardVersion& v = c.version();
+    if (c.def->type == CardType::Trouble) return "トラブルカードは使えません";
+    if (!v.has_effects) return "このカードの効果はまだ読み取れていません";
+    if (!use_conditions_ok(s, uid)) return "使用条件を満たしていません";
     switch (v.cost_type) {
         case CostType::Normal:
         case CostType::Hp: return "体力が足りません";
         case CostType::GoodCondition: return "好調のターン数が足りません";
         case CostType::Concentration: return "集中が足りません";
-        default: return "使えません";
+        case CostType::PerfectCondition: return "絶好調のターン数が足りません";
+        case CostType::Motivation: return "やる気が足りません";
+        case CostType::GoodImpression: return "好印象が足りません";
+        case CostType::FullPower: return "全力値が足りません";
+    }
+    return "使えません";
+}
+
+const char* stance_name(Stance st) {
+    switch (st) {
+        case Stance::Strong1: return "強気";
+        case Stance::Strong2: return "強気2";
+        case Stance::Conserve1: return "温存";
+        case Stance::Conserve2: return "温存2";
+        case Stance::Relax: return "のんびり";
+        case Stance::Full: return "全力";
+        default: return "";
     }
 }
 
 // カードを使ったらどう変わるかを、状態のコピーで試して返す
 std::string preview_json(const Game& g, int uid) {
     State after = g.state;
-    use_card(after, uid, g.exam);
+    Rng rng = g.rng;  // 本物の乱数を進めないようにコピーを使う
+    use_card(after, uid, rng);
     const State& b = g.state;
     std::ostringstream o;
     o << "{\"score\":" << after.score - b.score << ",\"hp\":" << after.hp - b.hp
       << ",\"genki\":" << after.genki - b.genki
       << ",\"good_condition\":" << after.good_condition - b.good_condition
       << ",\"perfect_condition\":" << after.perfect_condition - b.perfect_condition
-      << ",\"concentration\":" << after.concentration - b.concentration << "}";
+      << ",\"concentration\":" << after.concentration - b.concentration
+      << ",\"good_impression\":" << after.good_impression - b.good_impression
+      << ",\"motivation\":" << after.motivation - b.motivation
+      << ",\"full_power\":" << after.full_power - b.full_power << "}";
     return o.str();
 }
 
@@ -129,7 +153,7 @@ std::string card_json(const Game& g, int uid, bool with_preview) {
     std::string reason = with_preview ? unusable_reason(g.state, uid) : "";
     std::ostringstream o;
     o << "{\"uid\":" << uid << ",\"name\":" << json_str(c.display_name())
-      << ",\"type\":" << json_str(c.def->type == CardType::Active ? "active" : "mental")
+      << ",\"type\":" << json_str(c.def->type == CardType::Active ? "active" : c.def->type == CardType::Mental ? "mental" : "trouble")
       << ",\"cost\":" << v.cost << ",\"cost_type\":" << json_str(cost_type_name(v.cost_type))
       << ",\"text\":" << json_str(v.text) << ",\"once\":" << json_bool(c.def->once_per_lesson);
     if (with_preview) {
@@ -151,13 +175,21 @@ std::string zone_json(const Game& g, const std::vector<int>& zone) {
 
 std::string state_json(const Game& g) {
     const State& s = g.state;
-    bool ended = is_end(s, g.exam);
+    bool ended = is_end(s);
     std::ostringstream o;
     o << "{\"seed\":" << g.seed << ",\"ended\":" << json_bool(ended) << ",\"turn\":" << s.turn
-      << ",\"max_turn\":" << g.exam.max_turn << ",\"score\":" << s.score << ",\"hp\":" << s.hp
+      << ",\"max_turn\":" << last_turn(s) << ",\"score\":" << s.score << ",\"hp\":" << s.hp
       << ",\"max_hp\":" << g.exam.max_hp << ",\"genki\":" << s.genki
       << ",\"good_condition\":" << s.good_condition << ",\"perfect_condition\":" << s.perfect_condition
-      << ",\"concentration\":" << s.concentration << ",\"rest_heal\":" << kRestHeal << ",\"hand\":[";
+      << ",\"concentration\":" << s.concentration << ",\"good_impression\":" << s.good_impression
+      << ",\"motivation\":" << s.motivation << ",\"full_power\":" << s.full_power
+      << ",\"enthusiasm\":" << s.enthusiasm << ",\"stance\":" << json_str(stance_name(s.stance))
+      << ",\"uses_left\":" << s.uses_left << ",\"bonus\":" << current_bonus_percent(s)
+      << ",\"exam_name\":" << json_str(s.exam.name) << ",\"attrs\":[" << [&] {
+             std::string a;
+             for (int t = 1; t <= last_turn(s); ++t) a += (t > 1 ? "," : "") + json_str(turn_attr_name(s, t));
+             return a;
+         }() << "]" << ",\"rest_heal\":" << kRestHeal << ",\"hand\":[";
     for (size_t i = 0; i < s.hand.size(); ++i) {
         if (i) o << ",";
         o << card_json(g, s.hand[i], !ended);
@@ -166,7 +198,7 @@ std::string state_json(const Game& g) {
     std::vector<int> deck_sorted = s.deck;
     std::sort(deck_sorted.begin(), deck_sorted.end());
     o << "],\"deck\":" << zone_json(g, deck_sorted) << ",\"discard\":" << zone_json(g, s.discard)
-      << ",\"exile\":" << zone_json(g, s.exile) << ",\"log\":[";
+      << ",\"exile\":" << zone_json(g, s.exile) << ",\"hold\":" << zone_json(g, s.hold) << ",\"log\":[";
     for (size_t i = 0; i < g.log.size(); ++i) {
         if (i) o << ",";
         o << json_str(g.log[i]);
@@ -180,22 +212,22 @@ std::string state_json(const Game& g) {
 std::string sign(int v) { return (v >= 0 ? "+" : "") + std::to_string(v); }
 
 void do_use(Game& g, int uid) {
-    if (is_end(g.state, g.exam)) throw std::runtime_error("試験は終わっています");
+    if (is_end(g.state)) throw std::runtime_error("試験は終わっています");
     if (uid < 0 || uid >= static_cast<int>(g.state.cards.size()) || !can_use(g.state, uid)) {
         throw std::runtime_error("そのカードは使えません");
     }
     int turn = g.state.turn;
     int score = g.state.score;
     std::string name = g.state.cards[uid].display_name();
-    step(g.state, Action::use(uid), g.exam, g.rng);
+    step(g.state, PlayerAction::use(uid), g.rng);
     g.log.push_back("ターン" + std::to_string(turn) + " " + name + " スコア" + sign(g.state.score - score));
 }
 
 void do_rest(Game& g) {
-    if (is_end(g.state, g.exam)) throw std::runtime_error("試験は終わっています");
+    if (is_end(g.state)) throw std::runtime_error("試験は終わっています");
     int turn = g.state.turn;
     int hp = g.state.hp;
-    step(g.state, Action::rest(), g.exam, g.rng);
+    step(g.state, PlayerAction::rest(), g.rng);
     g.log.push_back("ターン" + std::to_string(turn) + " 休む 体力" + sign(g.state.hp - hp));
 }
 
@@ -314,10 +346,12 @@ int main(int argc, char** argv) {
     }
 #endif
     int port = argc > 1 ? std::stoi(argv[1]) : 8080;
+    std::string deck_path = argc > 2 ? argv[2] : "data/deck_sense_first.csv";
+    std::string exam_path = argc > 3 ? argv[3] : "data/exam_sample.csv";
 
     Game game;
     try {
-        game.load();
+        game.load(deck_path, exam_path);
         game.new_game(std::random_device{}());
         read_file("web/index.html");  // 起動時に画面のファイルがあるか確かめる
     } catch (const std::exception& e) {
