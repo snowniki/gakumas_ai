@@ -1,11 +1,25 @@
 // ゲームの状態と、状態を変える関数
 #pragma once
 
+#include <map>
+#include <memory>
 #include <random>
 #include <string>
 #include <vector>
 
 #include "card.hpp"
+
+// 山札の並べ替え方の表(シャッフルの調査で見つけたもの)。(何回目のシャッフルか, 枚数) → 並べ替え方
+// 並べ替え方 perm は「k 枚目に引くのは、並べ替え前のリストの perm[k] 番目」。わかっている所まででよい
+using ShuffleTable = std::map<std::pair<int, int>, std::vector<int>>;
+
+// 1回のシャッフルの記録(調査用)
+struct ShuffleRecord {
+    int cycle = 0;              // 0 は試験開始時、1 からは捨て札を戻したとき
+    std::vector<int> input;     // 並べ替える前のリスト(uid)。開始時はデッキの順、2回目からは捨て札に入った順
+    std::vector<int> drawn;     // このあと引いたカード(uid)の順
+    std::vector<int> inserted;  // 効果で山札の上に置かれたカード(並べ替えとは関係ないので調査から外す)
+};
 
 // 試験の設定
 struct Exam {
@@ -32,6 +46,7 @@ struct Exam {
     std::vector<std::string> fill_card_ids;
 
     int rating_percent = 100;  // 獲得点の倍率(ラウンド1は120)。表示用
+    std::shared_ptr<const ShuffleTable> shuffle_table;  // あれば、わかっている並べ替え方でシャッフルする
 };
 
 // 指針(アノマリー)
@@ -128,6 +143,8 @@ struct State {
     size_t forced_pick_pos = 0;
     std::vector<std::string> replay_errors; // 指定どおりにできなかったときのメッセージ
     std::vector<std::string> history;       // logging 中に記録した「引いた・使った・数値」(再現用の csv の行)
+    int shuffle_count = 0;                  // シャッフルした回数
+    std::vector<ShuffleRecord> shuffles;    // logging 中のシャッフルの記録
 };
 
 // プレイヤーの行動(カードを使う / 休む)

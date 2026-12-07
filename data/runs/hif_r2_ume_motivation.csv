@@ -1,0 +1,13 @@
+﻿key,value,note
+content,hif_r2,H.I.F 本戦 ラウンド2
+idol,ume,花海佑芽(流行1が Da)
+deck,data/deck_logic_motivation_sample.csv,
+items,data/loadout_logic_motivation_sample.csv,持ち込むドリンクとPアイテム
+max_hp,35,最大体力(仮。自分のアイドルの値にする)
+bonus_1,4000,流行1(Da)のスコアボーナス%(仮。試験前の画面の値を入れる)
+bonus_2,3500,流行2(Vo)のスコアボーナス%(仮)
+bonus_3,2000,流行3(Vi)のスコアボーナス%(仮)
+start_motivation,6,カスタムPアイテムの試験開始時効果
+start_good_impression,6,カスタムPアイテムの試験開始時効果
+fill_cards,logic_059/logic_060/logic_066/logic_069,応援棒で足す基本カード(やる気向けの4種から推定)
+start_hp,35,試験開始時の体力(仮。ラウンド1で減った分は戻らない)

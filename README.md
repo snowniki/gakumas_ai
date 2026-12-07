@@ -51,21 +51,36 @@ g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/*.cpp app/simulate.cpp -o simulate
 ./simulate 2000
 
 # デッキと試験を指定して回す(--trace で1試験を1手ずつ表示)
-./simulate --deck data/deck_logic_motivation_sample.csv --exam data/exam_hif_round1.csv --items data/loadout_logic_motivation_sample.csv 1000 --trace
+./simulate --run data/runs/hif_r1_ume_motivation.csv 1000 --trace
 
 # ブラウザ・ターミナルでも試験を指定できる
-./server 8080 data/deck_logic_motivation_sample.csv data/exam_hif_round1.csv data/loadout_logic_motivation_sample.csv
-./gakumas 7 data/deck_logic_motivation_sample.csv data/exam_hif_round2.csv data/loadout_logic_motivation_sample.csv
+./server 8080 --run data/runs/hif_r1_ume_motivation.csv
+./gakumas 7 --run data/runs/hif_r2_ume_motivation.csv
 # ターミナル版は、カードを引いた・トリガーが発動した・スコアが増えた などを1つずつ表示する。ドリンクは d1、d2 … で使う
 ```
+
+## 挑戦の設定(コンテンツ・アイドルの切り替え)
+試験の決まりは3つのファイルを組み合わせて作る。上の行の決まりを、下の行が上書きする。
+
+| ファイル | 中身 |
+|---|---|
+| data/contents.csv | コンテンツごとの決まり(H.I.F ラウンド1・2、アイドルへの道 など)。ターン数、流行ごとのターン数、獲得点の倍率 |
+| data/idols.csv | アイドルごとの決まり。審査基準(バランス/突出)、流行1〜3の属性、最大体力 |
+| data/runs/*.csv | 挑戦の設定。どのコンテンツ・アイドル・デッキ・持ち込みで、体力・スコアボーナスはいくつか |
+
+アイドルを変えるときは、runs の csv の `idol` を書き換える(例 `idol,temari`)。流行の属性・流行ごとのターン数・最大体力が自動で変わる。
+アプリはすべて `--run data/runs/〇〇.csv` で動く。
 
 ## ゲームとのずれを探す(再現モード)
 ゲームで起きたこと(引いたカード・使ったカード・画面の数値)を csv に書くと、シミュレーターで同じように進めて、数値がずれた場所を教えてくれる。書き方は docs/replay.md。
 
 ```bash
 g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/*.cpp app/replay.cpp -o replay
-./replay data/replay_sample.csv --deck data/deck_logic_motivation_sample.csv --exam data/exam_hif_round1.csv --items data/loadout_logic_motivation_sample.csv
+./replay data/replay_sample.csv --run data/runs/hif_r1_ume_motivation.csv
 ```
+
+## ゲームと同じ動きにするための調査
+画面(録画)から数値やカード名を読み取る道具と、山札のシャッフルの決まりを突き止める道具がある。docs/investigation.md を参照。
 
 ## デッキの csv の書き方
 | 列 | 意味 |

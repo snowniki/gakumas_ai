@@ -1,10 +1,12 @@
 // 再現モード: ゲームで実際に起きたこと(引いたカード・使った操作・画面の数値)を書いた csv を読み、
 // シミュレーターで同じように進めて、数値がずれた場所を報告する
 //
-//   使い方: ./replay 再現.csv --deck デッキ.csv --exam 試験.csv [--items 持ち込み.csv] [--quiet]
-//     例: ./replay data/replay_sample.csv --deck data/deck_logic_motivation_sample.csv
-//                 --exam data/exam_hif_round1.csv --items data/loadout_logic_motivation_sample.csv
+//   使い方: ./replay 再現.csv --run 挑戦の設定.csv [--quiet]
+//      または ./replay 再現.csv --deck デッキ.csv --exam 試験.csv [--items 持ち込み.csv] [--quiet]
+//     例: ./replay data/replay_sample.csv --run data/runs/hif_r1_ume_motivation.csv
 //     --quiet を付けると、詳しい記録を出さずに比べた結果だけを出す
+//     --shuffle-report 出力.csv を付けると、シャッフルの調査用に「並べ替える前の順番」と「実際に引いた順番」を書き出す
+//       (python tools/shuffle_compare.py で、何枚のときにどう並べ替えられたかを比べられる)
 //
 // 再現用の csv(type,turn,value,note)
 //   attrs : 各ターンの属性を / 区切りで(例 Da/Da/Vo/Vi/Vo/Da/Vi/Vo/Da)。省略すると乱数
@@ -16,6 +18,8 @@
 //   check : 画面の数値。「元気=46;やる気=12」のように書く(書いたものだけ比べる)。
 //           その行までの操作が終わった時点の数値と比べる(ターンが終わる操作のあとは、次のターンの開始後)
 //   turn 列は確認用。書いてあれば、そのターンにいるかを確かめる
+#include <algorithm>
+#include <fstream>
 #include <iostream>
 #include <map>
 #include <sstream>
@@ -74,26 +78,37 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
 #endif
-    std::string replay_path, deck_path, exam_path, items_path;
+    std::string replay_path, deck_path, exam_path, items_path, run_path, shuffle_report;
     bool quiet = false;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--deck" && i + 1 < argc) deck_path = argv[++i];
         else if (a == "--exam" && i + 1 < argc) exam_path = argv[++i];
         else if (a == "--items" && i + 1 < argc) items_path = argv[++i];
+        else if (a == "--run" && i + 1 < argc) run_path = argv[++i];
+        else if (a == "--shuffle-report" && i + 1 < argc) shuffle_report = argv[++i];
         else if (a == "--quiet") quiet = true;
         else replay_path = a;
     }
-    if (replay_path.empty() || deck_path.empty() || exam_path.empty()) {
-        std::cerr << "使い方: ./replay 再現.csv --deck デッキ.csv --exam 試験.csv [--items 持ち込み.csv] [--quiet]\n";
+    if (replay_path.empty() || (run_path.empty() && (deck_path.empty() || exam_path.empty()))) {
+        std::cerr << "使い方: ./replay 再現.csv --run 挑戦の設定.csv [--quiet]\n"
+                     "   または ./replay 再現.csv --deck デッキ.csv --exam 試験.csv [--items 持ち込み.csv] [--quiet]\n";
         return 1;
     }
     try {
         CardDb db = load_cards("data/cards.csv");
         load_effects("data/effects.csv", db);
         set_card_pool(card_pool(db));
+        Exam exam;
+        if (!run_path.empty()) {
+            RunConfig rc = load_run(run_path);
+            deck_path = rc.deck_path;
+            if (items_path.empty()) items_path = rc.items_path;
+            exam = rc.exam;
+        } else {
+            exam = load_exam(exam_path);
+        }
         std::vector<DeckCard> deck = load_deck(deck_path, db);
-        Exam exam = load_exam(exam_path);
         ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
         Loadout loadout;
         if (!items_path.empty()) loadout = load_loadout(items_path, items);
@@ -102,6 +117,15 @@ int main(int argc, char** argv) {
         Rng rng(1);
         State s = init_state(deck, exam, rng, &loadout);
         s.logging = true;
+        {
+            // 試験開始時のシャッフル(0回目)の記録。並べ替える前の順番は「デッキの csv の順」と考える(仮説)
+            ShuffleRecord first;
+            for (const DeckCard& c : s.cards) {
+                if (c.version().start_in_hand) first.inserted.push_back(c.uid);  // 最初から手札に入るカードは除く
+                else first.input.push_back(c.uid);
+            }
+            s.shuffles.push_back(first);
+        }
         for (const CsvRow& r : t.rows) {
             const std::string& type = t.get(r, "type");
             if (type == "draw") s.forced_draws.push_back(t.get(r, "value"));
@@ -209,6 +233,28 @@ int main(int argc, char** argv) {
             s.replay_errors.clear();
         }
         flush();
+        if (!shuffle_report.empty()) {
+            // 1回のシャッフルごとに: 何回目か、枚数、並べ替える前の順番、引いたカードが並べ替える前の何番目だったか
+            std::ofstream out(shuffle_report, std::ios::binary);
+            out << "\xEF\xBB\xBF" << "replay,cycle,n,input,positions,note\n";
+            for (const ShuffleRecord& sr : s.shuffles) {
+                std::string input, positions;
+                for (size_t k = 0; k < sr.input.size(); ++k) input += (k ? "/" : "") + s.cards[sr.input[k]].display_name();
+                int skipped = 0;
+                for (int uid : sr.drawn) {
+                    if (std::find(sr.inserted.begin(), sr.inserted.end(), uid) != sr.inserted.end()) {
+                        ++skipped;  // 効果で上に置かれたカードは並べ替えと関係ない
+                        continue;
+                    }
+                    auto it = std::find(sr.input.begin(), sr.input.end(), uid);
+                    positions += (positions.empty() ? "" : "/") +
+                                 (it == sr.input.end() ? std::string("?") : std::to_string(it - sr.input.begin()));
+                }
+                out << replay_path << "," << sr.cycle << "," << sr.input.size() << "," << input << "," << positions << ","
+                    << (skipped ? "効果で山札の上に置かれたカード" + std::to_string(skipped) + "枚を除いた" : "") << "\n";
+            }
+            std::cout << "シャッフルの記録を " << shuffle_report << " に書き出しました(" << s.shuffles.size() << "回分)\n";
+        }
         std::cout << "\n比べた数値 " << checks << " 個のうち、ずれ " << ng << " 個";
         if (stopped) std::cout << "(途中で止まりました)";
         std::cout << "\n最終スコア " << s.score << "\n";

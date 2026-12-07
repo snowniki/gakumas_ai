@@ -333,6 +333,42 @@ const char* zone_label(const State& s, const std::vector<int>* zone) {
     return "除外";
 }
 
+// 山札を並べ替える。並べ替え方の表にあればそれを使い、なければ乱数。logging 中は記録する
+void shuffle_cards(State& s, std::vector<int>& v, Rng& rng) {
+    int cycle = s.shuffle_count++;
+    std::vector<int> input = v;
+    const ShuffleTable* table = s.exam.shuffle_table.get();
+    auto it = table ? table->find({cycle, static_cast<int>(v.size())}) : decltype(table->end()){};
+    std::shuffle(v.begin(), v.end(), rng);
+    if (table && it != table->end()) {
+        // わかっている並べ替え方: 表に書かれたカード(並べ替える前の番号)は、その順番で引かれるようにする。
+        // 書かれていないカードの位置は乱数のまま(表が全部そろっていれば、完全に同じ並びになる)
+        const std::vector<int>& order = it->second;
+        std::vector<int> known_uids;
+        std::vector<bool> is_known(input.size(), false);
+        for (int idx : order) {
+            if (idx >= 0 && idx < static_cast<int>(input.size()) && !is_known[idx]) {
+                is_known[idx] = true;
+                known_uids.push_back(input[idx]);
+            }
+        }
+        std::vector<size_t> slots;
+        for (size_t p = 0; p < v.size(); ++p) {
+            if (std::find(known_uids.begin(), known_uids.end(), v[p]) != known_uids.end()) slots.push_back(p);
+        }
+        if (known_uids.size() == input.size()) {
+            v = known_uids;  // 全部わかっている
+        } else {
+            for (size_t k = 0; k < slots.size(); ++k) v[slots[k]] = known_uids[k];
+        }
+    }
+    if (s.logging) s.shuffles.push_back({cycle, input, {}, {}});
+}
+
+void mark_inserted(State& s, int uid) {
+    if (s.logging && !s.shuffles.empty()) s.shuffles.back().inserted.push_back(uid);
+}
+
 // ランダムに1つ選ぶ。再現モードで pick が指定されていれば、その名前のものを選ぶ。選んだものは記録する
 size_t choose(State& s, const std::vector<std::string>& names, Rng& rng) {
     std::uniform_int_distribution<size_t> dist(0, names.size() - 1);
@@ -596,6 +632,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
                 std::uniform_int_distribution<size_t> pos(0, s.deck.size());
                 s.deck.insert(s.deck.begin() + static_cast<long>(pos(rng)), uid);
             }
+            mark_inserted(s, uid);
             return;
         }
         case ActionKind::ExileSleepy: {
@@ -641,6 +678,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
                 note(s, "  " + s.cards[uid].display_name() + " を" + zone_label(s, zone) + "から山札の一番上に移動");
                 remove_from(*zone, uid);
                 s.deck.insert(s.deck.begin(), uid);
+                mark_inserted(s, uid);
             }
             return;
         }
@@ -651,6 +689,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
             note(s, "  " + s.cards[uid].display_name() + " を" + zone_label(s, zone) + "から山札の一番上に移動");
             remove_from(*zone, uid);
             s.deck.insert(s.deck.begin(), uid);
+            mark_inserted(s, uid);
             return;
         }
         case ActionKind::MoveNamedHand: {
@@ -1023,7 +1062,7 @@ State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng,
     for (const DeckCard& c : s.cards) {
         if (c.version().start_in_hand) start_hand.push_back(c.uid); else s.deck.push_back(c.uid);
     }
-    std::shuffle(s.deck.begin(), s.deck.end(), rng);
+    shuffle_cards(s, s.deck, rng);
     // 「レッスン開始時手札に入る」カードは山札の一番上に置き、最初に引く
     s.deck.insert(s.deck.begin(), start_hand.begin(), start_hand.end());
     // [成長] と [移動時効果] は試験の最初から有効
@@ -1105,7 +1144,7 @@ void draw(State& s, int n, Rng& rng) {
             note(s, "  山札が空なので、捨て札" + std::to_string(s.discard.size()) + "枚をシャッフルして山札に戻した");
             s.deck = s.discard;
             s.discard.clear();
-            std::shuffle(s.deck.begin(), s.deck.end(), rng);
+            shuffle_cards(s, s.deck, rng);
         }
         if (static_cast<int>(s.hand.size()) >= kHandLimit) return;
         int uid = s.deck.front();
@@ -1123,6 +1162,7 @@ void draw(State& s, int n, Rng& rng) {
             }
         }
         note(s, "  引いた: " + s.cards[uid].display_name());
+        if (s.logging && !s.shuffles.empty()) s.shuffles.back().drawn.push_back(uid);
         if (s.logging) s.history.push_back("draw," + std::to_string(s.turn) + "," + s.cards[uid].display_name() + ",");
         move_to_hand(s, s.deck, uid, rng, 0);
     }

@@ -6,7 +6,7 @@
 
 ```bash
 g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/*.cpp app/replay.cpp -o replay
-./replay data/replay_sample.csv --deck data/deck_logic_motivation_sample.csv --exam data/exam_hif_round1.csv --items data/loadout_logic_motivation_sample.csv
+./replay data/replay_sample.csv --run data/runs/hif_r1_ume_motivation.csv
 ```
 
 - 1手ずつ、詳しい記録と比べた結果を出す。`--quiet` を付けると比べた結果だけ

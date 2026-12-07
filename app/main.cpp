@@ -1,5 +1,6 @@
 // ターミナルで自分が操作して試験を遊ぶ
-//   使い方: ./gakumas [シード値] [デッキのcsv] [試験のcsv] [持ち込みのcsv]
+//   使い方: ./gakumas [シード値] --run 挑戦の設定.csv
+//      または ./gakumas [シード値] [デッキのcsv] [試験のcsv] [持ち込みのcsv]
 //   ドリンクは d1、d2 … と入力すると使える
 //   gakumas_ai フォルダ(data/ がある場所)で実行する
 #include <iostream>
@@ -59,12 +60,23 @@ int main(int argc, char** argv) {
         load_effects("data/effects.csv", db);
         set_card_pool(card_pool(db));
         std::string deck_path = argc > 2 ? argv[2] : "data/deck_sense_first.csv";
+        std::string exam_path = argc > 3 ? argv[3] : "data/exam_sample.csv";
+        std::string items_path = argc > 4 ? argv[4] : "";
+        Exam exam;
+        if (argc > 3 && std::string(argv[2]) == "--run") {
+            RunConfig rc = load_run(argv[3]);
+            deck_path = rc.deck_path;
+            items_path = rc.items_path;
+            exam = rc.exam;
+            std::cout << rc.content_name << " / " << rc.idol_name << "\n";
+        } else {
+            exam = load_exam(exam_path);
+        }
         std::vector<DeckCard> deck = load_deck(deck_path, db);
-        Exam exam = load_exam(argc > 3 ? argv[3] : "data/exam_sample.csv");
 
         ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
         Loadout loadout;
-        if (argc > 4) loadout = load_loadout(argv[4], items);
+        if (!items_path.empty()) loadout = load_loadout(items_path, items);
 
         Rng rng(seed);
         State s = init_state(deck, exam, rng, &loadout);

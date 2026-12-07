@@ -137,7 +137,7 @@
 - 「スキルカードを強化」は、手札のカードを+版にする
 - トリガーの連鎖は12段までで止める(無限ループ防止)
 
-# H.I.F 本戦(data/exam_hif_round1.csv / exam_hif_round2.csv)
+# H.I.F 本戦(data/contents.csv の hif_r1 / hif_r2)
 
 参考: 学マスwiki(seesaawiki)の「H.I.F」「レッスン・試験詳細」、wikiwiki の「HIF/基本情報」
 

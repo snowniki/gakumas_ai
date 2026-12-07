@@ -1,5 +1,6 @@
 // ブラウザで遊ぶためのサーバー
-//   使い方: ./server [ポート番号(省略時 8080)] [デッキのcsv] [試験のcsv] [持ち込みのcsv]
+//   使い方: ./server [ポート番号(省略時 8080)] --run 挑戦の設定.csv
+//      または ./server [ポート番号] [デッキのcsv] [試験のcsv] [持ち込みのcsv]
 //   gakumas_ai フォルダ(data/ と web/ がある場所)で実行し、ブラウザで http://localhost:8080 を開く
 //
 // ルールの計算はすべて src/ の C++ で行い、ブラウザは表示と操作だけを担当する。
@@ -67,14 +68,15 @@ struct Game {
     unsigned seed = 0;
     std::vector<std::string> log;
 
-    void load(const std::string& deck_path, const std::string& exam_path, const std::string& items_path) {
+    void load(const std::string& deck_path, const std::string& exam_path, const std::string& items_path,
+              const Exam* exam_override = nullptr) {
         items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
         if (!items_path.empty()) loadout = load_loadout(items_path, items);
         db = load_cards("data/cards.csv");
         load_effects("data/effects.csv", db);
         set_card_pool(card_pool(db));
         deck = load_deck(deck_path, db);
-        exam = load_exam(exam_path);
+        exam = exam_override ? *exam_override : load_exam(exam_path);
     }
 
     void new_game(unsigned s) {
@@ -428,10 +430,17 @@ int main(int argc, char** argv) {
     std::string deck_path = argc > 2 ? argv[2] : "data/deck_sense_first.csv";
     std::string exam_path = argc > 3 ? argv[3] : "data/exam_sample.csv";
     std::string items_path = argc > 4 ? argv[4] : "";
+    std::string run_path = argc > 3 && std::string(argv[2]) == "--run" ? argv[3] : "";
 
     Game game;
     try {
-        game.load(deck_path, exam_path, items_path);
+        if (!run_path.empty()) {
+            RunConfig rc = load_run(run_path);
+            game.load(rc.deck_path, "", rc.items_path, &rc.exam);
+            std::cout << rc.content_name << " / " << rc.idol_name << "\n";
+        } else {
+            game.load(deck_path, exam_path, items_path);
+        }
         game.new_game(std::random_device{}());
         read_file("web/index.html");  // 起動時に画面のファイルがあるか確かめる
     } catch (const std::exception& e) {

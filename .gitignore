@@ -8,3 +8,5 @@ build/
 simulate
 __pycache__/
 replay
+screen_grid.png
+screen_check/

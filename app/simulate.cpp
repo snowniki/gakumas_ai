@@ -3,13 +3,15 @@
 //
 //   使い方1(全カードの動作確認): ./simulate [1プランあたりの試験数(既定 2000)]
 //     - プランごとに、効果を読み取れたカードからランダムに15枚のデッキを作る
-//   使い方2(デッキと試験を指定): ./simulate --deck デッキ.csv --exam 試験.csv [--items 持ち込み.csv] [試験数] [--trace]
-//     - 例: ./simulate --deck data/deck_logic_motivation_sample.csv --exam data/exam_hif_round1.csv 1000
-//     - --trace を付けると、貪欲方針の1試験を1手ずつ表示する(--seed N でシード値を指定)
+//   使い方2(挑戦の設定を指定): ./simulate --run data/runs/hif_r1_ume_motivation.csv [試験数] [--trace] [--seed N]
+//   使い方3(デッキと試験を指定): ./simulate --deck デッキ.csv --exam 試験.csv [--items 持ち込み.csv] [試験数] [--trace]
+//     - 例: ./simulate --run data/runs/hif_r1_ume_motivation.csv 1000
+//     - --trace を付けると、貪欲方針の1試験を1手ずつ表示する(--seed N でシード値を指定、--export 出力.csv で再現用の記録を保存)
 //
 //   どちらも「ランダムに選ぶ」と「1手先だけ見てスコアが一番伸びるものを選ぶ(貪欲)」の2つの方針で遊び、
 //   毎手 check_invariants でカードの紛失・重複などを調べ、例外も記録する
 #include <algorithm>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <map>
@@ -120,12 +122,12 @@ const char* stance_name(Stance st) {
 
 // デッキと試験を指定して回す
 int run_deck(const std::string& deck_path, const std::string& exam_path, const std::string& items_path, int games,
-             bool trace, unsigned trace_seed) {
+             bool trace, unsigned trace_seed, const Exam* exam_override, const std::string& export_path) {
     CardDb db = load_cards("data/cards.csv");
     load_effects("data/effects.csv", db);
     set_card_pool(card_pool(db));
     std::vector<DeckCard> deck = load_deck(deck_path, db);
-    Exam exam = load_exam(exam_path);
+    Exam exam = exam_override ? *exam_override : load_exam(exam_path);
     ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
     Loadout loadout;
     if (!items_path.empty()) loadout = load_loadout(items_path, items);
@@ -174,6 +176,11 @@ int run_deck(const std::string& deck_path, const std::string& exam_path, const s
             }
         }
         std::cout << "最終スコア " << s.score << "  獲得点 " << rating_points(s) << "\n\n";
+        if (!export_path.empty()) {
+            std::ofstream out(export_path, std::ios::binary);
+            out << "\xEF\xBB\xBF" << history_csv(s);
+            std::cout << "再現用の記録を " << export_path << " に書き出しました\n\n";
+        }
     }
 
     std::cout << std::left << std::setw(10) << "方針" << std::right << std::setw(12) << "平均" << std::setw(12)
@@ -232,7 +239,7 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
 #endif
-    std::string deck_path, exam_path, items_path;
+    std::string deck_path, exam_path, items_path, run_path, export_path;
     bool trace = false;
     unsigned trace_seed = 1;
     int games = -1;
@@ -241,15 +248,27 @@ int main(int argc, char** argv) {
         if (arg == "--deck" && i + 1 < argc) deck_path = argv[++i];
         else if (arg == "--exam" && i + 1 < argc) exam_path = argv[++i];
         else if (arg == "--items" && i + 1 < argc) items_path = argv[++i];
+        else if (arg == "--run" && i + 1 < argc) run_path = argv[++i];
+        else if (arg == "--export" && i + 1 < argc) export_path = argv[++i];
         else if (arg == "--trace") trace = true;
         else if (arg == "--seed" && i + 1 < argc) trace_seed = static_cast<unsigned>(std::stoul(argv[++i]));
         else games = std::stoi(arg);
+    }
+    if (!run_path.empty()) {
+        try {
+            RunConfig rc = load_run(run_path);
+            return run_deck(rc.deck_path, "", items_path.empty() ? rc.items_path : items_path, games < 0 ? 1000 : games,
+                            trace, trace_seed, &rc.exam, export_path);
+        } catch (const std::exception& e) {
+            std::cerr << "エラー: " << e.what() << "\n";
+            return 1;
+        }
     }
     if (!deck_path.empty() || !exam_path.empty()) {
         if (deck_path.empty()) deck_path = "data/deck_sense_first.csv";
         if (exam_path.empty()) exam_path = "data/exam_sample.csv";
         try {
-            return run_deck(deck_path, exam_path, items_path, games < 0 ? 1000 : games, trace, trace_seed);
+            return run_deck(deck_path, exam_path, items_path, games < 0 ? 1000 : games, trace, trace_seed, nullptr, export_path);
         } catch (const std::exception& e) {
             std::cerr << "エラー: " << e.what() << "\n";
             return 1;

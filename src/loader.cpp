@@ -445,10 +445,8 @@ std::vector<std::string> split_list(const std::string& s) {
 
 }  // namespace
 
-Exam load_exam(const std::string& path) {
-    CsvTable t = read_csv(path);
-    std::map<std::string, std::string> kv;
-    for (const CsvRow& r : t.rows) kv[t.get(r, "key")] = t.get(r, "value");
+// key → value の表から試験の設定を作る(load_exam と load_run で共通)
+Exam exam_from_kv(std::map<std::string, std::string> kv, const std::string& path) {
     auto to_int = [&](const std::string& key, const std::string& v) {
         size_t pos = 0;
         int x = 0;
@@ -523,7 +521,103 @@ Exam load_exam(const std::string& path) {
     e.fill_deck_to = opt("fill_deck_to", 0);
     if (kv.count("fill_cards")) e.fill_card_ids = split_list(kv["fill_cards"]);
     e.rating_percent = opt("rating_percent", 100);
+    if (kv.count("shuffle_table") && !kv["shuffle_table"].empty()) {
+        // 山札の並べ替え方の表(cycle,n,perm)
+        CsvTable st = read_csv(kv["shuffle_table"]);
+        auto table = std::make_shared<ShuffleTable>();
+        for (const CsvRow& r : st.rows) {
+            std::vector<int> perm;
+            for (const std::string& x : split_list(st.get(r, "perm"))) {
+                perm.push_back(x == "?" ? -1 : to_int("perm", x));
+            }
+            (*table)[{parse_int(st, r, "cycle"), parse_int(st, r, "n")}] = perm;
+        }
+        e.shuffle_table = table;
+    }
     return e;
+}
+
+Exam load_exam(const std::string& path) {
+    CsvTable t = read_csv(path);
+    std::map<std::string, std::string> kv;
+    for (const CsvRow& r : t.rows) kv[t.get(r, "key")] = t.get(r, "value");
+    return exam_from_kv(kv, path);
+}
+
+namespace {
+
+// id 列で1行を探して、列名 → 値 の表にする
+std::map<std::string, std::string> find_row(const std::string& path, const std::string& id) {
+    CsvTable t = read_csv(path);
+    for (const CsvRow& r : t.rows) {
+        if (t.get(r, "id") != id) continue;
+        std::map<std::string, std::string> out;
+        for (const std::string& h : t.header) out[h] = t.get(r, h);
+        return out;
+    }
+    throw std::runtime_error(path + ": id「" + id + "」がありません");
+}
+
+}  // namespace
+
+RunConfig load_run(const std::string& path) {
+    CsvTable t = read_csv(path);
+    std::map<std::string, std::string> run;
+    for (const CsvRow& r : t.rows) run[t.get(r, "key")] = t.get(r, "value");
+    auto need = [&](const std::string& key) {
+        if (!run.count(key) || run[key].empty()) throw std::runtime_error(path + ": " + key + " がありません");
+        return run[key];
+    };
+
+    RunConfig rc;
+    std::map<std::string, std::string> content = find_row("data/contents.csv", need("content"));
+    std::map<std::string, std::string> idol = find_row("data/idols.csv", need("idol"));
+    rc.content_name = content["name"];
+    rc.idol_name = idol["name"];
+    rc.deck_path = need("deck");
+    rc.items_path = run.count("items") ? run["items"] : "";
+
+    // 1. コンテンツの決まり → 2. アイドルの決まり → 3. 挑戦の設定 の順に上書きする
+    std::map<std::string, std::string> kv;
+    auto set_if = [&](const std::string& key, const std::string& v) {
+        if (!v.empty()) kv[key] = v;
+    };
+    kv["name"] = rc.content_name + " / " + rc.idol_name;
+    set_if("max_turn", content["max_turn"]);
+    set_if("first_turns", content["first_turns"]);
+    set_if("last_turns", content["last_turns"]);
+    set_if("rating_percent", content["rating_percent"]);
+    set_if("fill_deck_to", content["fill_deck_to"]);
+    set_if("trend_attr", idol["trend"]);
+    set_if("trend_turns", idol["criteria"] == "prominent" ? content["turns_prominent"] : content["turns_balance"]);
+    set_if("max_hp", idol["max_hp"]);
+    for (const auto& [k, v] : run) {
+        if (k == "content" || k == "idol" || k == "deck" || k == "items") continue;
+        if (k == "trend") kv["trend_attr"] = v;
+        else set_if(k, v);
+    }
+    if (!kv.count("start_hp") && kv.count("max_hp")) kv["start_hp"] = kv["max_hp"];
+    // ターン数が決まらない(アイドルへの道など)ときは、流行の設定を使わない
+    if (!kv.count("trend_turns")) kv.erase("trend_attr");
+    // bonus_1〜3(流行の番号) を bonus_Da など(属性名) に直す
+    if (kv.count("trend_attr")) {
+        std::vector<std::string> attrs;
+        std::string cur;
+        for (char ch : kv["trend_attr"] + "/") {
+            if (ch == '/') {
+                if (!cur.empty()) attrs.push_back(cur);
+                cur.clear();
+            } else {
+                cur += ch;
+            }
+        }
+        for (size_t i = 0; i < attrs.size(); ++i) {
+            std::string key = "bonus_" + std::to_string(i + 1);
+            if (kv.count(key)) kv["bonus_" + attrs[i]] = kv[key];
+        }
+    }
+    rc.exam = exam_from_kv(kv, path);
+    return rc;
 }
 
 ItemDb load_items(const std::string& drinks_path, const std::string& pitems_path, const std::string& effects_path) {

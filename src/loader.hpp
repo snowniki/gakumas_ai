@@ -26,5 +26,15 @@ using ItemDb = std::map<std::string, ItemDef>;
 ItemDb load_items(const std::string& drinks_path, const std::string& pitems_path, const std::string& effects_path);
 // 持ち込むドリンクとPアイテムの csv(kind,id,name,plus,count)を読む
 Loadout load_loadout(const std::string& path, const ItemDb& items);
+// 挑戦の設定(data/runs/*.csv)。コンテンツ(data/contents.csv)とアイドル(data/idols.csv)の決まりを組み合わせて
+// 試験の設定を作る
+struct RunConfig {
+    Exam exam;
+    std::string deck_path;
+    std::string items_path;  // 空なら持ち込みなし
+    std::string content_name;
+    std::string idol_name;
+};
+RunConfig load_run(const std::string& path);
 // 試験の設定(key,value 形式)を読む
 Exam load_exam(const std::string& path);

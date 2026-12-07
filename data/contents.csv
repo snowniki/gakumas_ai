@@ -1,0 +1,5 @@
+﻿id,name,max_turn,turns_balance,turns_prominent,first_turns,last_turns,rating_percent,fill_deck_to,fill_note,note
+hif_r1,H.I.F 本戦 ラウンド1,9,4/3/2,4/3/2,1,3/2/1,120,22,H.I.F応援棒で基本カードを足す,ターンの並びは仮(1ターン目は流行1、最後3ターンは流行3→2→1)
+hif_r2,H.I.F 本戦 ラウンド2,12,5/4/3,6/3/3,1,3/2/1,100,22,H.I.F応援棒で基本カードを足す,ターンの並びは仮
+road,アイドルへの道,,,,,,100,,,ターン数はステージごとに違うので挑戦の設定(runs)に書く。応援・トラブルは未実装
+custom,自由設定,8,,,,,100,,,挑戦の設定にすべて書く

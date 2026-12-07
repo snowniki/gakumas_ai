@@ -1,6 +1,8 @@
 // design.md の「確認用の例」を自動で確かめる
 //   使い方: ./test_examples(gakumas_ai フォルダで実行する)
 #include <algorithm>
+#include <cstdio>
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -266,7 +268,7 @@ int main() {
             check_eq(s.score, 50, "元気10で届いて!+[カスタム] → スコア+50");
             check_eq(s.genki, 0, "元気は0になる");
 
-            Exam ex = load_exam("data/exam_hif_round1.csv");
+            Exam ex = load_run("data/runs/hif_r1_ume_motivation.csv").exam;
             ex.trend_bonus = {2000, 1500, 1000};
             Rng rng(5);
             State h = init_state(hdeck, ex, rng);
@@ -319,7 +321,7 @@ int main() {
 
             std::vector<DeckCard> hdeck = load_deck("data/deck_logic_motivation_sample.csv", f.db);
             check_eq(static_cast<int>(hdeck.size()), 23, "証明し続ける一番星を入れて23枚");
-            Exam ex = load_exam("data/exam_hif_round1.csv");
+            Exam ex = load_run("data/runs/hif_r1_ume_motivation.csv").exam;
             ex.turn_order = {1, 1, 2, 1, 2, 3, 2, 3, 1};  // 流行1(Da)は1・2・4・9ターン目
             Rng rng(9);
             State s = init_state(hdeck, ex, rng, &lo);
@@ -435,7 +437,7 @@ int main() {
         std::cout << "再現モード\n";
         {
             std::vector<DeckCard> hdeck = load_deck("data/deck_logic_motivation_sample.csv", f.db);
-            Exam ex = load_exam("data/exam_hif_round1.csv");
+            Exam ex = load_run("data/runs/hif_r1_ume_motivation.csv").exam;
             Rng rng(11);
             State s = init_state(hdeck, ex, rng);
             s.forced_draws = {"アイドル魂", "届いて!", "せのびの魔法"};
@@ -446,6 +448,28 @@ int main() {
                   "指定した順番どおりにカードを引く");
             check(s.replay_errors.empty(), "指定どおりに引けたのでエラーなし");
             check(same_card_name("届いて！+[C]", "届いて!"), "名前の+・[C]・全角！の違いは無視して比べる");
+        }
+
+        std::cout << "コンテンツとアイドルの設定\n";
+        {
+            RunConfig rc = load_run("data/runs/hif_r1_ume_motivation.csv");
+            check(rc.exam.trend_attr == std::vector<std::string>{"Da", "Vo", "Vi"}, "花海佑芽は流行1が Da");
+            check_eq(rc.exam.max_turn, 9, "H.I.F ラウンド1は9ターン");
+            check_eq(rc.exam.rating_percent, 120, "ラウンド1の獲得点は1.2倍");
+            check_eq(rc.exam.trend_bonus[0], 4000, "流行1のスコアボーナス");
+            RunConfig r2 = load_run("data/runs/hif_r2_ume_motivation.csv");
+            check(r2.exam.max_turn == 12 && r2.exam.trend_turns == std::vector<int>{5, 4, 3}, "ラウンド2は12ターン、5/4/3");
+            {
+                std::ofstream out("tests/tmp_run.csv");
+                out << "key,value\ncontent,hif_r2\nidol,temari\ndeck,data/deck_logic_motivation_sample.csv\n"
+                       "bonus_1,3000\nbonus_2,2000\nbonus_3,1000\n";
+            }
+            RunConfig t = load_run("tests/tmp_run.csv");
+            std::remove("tests/tmp_run.csv");
+            check(t.exam.trend_attr == std::vector<std::string>{"Vo", "Da", "Vi"}, "月村手毬に変えると流行1が Vo");
+            check(t.exam.trend_turns == std::vector<int>{6, 3, 3}, "手毬は突出型なのでラウンド2は 6/3/3");
+            check_eq(t.exam.max_hp, 36, "手毬の最大体力(アイドルの設定から)");
+            check_eq(t.exam.start_hp, 36, "開始時の体力を書かなければ最大体力");
         }
         {  // 最後まで休み続けても止まらないこと
             Rng rng(42);
