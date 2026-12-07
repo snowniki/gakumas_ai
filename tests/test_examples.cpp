@@ -276,7 +276,9 @@ int main() {
             int cnt[3] = {0, 0, 0};
             for (int t : h.turn_trend) ++cnt[t];
             check(cnt[0] == 4 && cnt[1] == 3 && cnt[2] == 2, "流行ごとのターン数は 4/3/2");
-            check_eq(h.turn_trend.back(), 0, "最終ターンは流行1(要確認)");
+            int n = static_cast<int>(h.turn_trend.size());
+            check(h.turn_trend[0] == 0 && h.turn_trend[n - 3] == 2 && h.turn_trend[n - 2] == 1 && h.turn_trend[n - 1] == 0,
+                  "1ターン目は流行1、最後の3ターンは流行3→流行2→流行1");
             start_turn(h, rng);
             bool wakuwaku = false;
             for (int uid : h.hand) {
@@ -318,7 +320,7 @@ int main() {
             std::vector<DeckCard> hdeck = load_deck("data/deck_logic_motivation_sample.csv", f.db);
             check_eq(static_cast<int>(hdeck.size()), 23, "証明し続ける一番星を入れて23枚");
             Exam ex = load_exam("data/exam_hif_round1.csv");
-            ex.turn_order = {1, 1, 2, 1, 2, 3, 2, 3, 1};  // 3ターン目が Vi、2ターン目が Vo
+            ex.turn_order = {1, 1, 2, 1, 2, 3, 2, 3, 1};  // 3ターン目と5ターン目が Da
             Rng rng(9);
             State s = init_state(hdeck, ex, rng, &lo);
             start_turn(s, rng);
@@ -342,7 +344,7 @@ int main() {
             t.uses_left = 0;
             for (ActiveTrigger& tr : t.triggers) tr.counter = 2;  // 2回のターン終了は済んだことにする
             end_turn(t, rng);
-            check_eq(t.score, 110 * ex.trend_bonus[2] / 100, "3ターン目の終了時に元気100の110%分 × Vi のボーナス");
+            check_eq(t.score, 110 * ex.trend_bonus[1] / 100, "3ターン目の終了時に元気100の110%分 × Da のボーナス");
             check_eq(t.genki, 0, "元気は0になる");
 
             // 寝心地は良好: ダンスターンにやる気が増えると、好印象・やる気増加量増加+50%
@@ -388,6 +390,14 @@ int main() {
             int before = s.genki;
             start_turn(s, f.rng);
             check_eq(s.genki - before, 40, "次のターン開始時、元気0なら消費した元気50の80%(40)元気が増える");
+        }
+
+        {  // トラブルカード
+            State s = f.state_with_any("眠気");
+            check(can_use(s, 0), "眠気は使える");
+            int score = s.score, hp = s.hp;
+            use_card(s, 0, f.rng);
+            check(s.exile.size() == 1 && s.score == score && s.hp == hp, "眠気を使うと何も起こらず除外に移動");
         }
         {  // 最後まで休み続けても止まらないこと
             Rng rng(42);

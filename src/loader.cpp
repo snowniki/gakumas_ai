@@ -481,7 +481,23 @@ Exam load_exam(const std::string& path) {
         if (!e.turn_order.empty() && static_cast<int>(e.turn_order.size()) != e.max_turn) {
             throw std::runtime_error(path + ": turn_order の数が max_turn と違います");
         }
-        e.last_turn_trend1 = opt("last_turn_trend1", 1) != 0;
+        e.first_turns = ints("first_turns");
+        e.last_turns = ints("last_turns");
+        std::vector<int> need_cnt(3, 0);
+        for (int x : e.first_turns) {
+            if (x < 1 || x > 3) throw std::runtime_error(path + ": first_turns は 1〜3 で書いてください");
+            ++need_cnt[x - 1];
+        }
+        for (int x : e.last_turns) {
+            if (x < 1 || x > 3) throw std::runtime_error(path + ": last_turns は 1〜3 で書いてください");
+            ++need_cnt[x - 1];
+        }
+        for (int i = 0; i < 3; ++i) {
+            if (need_cnt[i] > e.trend_turns[i]) {
+                throw std::runtime_error(path + ": first_turns と last_turns の流行" + std::to_string(i + 1) +
+                                         "が trend_turns より多いです");
+            }
+        }
     }
     e.start_genki = opt("start_genki", 0);
     e.start_motivation = opt("start_motivation", 0);

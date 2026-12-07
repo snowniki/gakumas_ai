@@ -11,7 +11,7 @@ free_009,ファーストステップ,free,common,,R,mental,PLv16,yes,yes,normal,
 free_010,アピールの基本,free,common,,N,active,初期,no,no,normal,4,パラメータ+9,normal,3,パラメータ+14,no,
 free_011,ポーズの基本,free,common,,N,active,初期,no,no,normal,3,パラメータ+2・元気+2,normal,3,パラメータ+6・元気+4,no,
 free_012,表現の基本,free,common,,N,mental,初期,yes,no,normal,0,元気+4,normal,0,元気+7,no,
-free_013,眠気,free,trouble,,-,trouble,-,yes,no,normal,0,(効果なし),,,,no,効果の詳細は要確認。一発勝負などで山札に生成される
+free_013,眠気,free,trouble,,-,trouble,-,yes,no,normal,0,(効果なし),,,,no,使用できる。何も起こらず除外に移動する(確認済み)。一発勝負などで山札に生成される
 free_014,花萌ゆ季節,free,support,次の桜の季節には。,SSR,mental,サポカ,yes,yes,normal,4,ランダムな強化済みスキルカードを手札に生成・スキルカード使用数追加+1・次のターンスキルカードを引く,normal,1,ランダムな強化済みスキルカードを手札に生成・スキルカード使用数追加+1・次のターンスキルカードを引く,no,
 free_015,陽だまりの生徒会室,free,support,お疲れ様、千奈ちゃん。,SSR,mental,サポカ,yes,yes,normal,3,体力回復3・スキルカード使用数追加+1,normal,2,体力回復5・スキルカード使用数追加+1,no,
 free_016,心のアルバム,free,support,おいしい顔、いただき～!,SSR,active,サポカ,yes,yes,normal,0,パラメータ+3・元気+3・次のターンスキルカードを引く・2ターン後スキルカードを引く,normal,0,パラメータ+6・元気+5・次のターンスキルカードを引く・2ターン後スキルカードを引く,no,

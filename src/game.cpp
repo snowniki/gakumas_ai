@@ -211,12 +211,17 @@ std::vector<int> make_turn_trend(const Exam& exam, Rng& rng) {
         for (int t : exam.turn_order) out.push_back(t - 1);
         return out;
     }
+    // 最初と最後の決まったターンの分を取っておき、残りを乱数で並べる
     std::vector<int> counts = exam.trend_turns;
     counts.resize(3, 0);
-    if (exam.last_turn_trend1 && counts[0] > 0) --counts[0];  // 最終ターンの分を取っておく
-    for (int i = 0; i < 3; ++i) out.insert(out.end(), counts[i], i);
-    std::shuffle(out.begin(), out.end(), rng);
-    if (exam.last_turn_trend1 && exam.trend_turns.size() > 0 && exam.trend_turns[0] > 0) out.push_back(0);
+    for (int t : exam.first_turns) --counts[t - 1];
+    for (int t : exam.last_turns) --counts[t - 1];
+    std::vector<int> middle;
+    for (int i = 0; i < 3; ++i) middle.insert(middle.end(), std::max(0, counts[i]), i);
+    std::shuffle(middle.begin(), middle.end(), rng);
+    for (int t : exam.first_turns) out.push_back(t - 1);
+    out.insert(out.end(), middle.begin(), middle.end());
+    for (int t : exam.last_turns) out.push_back(t - 1);
     return out;
 }
 
@@ -1025,7 +1030,7 @@ bool can_use(const State& s, int uid) {
     if (uid < 0 || uid >= static_cast<int>(s.cards.size())) return false;
     if (std::find(s.hand.begin(), s.hand.end(), uid) == s.hand.end()) return false;
     const DeckCard& c = s.cards[uid];
-    if (c.def->type == CardType::Trouble) return false;  // トラブルカードは使えない(要確認)
+    // トラブルカード(眠気など)も使える。何も起こらず除外に移動する(cards.csv で「レッスン中1回」にしてある)
     if (c.def->type == CardType::Active && buff_sum(s, kActiveBan) > 0) return false;
     const CardVersion& v = c.version();
     if (!v.exists || !v.has_effects) return false;

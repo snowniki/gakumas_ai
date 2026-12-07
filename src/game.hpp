@@ -21,7 +21,8 @@ struct Exam {
     std::vector<int> trend_bonus;
     std::vector<int> trend_turns;
     std::vector<int> turn_order;           // 流行の番号(1〜3)をターン順に。空なら乱数で並べる
-    bool last_turn_trend1 = true;          // 乱数で並べるとき、最終ターンを流行1にする(要確認)
+    std::vector<int> first_turns;          // 乱数で並べるとき、最初のターンに固定する流行(例 1)
+    std::vector<int> last_turns;           // 乱数で並べるとき、最後のターンに固定する流行(例 3,2,1)
 
     // ---- 試験開始時の効果 ----
     int start_genki = 0, start_motivation = 0, start_good_impression = 0;
