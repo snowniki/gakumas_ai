@@ -53,6 +53,7 @@ struct Buff {
 // 登録されたトリガー
 struct ActiveTrigger {
     TriggerSpec spec;
+    std::string label;            // ログに出す名前(カード名・Pアイテム名・ドリンク名)
     std::vector<Effect> effects;  // 発動したときに実行する行
     int source_uid = -1;          // どのカードが登録したか
     int fired = 0;                // 発動した回数
@@ -64,6 +65,7 @@ struct ActiveTrigger {
 
 // 予約された効果(「次のターン」「2ターン後」など)
 struct Scheduled {
+    std::string label;
     int turns_left = 0;
     Timing timing = Timing::Delay;
     Effect effect;
@@ -110,6 +112,8 @@ struct State {
     std::vector<int> hold;         // 保留
     std::vector<const ItemDef*> drinks;     // まだ使っていないPドリンク
     std::vector<std::string> pitem_names;   // 持ち込んだPアイテム(表示用)
+    bool logging = false;                   // true にすると、起きたことを log に書く(ターミナル用)
+    std::vector<std::string> log;
 };
 
 // プレイヤーの行動(カードを使う / 休む)

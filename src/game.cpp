@@ -11,6 +11,37 @@ std::vector<const CardDef*> g_pool;
 
 constexpr int kMaxDepth = 12;  // トリガーの連鎖が止まらなくならないための上限
 
+void note(State& s, const std::string& text) {
+    if (s.logging) s.log.push_back(text);
+}
+
+const char* event_name(Event e) {
+    switch (e) {
+        case Event::TurnStart: return "ターン開始時";
+        case Event::TurnEnd: return "ターン終了時";
+        case Event::UsePre: return "スキルカード使用時";
+        case Event::UsePost: return "スキルカード使用後";
+        case Event::GiGain: return "好印象が増加後";
+        case Event::FpGain: return "全力値が増加後";
+        case Event::ConcGain: return "集中が増加後";
+        case Event::GenkiGain: return "元気が増加後";
+        case Event::MotGain: return "やる気が増加後";
+        case Event::Exile: return "除外に移動した時";
+        case Event::HpCost: return "コストで体力が減少した時";
+        case Event::FullRelease: return "全力を解除後";
+        case Event::FullEnter: return "全力になった時";
+        case Event::Rest: return "休んだ時";
+        case Event::StanceStrong2: return "強気2段階目になった時";
+        case Event::StanceChange: return "指針を変更した時";
+        case Event::StrongEnter: return "強気になった時";
+        case Event::ConserveEnter: return "温存になった時";
+        case Event::SelfUsed: return "使用した時";
+        case Event::SelfToHand: return "手札に移動した時";
+        case Event::SelfToHold: return "保留に移動した時";
+        default: return "";
+    }
+}
+
 long long ceil_div(long long a, long long b) {
     if (a <= 0) return 0;
     return (a + b - 1) / b;
@@ -151,6 +182,7 @@ struct Ctx {
     int source = -1;          // 効果を出したカード
     bool apply_mods = false;  // カードの補正(パラメータ値増加など)を使うか
     int depth = 0;
+    std::string label;        // ログに出す名前
 };
 
 void fire(State& s, Event ev, Rng& rng, int uid, int amount, int depth);
@@ -159,7 +191,9 @@ void run_effect(State& s, const Effect& e, const Ctx& ctx, Rng& rng);
 void apply_card_effects(State& s, int uid, Rng& rng, int depth, bool skip_reuse);
 
 void add_score(State& s, int param) {
-    s.score += static_cast<int>(ceil_div(1LL * param * current_bonus_percent(s), 100));
+    int gain = static_cast<int>(ceil_div(1LL * param * current_bonus_percent(s), 100));
+    s.score += gain;
+    note(s, "    パラメータ+" + std::to_string(param) + " → スコア+" + std::to_string(gain));
 }
 
 const CardDef* find_def_by_id(const std::string& id) {
@@ -191,11 +225,12 @@ void apply_hif(State& s, int uid, Rng& rng) {
     DeckCard& c = s.cards[uid];
     if (c.hif == HifAbility::None || c.hif_left <= 0) return;
     --c.hif_left;
+    note(s, "[HIFアビリティ] " + c.display_name() + "(残り" + std::to_string(c.hif_left) + "回)");
     switch (c.hif) {
         case HifAbility::SleepyExile: {
             Action a;
             a.kind = ActionKind::ExileSleepy;
-            do_action(s, a, Ctx{uid, false, 1}, rng);
+            do_action(s, a, Ctx{uid, false, 1, c.display_name()}, rng);
             break;
         }
         case HifAbility::UsesDraw:
@@ -406,12 +441,18 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
                 case 7: stat = s.consumed_genki; break;
             }
             int base = static_cast<int>(ceil_div(1LL * stat * a.arg(1), 100));
-            if (a.arg(2) == 2) s.genki /= 2;  // 元気を半分にしてから
+            if (a.arg(2) == 2) {  // 元気を半分にしてから(減った分は「消費した元気」に数える。要確認)
+                s.consumed_genki += s.genki - s.genki / 2;
+                s.genki /= 2;
+            }
             int times = 1 + (ctx.apply_mods && ctx.source >= 0 ? s.cards[ctx.source].mods.hits : 0);
             for (int t = 0; t < times; ++t) add_score(s, calc_param(s, base, 0, 10, 0, 0));
             if (a.arg(2) == 1) {
                 if (a.arg(0) == 1) s.good_condition = 0;
-                if (a.arg(0) == 3) s.genki = 0;
+                if (a.arg(0) == 3) {  // 0にした分も「消費した元気」に数える(要確認)
+                    s.consumed_genki += s.genki;
+                    s.genki = 0;
+                }
             }
             return;
         }
@@ -653,11 +694,13 @@ void run_effect(State& s, const Effect& e, const Ctx& ctx, Rng& rng) {
     sc.effect.timing = Timing::Now;
     sc.effect.conds.clear();  // 条件は予約した時点で確認済み
     sc.source_uid = ctx.source;
+    sc.label = !ctx.label.empty() ? ctx.label : ctx.source >= 0 ? s.cards[ctx.source].display_name() : "効果";
     s.scheduled.push_back(sc);
 }
 
-ActiveTrigger make_trigger(const std::vector<Effect>& effects, size_t first, int source) {
+ActiveTrigger make_trigger(const std::vector<Effect>& effects, size_t first, int source, const std::string& label) {
     ActiveTrigger t;
+    t.label = label;
     t.spec = effects[first].trigger;
     t.source_uid = source;
     t.turns_left = t.spec.turns;
@@ -675,9 +718,9 @@ ActiveTrigger make_trigger(const std::vector<Effect>& effects, size_t first, int
 // カードの効果を順番に実行する。トリガーは登録だけする
 // 効果の行を順番に実行する。トリガーは登録だけする(source はカードの uid。ドリンクは -1)
 void run_effects(State& s, const std::vector<Effect>& effects, int source, bool apply_mods, Rng& rng, int depth,
-                 bool skip_reuse) {
+                 bool skip_reuse, const std::string& label) {
     if (depth > kMaxDepth) return;
-    Ctx ctx{source, apply_mods, depth};
+    Ctx ctx{source, apply_mods, depth, label};
     int registered_group = -1;
     for (size_t i = 0; i < effects.size(); ++i) {
         const Effect& e = effects[i];
@@ -689,7 +732,7 @@ void run_effects(State& s, const std::vector<Effect>& effects, int source, bool 
             if (e.group == registered_group) continue;
             registered_group = e.group;
             if (!conds_ok(s, e.conds)) continue;  // 「〜の場合以降…」の外側の条件
-            s.triggers.push_back(make_trigger(effects, i, source));
+            s.triggers.push_back(make_trigger(effects, i, source, label));
             continue;
         }
         run_effect(s, e, ctx, rng);
@@ -698,7 +741,7 @@ void run_effects(State& s, const std::vector<Effect>& effects, int source, bool 
 
 void apply_card_effects(State& s, int uid, Rng& rng, int depth, bool skip_reuse) {
     // effects は CardDef の中なので、cards が増えても参照は無効にならない
-    run_effects(s, s.cards[uid].version().effects, uid, true, rng, depth, skip_reuse);
+    run_effects(s, s.cards[uid].version().effects, uid, true, rng, depth, skip_reuse, s.cards[uid].display_name());
 }
 
 bool filter_ok(const State& s, Filter f, int uid, const std::string& name) {
@@ -736,11 +779,13 @@ void fire(State& s, Event ev, Rng& rng, int uid, int amount, int depth) {
         if (s.triggers[i].counter % std::max(1, s.triggers[i].spec.every) != 0) continue;
         ++s.triggers[i].fired;
         ++s.triggers[i].fired_this_turn;
+        note(s, "[発動] " + s.triggers[i].label + "(" + event_name(ev) + ")");
         // 発動中に triggers が増えると参照が無効になるので、必要なものをコピーしておく
         std::vector<Effect> effects = s.triggers[i].effects;
         int source = s.triggers[i].source_uid;
         bool growth = s.triggers[i].spec.scope == Scope::Growth;
-        Ctx ctx{source, false, depth + 1};
+        std::string label = s.triggers[i].label;
+        Ctx ctx{source, false, depth + 1, label};
         for (const Effect& e : effects) {
             if (growth && e.action.kind != ActionKind::Mod) continue;
             run_effect(s, e, ctx, rng);
@@ -765,7 +810,8 @@ void run_scheduled(State& s, Timing timing, Rng& rng) {
     }
     s.scheduled = keep;
     for (const Scheduled& sc : due) {
-        Ctx ctx{sc.source_uid, false, 1};
+        note(s, "[予約していた効果] " + sc.label);
+        Ctx ctx{sc.source_uid, false, 1, sc.label};
         do_action(s, sc.effect.action, ctx, rng);
     }
 }
@@ -898,7 +944,7 @@ State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng,
             if (!e.has_trigger || (e.trigger.scope != Scope::Growth && e.trigger.scope != Scope::Move)) continue;
             if (e.group == done_group) continue;
             done_group = e.group;
-            ActiveTrigger t = make_trigger(effects, i, c.uid);
+            ActiveTrigger t = make_trigger(effects, i, c.uid, c.display_name());
             t.fresh = false;
             s.triggers.push_back(t);
         }
@@ -910,7 +956,7 @@ State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng,
             s.pitem_names.push_back(item->name + (plus ? "+" : ""));
             const std::vector<Effect>& effects = item->version(plus).effects;
             if (!effects.empty() && effects.front().has_trigger) {
-                ActiveTrigger t = make_trigger(effects, 0, -1);
+                ActiveTrigger t = make_trigger(effects, 0, -1, "[Pアイテム] " + item->name);
                 t.fresh = false;
                 s.triggers.push_back(t);
             }
@@ -933,10 +979,13 @@ void use_drink(State& s, int index, Rng& rng) {
     if (!can_drink(s, index)) throw std::logic_error("使えないドリンクです");
     const ItemDef* d = s.drinks[index];
     s.drinks.erase(s.drinks.begin() + index);
-    run_effects(s, d->base.effects, -1, false, rng, 0, false);
+    note(s, "[ドリンク] " + d->name);
+    run_effects(s, d->base.effects, -1, false, rng, 0, false, "[ドリンク] " + d->name);
 }
 
 void start_turn(State& s, Rng& rng) {
+    note(s, "── ターン" + std::to_string(s.turn) + " 開始(" + turn_attr_name(s, s.turn) + " スコアボーナス" +
+                std::to_string(current_bonus_percent(s)) + "%)");
     for (ActiveTrigger& t : s.triggers) t.fired_this_turn = 0;
     // 全力値が貯まっていたら全力になる(要確認)
     if (s.stance != Stance::Full && s.full_power >= kFullPowerNeed) {
@@ -966,6 +1015,7 @@ void draw(State& s, int n, Rng& rng) {
         }
         if (static_cast<int>(s.hand.size()) >= kHandLimit) return;
         int uid = s.deck.front();
+        note(s, "  引いた: " + s.cards[uid].display_name());
         move_to_hand(s, s.deck, uid, rng, 0);
     }
 }
@@ -1004,6 +1054,7 @@ std::vector<PlayerAction> legal_actions(const State& s) {
 
 void use_card(State& s, int uid, Rng& rng) {
     if (!can_use(s, uid)) throw std::logic_error("使えないカードです: uid " + std::to_string(uid));
+    note(s, "[使用] " + s.cards[uid].display_name() + "(コスト " + std::to_string(effective_cost(s, uid)) + ")");
     pay_cost(s, uid, rng);
     remove_from(s.hand, uid);
     fire(s, Event::UsePre, rng, uid, 0, 0);
@@ -1040,11 +1091,13 @@ void use_card(State& s, int uid, Rng& rng) {
 }
 
 void rest(State& s, Rng& rng) {
+    note(s, "[休む] 体力+" + std::to_string(kRestHeal));
     s.hp = std::min(s.hp + kRestHeal, s.exam.max_hp);
     fire(s, Event::Rest, rng, -1, 0, 0);
 }
 
 void end_turn(State& s, Rng& rng) {
+    note(s, "── ターン" + std::to_string(s.turn) + " 終了");
     // 使わなかった手札は捨て札へ(要確認)
     for (int uid : s.hand) s.discard.push_back(uid);
     s.hand.clear();
@@ -1055,6 +1108,7 @@ void end_turn(State& s, Rng& rng) {
 
     // 好印象: ターン終了時に好印象の分だけパラメータが上がり、1減る(要確認)
     if (s.good_impression > 0) {
+        note(s, "[好印象] ターン終了時 好印象" + std::to_string(s.good_impression));
         int base = static_cast<int>(ceil_div(1LL * s.good_impression * (100 + buff_sum(s, kGiStrengthen)), 100));
         add_score(s, calc_param(s, base, 0, 0, 0, 0));
         --s.good_impression;

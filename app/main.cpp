@@ -63,10 +63,37 @@ int main(int argc, char** argv) {
 
         Rng rng(seed);
         State s = init_state(deck, exam, rng, &loadout);
+        s.logging = true;  // 起きたことを1つずつ表示する
+        if (!s.pitem_names.empty()) {
+            std::cout << "Pアイテム:";
+            for (const std::string& n : s.pitem_names) std::cout << " " << n;
+            std::cout << "\n";
+        }
         start_turn(s, rng);
+        size_t shown = 0;
+        auto flush_log = [&] {
+            for (; shown < s.log.size(); ++shown) std::cout << s.log[shown] << "\n";
+        };
+        // 行動の前後で、数値がどう変わったかを1行で出す
+        auto print_diff = [](const State& a, const State& b) {
+            std::string out;
+            auto add = [&](const char* name, int x, int y) {
+                if (x != y) out += std::string("  ") + name + (y > x ? "+" : "") + std::to_string(y - x);
+            };
+            add("スコア", a.score, b.score);
+            add("体力", a.hp, b.hp);
+            add("元気", a.genki, b.genki);
+            add("やる気", a.motivation, b.motivation);
+            add("好印象", a.good_impression, b.good_impression);
+            add("好調", a.good_condition, b.good_condition);
+            add("集中", a.concentration, b.concentration);
+            add("全力値", a.full_power, b.full_power);
+            std::cout << "=> 変化:" << (out.empty() ? " なし" : out) << "\n";
+        };
         std::cout << "シード値: " << seed << "(同じ値を指定すると同じ展開を再現できます)\n";
 
         while (!is_end(s)) {
+            flush_log();
             print_state(s);
             std::cout << "手札:\n";
             for (size_t i = 0; i < s.hand.size(); ++i) {
@@ -90,8 +117,14 @@ int main(int argc, char** argv) {
                     d = std::stoi(line.substr(1)) - 1;
                 } catch (...) {
                 }
-                if (can_drink(s, d)) step(s, PlayerAction::drink(d), rng);
-                else std::cout << "そのドリンクは使えません\n";
+                if (can_drink(s, d)) {
+                    State before = s;
+                    step(s, PlayerAction::drink(d), rng);
+                    flush_log();
+                    print_diff(before, s);
+                } else {
+                    std::cout << "そのドリンクは使えません\n";
+                }
                 continue;
             }
             int choice = -1;
@@ -100,16 +133,22 @@ int main(int argc, char** argv) {
             } catch (...) {
             }
 
+            State before = s;
             if (choice == 0) {
                 step(s, PlayerAction::rest(), rng);
+                flush_log();
+                print_diff(before, s);
             } else if (choice >= 1 && choice <= static_cast<int>(s.hand.size()) &&
                        can_use(s, s.hand[choice - 1])) {
                 step(s, PlayerAction::use(s.hand[choice - 1]), rng);
+                flush_log();
+                print_diff(before, s);
             } else {
                 std::cout << "その番号は選べません\n";
             }
         }
 
+        flush_log();
         std::cout << "\n========== 試験終了 ==========\n";
         std::cout << "最終スコア: " << s.score << "  獲得点: " << rating_points(s) << "\n";
     } catch (const std::exception& e) {

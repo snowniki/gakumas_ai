@@ -56,6 +56,7 @@ g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/*.cpp app/simulate.cpp -o simulate
 # ブラウザ・ターミナルでも試験を指定できる
 ./server 8080 data/deck_logic_motivation_sample.csv data/exam_hif_round1.csv data/loadout_logic_motivation_sample.csv
 ./gakumas 7 data/deck_logic_motivation_sample.csv data/exam_hif_round2.csv data/loadout_logic_motivation_sample.csv
+# ターミナル版は、カードを引いた・トリガーが発動した・スコアが増えた などを1つずつ表示する。ドリンクは d1、d2 … で使う
 ```
 
 ## デッキの csv の書き方

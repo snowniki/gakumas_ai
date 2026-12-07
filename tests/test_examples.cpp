@@ -361,6 +361,34 @@ int main() {
             for (const Buff& b : d.buffs) buffed = buffed || (b.kind == kMotGainUp && b.value == 50);
             check(buffed, "ダンスターンにやる気が増えると、やる気増加量増加+50%が付く");
         }
+
+        {  // あたしがいるよ: 「元気を0にする」で減った元気も、消費した元気に数える
+            std::vector<DeckCard> hdeck = load_deck("data/deck_logic_motivation_sample.csv", f.db);
+            State s;
+            s.exam = f.exam;
+            s.turn = 1;
+            s.hp = 30;
+            s.cards = hdeck;
+            int atashi = -1, todoite = -1;
+            for (const DeckCard& c : hdeck) {
+                if (c.def->name == "あたしがいるよ") atashi = c.uid;
+                else if (c.def->name == "届いて!") todoite = c.uid;
+                else s.discard.push_back(c.uid);
+            }
+            s.hand = {atashi, todoite};
+            s.uses_left = 2;
+            use_card(s, atashi, f.rng);  // 元気+2・やる気+3 → 元気5
+            s.genki = 50;
+            use_card(s, todoite, f.rng);  // 元気50を0にする
+            check_eq(s.consumed_genki, 50, "届いて!で0にした元気50を、消費した元気に数える");
+            end_turn(s, f.rng);
+            // 引いたカードの効果が混ざらないよう、ほかのカードは除外に置く
+            s.exile.insert(s.exile.end(), s.discard.begin(), s.discard.end());
+            s.discard.clear();
+            int before = s.genki;
+            start_turn(s, f.rng);
+            check_eq(s.genki - before, 40, "次のターン開始時、元気0なら消費した元気50の80%(40)元気が増える");
+        }
         {  // 最後まで休み続けても止まらないこと
             Rng rng(42);
             State s = init_state(f.deck, f.exam, rng);

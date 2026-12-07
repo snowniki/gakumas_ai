@@ -1,0 +1,3 @@
+# 改行コードを LF にそろえる(Windows で CRLF の警告が出ないように)
+* text=auto eol=lf
+*.exe binary
