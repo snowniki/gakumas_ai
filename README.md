@@ -7,7 +7,7 @@
   - 対応状況は `docs/coverage.md`。わからないルールを仮に決めたところは `docs/rules.md` の最後にまとめてある
 - 好きなデッキの CSV で、試験をブラウザまたはターミナルで遊べる(サンプル: センス、ロジックやる気22枚、アノマリー)
 - たくさんの試験を自動で回して、エラーがないか・平均スコアはどのくらいかを調べられる(`app/simulate.cpp`)
-- カード22枚のデッキで H.I.F 本戦(ラウンド1・2)を再現できる。カスタマイズ・H.I.F専用アビリティ・ターンごとのスコアボーナスに対応
+- H.I.F 本戦(ラウンド1・2)を再現できる。カスタマイズ・H.I.F専用アビリティ・ターンごとのスコアボーナス・Pドリンク(28種)・Pアイテムに対応
 - 計算式の確認用の例を、自動テストで確かめられる
 
 ## フォルダ構成
@@ -51,11 +51,11 @@ g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/*.cpp app/simulate.cpp -o simulate
 ./simulate 2000
 
 # デッキと試験を指定して回す(--trace で1試験を1手ずつ表示)
-./simulate --deck data/deck_logic_motivation_sample.csv --exam data/exam_hif_round1.csv 1000 --trace
+./simulate --deck data/deck_logic_motivation_sample.csv --exam data/exam_hif_round1.csv --items data/loadout_logic_motivation_sample.csv 1000 --trace
 
 # ブラウザ・ターミナルでも試験を指定できる
-./server 8080 data/deck_logic_motivation_sample.csv data/exam_hif_round1.csv
-./gakumas 7 data/deck_logic_motivation_sample.csv data/exam_hif_round2.csv
+./server 8080 data/deck_logic_motivation_sample.csv data/exam_hif_round1.csv data/loadout_logic_motivation_sample.csv
+./gakumas 7 data/deck_logic_motivation_sample.csv data/exam_hif_round2.csv data/loadout_logic_motivation_sample.csv
 ```
 
 ## デッキの csv の書き方
@@ -68,3 +68,11 @@ g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/*.cpp app/simulate.cpp -o simulate
 | hif | H.I.F 専用アビリティ(省略可)。sleepy / uses_draw / uses |
 
 custom を書き換えたら `python tools/compile_effects.py` を実行し直す。
+
+## Pドリンク・Pアイテム
+| ファイル | 中身 |
+|---|---|
+| data/drinks.csv | Pドリンク全28種 |
+| data/pitems.csv | Pアイテム(全種ではない。必要なものを足していく) |
+| data/item_effects.csv | 上の2つから自動で作られる効果(手で直さない) |
+| data/loadout_logic_motivation_sample.csv | 持ち込むドリンクとPアイテム |

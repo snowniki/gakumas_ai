@@ -13,11 +13,12 @@ free_004,仕切り直し,yes,1,,
 free_024,夏夜に咲く思い出,yes,1,,
 free_022,紅葉ランニング,yes,1,genki_add,
 free_001,テレビ出演,yes,1,uses_add,
-logic_036,ゆめみごこち,yes,1,cost_down,
+logic_036,ゆめみごこち,yes,1,cost_down,sleepy
 logic_037,止められない想い,yes,1,,
 logic_031,ワクワクが止まらない,yes,1,start_in_hand;motivation_up:1,
-logic_026,きらきら紙吹雪,yes,1,genki_param:2,
+logic_026,きらきら紙吹雪,yes,1,genki_param:2,uses
 logic_040,きまぐれハート,yes,1,,
-logic_034,イメトレ,yes,1,,
-logic_027,あふれる思い出,yes,1,motivation_up:2,
+logic_034,イメトレ,yes,1,,uses_draw
+logic_027,あふれる思い出,yes,1,motivation_up:2,uses
 free_006,アイドル宣言,yes,1,genki_add,
+logic_153,証明し続ける一番星,no,1,,

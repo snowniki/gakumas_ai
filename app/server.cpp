@@ -1,5 +1,5 @@
 // ブラウザで遊ぶためのサーバー
-//   使い方: ./server [ポート番号(省略時 8080)] [デッキのcsv] [試験のcsv]
+//   使い方: ./server [ポート番号(省略時 8080)] [デッキのcsv] [試験のcsv] [持ち込みのcsv]
 //   gakumas_ai フォルダ(data/ と web/ がある場所)で実行し、ブラウザで http://localhost:8080 を開く
 //
 // ルールの計算はすべて src/ の C++ で行い、ブラウザは表示と操作だけを担当する。
@@ -60,12 +60,16 @@ struct Game {
     CardDb db;
     std::vector<DeckCard> deck;
     Exam exam;
+    ItemDb items;
+    Loadout loadout;
     State state;
     Rng rng;
     unsigned seed = 0;
     std::vector<std::string> log;
 
-    void load(const std::string& deck_path, const std::string& exam_path) {
+    void load(const std::string& deck_path, const std::string& exam_path, const std::string& items_path) {
+        items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
+        if (!items_path.empty()) loadout = load_loadout(items_path, items);
         db = load_cards("data/cards.csv");
         load_effects("data/effects.csv", db);
         set_card_pool(card_pool(db));
@@ -76,7 +80,7 @@ struct Game {
     void new_game(unsigned s) {
         seed = s;
         rng.seed(seed);
-        state = init_state(deck, exam, rng);
+        state = init_state(deck, exam, rng, &loadout);
         start_turn(state, rng);
         log.clear();
     }
@@ -198,7 +202,19 @@ std::string state_json(const Game& g) {
     std::vector<int> deck_sorted = s.deck;
     std::sort(deck_sorted.begin(), deck_sorted.end());
     o << "],\"deck\":" << zone_json(g, deck_sorted) << ",\"discard\":" << zone_json(g, s.discard)
-      << ",\"exile\":" << zone_json(g, s.exile) << ",\"hold\":" << zone_json(g, s.hold) << ",\"log\":[";
+      << ",\"exile\":" << zone_json(g, s.exile) << ",\"hold\":" << zone_json(g, s.hold) << ",\"drinks\":[" << [&] {
+             std::string a;
+             for (size_t i = 0; i < s.drinks.size(); ++i) {
+                 a += std::string(i ? "," : "") + "{\"index\":" + std::to_string(i) +
+                      ",\"name\":" + json_str(s.drinks[i]->name) + ",\"text\":" + json_str(s.drinks[i]->base.text) +
+                      ",\"usable\":" + json_bool(!ended && can_drink(s, static_cast<int>(i))) + "}";
+             }
+             return a;
+         }() << "],\"pitems\":[" << [&] {
+             std::string a;
+             for (size_t i = 0; i < s.pitem_names.size(); ++i) a += (i ? "," : "") + json_str(s.pitem_names[i]);
+             return a;
+         }() << "]" << ",\"log\":[";
     for (size_t i = 0; i < g.log.size(); ++i) {
         if (i) o << ",";
         o << json_str(g.log[i]);
@@ -221,6 +237,15 @@ void do_use(Game& g, int uid) {
     std::string name = g.state.cards[uid].display_name();
     step(g.state, PlayerAction::use(uid), g.rng);
     g.log.push_back("ターン" + std::to_string(turn) + " " + name + " スコア" + sign(g.state.score - score));
+}
+
+void do_drink(Game& g, int index) {
+    if (is_end(g.state)) throw std::runtime_error("試験は終わっています");
+    if (!can_drink(g.state, index)) throw std::runtime_error("そのドリンクは使えません");
+    int turn = g.state.turn;
+    std::string name = g.state.drinks[index]->name;
+    step(g.state, PlayerAction::drink(index), g.rng);
+    g.log.push_back("ターン" + std::to_string(turn) + " ドリンク " + name);
 }
 
 void do_rest(Game& g) {
@@ -304,6 +329,10 @@ std::string handle(Game& g, const Request& r) {
             do_use(g, to_int(r.query, "uid"));
             return response(200, kJson, state_json(g));
         }
+        if (r.method == "POST" && r.path == "/api/drink") {
+            do_drink(g, to_int(r.query, "i"));
+            return response(200, kJson, state_json(g));
+        }
         if (r.method == "POST" && r.path == "/api/rest") {
             do_rest(g);
             return response(200, kJson, state_json(g));
@@ -348,10 +377,11 @@ int main(int argc, char** argv) {
     int port = argc > 1 ? std::stoi(argv[1]) : 8080;
     std::string deck_path = argc > 2 ? argv[2] : "data/deck_sense_first.csv";
     std::string exam_path = argc > 3 ? argv[3] : "data/exam_sample.csv";
+    std::string items_path = argc > 4 ? argv[4] : "";
 
     Game game;
     try {
-        game.load(deck_path, exam_path);
+        game.load(deck_path, exam_path, items_path);
         game.new_game(std::random_device{}());
         read_file("web/index.html");  // 起動時に画面のファイルがあるか確かめる
     } catch (const std::exception& e) {

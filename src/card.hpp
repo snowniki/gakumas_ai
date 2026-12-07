@@ -27,6 +27,7 @@ enum class CondKind {
     StanceStrong, StanceStrong2, StanceConserve, StanceFull, StanceAny, NotFull, NotConserve, NotStrong,
     FpGe, FpLe, TfpGe, ChangeGe, ConserveCntGe, StrongCntGe, FullCntGe,
     TurnGe, FinalTurn, RemainingLe, ScoreLe, HandNamedGe,
+    AttrIs,  // そのターンの属性(1 Vo、2 Da、3 Vi)
 };
 
 struct Cond {
@@ -53,12 +54,15 @@ enum class ActionKind {
     Stance,           // args: 1強気 11強気2段階目 3温存 13温存2段階目 5のんびり
     Generate,         // args: 位置(0山札のランダム 1山札の一番上), text: カード名
     ExileSleepy, GenerateRandomPlus,
-    MoveTop,          // args: 枚数, 種類(1 SSR 2 アクティブ)
+    MoveTop,          // args: 枚数, 種類(1 SSR 2 アクティブ 3 メンタル)
     MoveNamedTop, MoveNamedHand,
     HoldChoose,       // args: 選ぶ場所(0手札 1山札か捨札 2山札), 枚数
     SelfHold, HoldToHand, HoldUseFree, UseRandomRFree,
     Mod,              // args: 対象, 項目, 値。text: 対象のカード名
     ReuseSelf,
+    HpLose,           // 体力を直接減らす(ドリンクの「体力消費」)
+    MoveIdolHand,     // 山札か捨札のアイドル固有カード1枚を手札に移動
+    ChooseToHand,     // 山札か捨札のカードを選んで手札に移動(今は乱数で選ぶ)
 };
 
 struct Action {
@@ -76,7 +80,8 @@ enum class Event {
 };
 
 // Card: カードを使ったときに登録される / Growth・Move: 試験の最初から有効 / Reuse: 使ったあとに有効になる再演
-enum class Scope { Card, Growth, Reuse, Move };
+// Item: Pアイテム(試験の最初から有効)
+enum class Scope { Card, Growth, Reuse, Move, Item };
 enum class Filter { Any, Active, Mental, TagGenki, TagGi, TagStrong, TagFull, Named };
 
 struct TriggerSpec {
@@ -170,4 +175,21 @@ struct DeckCard {
 
     const CardVersion& version() const { return def->version(plus, variant); }
     std::string display_name() const { return def->name + (plus ? "+" : "") + (variant.empty() ? "" : "[C]"); }
+};
+
+// Pドリンク・Pアイテム
+struct ItemDef {
+    std::string id;
+    std::string name;
+    std::string kind;  // drink / pitem
+    std::string plan;
+    CardVersion base;
+    CardVersion plus;
+    const CardVersion& version(bool is_plus) const { return is_plus && plus.has_effects ? plus : base; }
+};
+
+// 試験に持ち込むドリンクとPアイテム
+struct Loadout {
+    std::vector<const ItemDef*> drinks;
+    std::vector<std::pair<const ItemDef*, bool>> pitems;  // (アイテム, +か)
 };

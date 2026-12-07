@@ -91,6 +91,10 @@ bool cond_ok(const State& s, const Cond& c) {
         case CondKind::FinalTurn: return s.turn == last_turn(s);
         case CondKind::RemainingLe: return remaining_turns(s) <= c.value;
         case CondKind::ScoreLe: return s.score <= c.value;
+        case CondKind::AttrIs: {
+            static const char* names[] = {"", "Vo", "Da", "Vi"};
+            return c.value >= 1 && c.value <= 3 && turn_attr_name(s, s.turn) == names[c.value];
+        }
         case CondKind::HandNamedGe: {
             int n = 0;
             for (int uid : s.hand) {
@@ -526,8 +530,9 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
             std::string plan = dominant_plan(s);
             std::vector<const CardDef*> candidates;
             for (const CardDef* d : g_pool) {
-                if ((d->plan == plan || d->plan == "free") && d->source == "common" && d->rarity != "LR" &&
-                    d->rarity != "-" && d->plus.exists && d->plus.has_effects) {
+                bool rarity_ok = a.arg(0) == 1 ? d->rarity == "SSR" : (d->rarity != "LR" && d->rarity != "-");
+                if ((d->plan == plan || d->plan == "free") && d->source == "common" && rarity_ok &&
+                    d->plus.exists && d->plus.has_effects) {
                     candidates.push_back(d);
                 }
             }
@@ -545,7 +550,9 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
             for (int i = 0; i < a.arg(0, 1); ++i) {
                 auto found = collect(s, true, true, [&](int uid) {
                     const DeckCard& c = s.cards[uid];
-                    return a.arg(1) == 1 ? c.def->rarity == "SSR" : c.def->type == CardType::Active;
+                    if (a.arg(1) == 1) return c.def->rarity == "SSR";
+                    if (a.arg(1) == 3) return c.def->type == CardType::Mental;
+                    return c.def->type == CardType::Active;
                 });
                 if (found.empty()) return;
                 std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
@@ -615,6 +622,20 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
         case ActionKind::ReuseSelf:
             if (ctx.source >= 0) apply_card_effects(s, ctx.source, rng, depth + 1, true);
             return;
+        case ActionKind::HpLose: s.hp = std::max(0, s.hp - a.arg(0)); return;
+        case ActionKind::MoveIdolHand:
+        case ActionKind::ChooseToHand: {
+            bool idol = a.kind == ActionKind::MoveIdolHand;
+            auto found = collect(s, true, true, [&](int uid) {
+                const DeckCard& c = s.cards[uid];
+                return c.def->type != CardType::Trouble && (!idol || c.def->source == "idol");
+            });
+            if (found.empty() || static_cast<int>(s.hand.size()) >= kHandLimit) return;
+            std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
+            auto [zone, uid] = found[pick(rng)];
+            move_to_hand(s, *zone, uid, rng, depth);
+            return;
+        }
     }
 }
 
@@ -645,31 +666,39 @@ ActiveTrigger make_trigger(const std::vector<Effect>& effects, size_t first, int
         if (!effects[j].has_trigger || effects[j].group != effects[first].group) continue;
         Effect e = effects[j];
         e.has_trigger = false;
-        e.conds.clear();  // 「〜の場合、以降…」の条件は登録するときに確認済み
+        if (t.spec.scope != Scope::Item) e.conds.clear();  // 「〜の場合、以降…」の条件は登録するときに確認済み
         t.effects.push_back(e);
     }
     return t;
 }
 
 // カードの効果を順番に実行する。トリガーは登録だけする
-void apply_card_effects(State& s, int uid, Rng& rng, int depth, bool skip_reuse) {
+// 効果の行を順番に実行する。トリガーは登録だけする(source はカードの uid。ドリンクは -1)
+void run_effects(State& s, const std::vector<Effect>& effects, int source, bool apply_mods, Rng& rng, int depth,
+                 bool skip_reuse) {
     if (depth > kMaxDepth) return;
-    const std::vector<Effect>& effects = s.cards[uid].version().effects;  // CardDef の中なので、cards が増えても無効にならない
-    Ctx ctx{uid, true, depth};
+    Ctx ctx{source, apply_mods, depth};
     int registered_group = -1;
     for (size_t i = 0; i < effects.size(); ++i) {
         const Effect& e = effects[i];
         if (e.has_trigger) {
-            if (e.trigger.scope == Scope::Growth || e.trigger.scope == Scope::Move) continue;  // 最初から登録済み
+            if (e.trigger.scope == Scope::Growth || e.trigger.scope == Scope::Move || e.trigger.scope == Scope::Item) {
+                continue;  // 最初から登録済み
+            }
             if (e.trigger.scope == Scope::Reuse && skip_reuse) continue;
             if (e.group == registered_group) continue;
             registered_group = e.group;
             if (!conds_ok(s, e.conds)) continue;  // 「〜の場合以降…」の外側の条件
-            s.triggers.push_back(make_trigger(effects, i, uid));
+            s.triggers.push_back(make_trigger(effects, i, source));
             continue;
         }
         run_effect(s, e, ctx, rng);
     }
+}
+
+void apply_card_effects(State& s, int uid, Rng& rng, int depth, bool skip_reuse) {
+    // effects は CardDef の中なので、cards が増えても参照は無効にならない
+    run_effects(s, s.cards[uid].version().effects, uid, true, rng, depth, skip_reuse);
 }
 
 bool filter_ok(const State& s, Filter f, int uid, const std::string& name) {
@@ -819,7 +848,7 @@ int calc_param(const State& s, int value, int conc_rate10, int good_rate10, int 
     return static_cast<int>(ceil_div(num, 1000LL * 1000 * 100));
 }
 
-State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng) {
+State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng, const Loadout* loadout) {
     State s;
     s.exam = exam;
     s.turn = 1;
@@ -874,7 +903,37 @@ State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng)
             s.triggers.push_back(t);
         }
     }
+    // Pドリンクと Pアイテム
+    if (loadout) {
+        s.drinks = loadout->drinks;
+        for (const auto& [item, plus] : loadout->pitems) {
+            s.pitem_names.push_back(item->name + (plus ? "+" : ""));
+            const std::vector<Effect>& effects = item->version(plus).effects;
+            if (!effects.empty() && effects.front().has_trigger) {
+                ActiveTrigger t = make_trigger(effects, 0, -1);
+                t.fresh = false;
+                s.triggers.push_back(t);
+            }
+        }
+    }
     return s;
+}
+
+bool can_drink(const State& s, int index) {
+    if (index < 0 || index >= static_cast<int>(s.drinks.size())) return false;
+    // 体力消費があるドリンクは、体力が足りないと使えない(要確認)
+    int need = 0;
+    for (const Effect& e : s.drinks[index]->base.effects) {
+        if (e.action.kind == ActionKind::HpLose && !e.has_trigger) need += e.action.arg(0);
+    }
+    return s.hp >= need;
+}
+
+void use_drink(State& s, int index, Rng& rng) {
+    if (!can_drink(s, index)) throw std::logic_error("使えないドリンクです");
+    const ItemDef* d = s.drinks[index];
+    s.drinks.erase(s.drinks.begin() + index);
+    run_effects(s, d->base.effects, -1, false, rng, 0, false);
 }
 
 void start_turn(State& s, Rng& rng) {
@@ -932,6 +991,12 @@ std::vector<PlayerAction> legal_actions(const State& s) {
     std::vector<PlayerAction> actions;
     for (int uid : s.hand) {
         if (can_use(s, uid)) actions.push_back(PlayerAction::use(uid));
+    }
+    for (int i = 0; i < static_cast<int>(s.drinks.size()); ++i) {
+        // 同じドリンクを複数持っているときは1つだけ候補にする
+        bool dup = false;
+        for (int j = 0; j < i; ++j) dup = dup || s.drinks[j] == s.drinks[i];
+        if (!dup && can_drink(s, i)) actions.push_back(PlayerAction::drink(i));
     }
     actions.push_back(PlayerAction::rest());
     return actions;
@@ -1051,6 +1116,10 @@ int last_turn(const State& s) { return s.exam.max_turn + s.extra_turns; }
 bool is_end(const State& s) { return s.turn > last_turn(s); }
 
 void step(State& s, const PlayerAction& a, Rng& rng) {
+    if (a.type == PlayerAction::Type::UseDrink) {
+        use_drink(s, a.uid, rng);  // ドリンクはターンを終わらせない
+        return;
+    }
     if (a.type == PlayerAction::Type::Rest) {
         rest(s, rng);
         s.uses_left = 0;

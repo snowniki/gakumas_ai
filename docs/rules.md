@@ -168,3 +168,17 @@
 - 「〜追加」は効果の最後に付け足す。値が上がるものは文章の数字を置き換える
 - `python tools/compile_effects.py` を実行すると、デッキで使っている組み合わせだけ effects.csv と variants.csv に作られる
 - 数値は攻略サイトの値。2026/3/31 の上方修正より前の情報もあるので、ゲームで確かめること
+
+# Pドリンク(data/drinks.csv)
+- 28種。攻略wiki(seesaawiki「Pドリンク一覧」、ゲームエイト)をもとに、読み取れる文章(effect 列)に書き直した
+- いつでも使え、スキルカードの使用数は減らない。使ってもターンは終わらない
+- 「体力消費N」は元気を無視して体力を直接減らす。体力が足りないときは使えない(要確認)
+- 厳選初星チャイは wiki では「ターン終了時」、ゲームエイトでは「ターン開始時」と書かれている(要確認)
+
+# Pアイテム(data/pitems.csv)
+- 試験の最初から有効なトリガー。trigger(いつ)、condition(条件。; 区切り)、limit(レッスン内N回)、effect(本文)に分けて書く
+- condition の「ダンスターン」などは、そのターンの属性(Vo/Da/Vi)で判定する
+- 全種類はまだ入っていない。足すときは1行書いて `python tools/compile_effects.py` を実行する
+
+# 持ち込み(data/loadout_*.csv)
+- kind(drink / pitem)、id、name、plus、count を書く

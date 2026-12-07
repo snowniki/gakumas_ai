@@ -21,5 +21,10 @@ std::vector<DeckCard> load_deck(const std::string& path, const CardDb& db);
 std::vector<const CardDef*> card_pool(const CardDb& db);
 // デッキの custom 列を、variants.csv のキーと同じ形にそろえる
 std::string normalize_variant(const std::string& spec);
+// Pドリンク・Pアイテム(drinks.csv、pitems.csv、item_effects.csv)を読む
+using ItemDb = std::map<std::string, ItemDef>;
+ItemDb load_items(const std::string& drinks_path, const std::string& pitems_path, const std::string& effects_path);
+// 持ち込むドリンクとPアイテムの csv(kind,id,name,plus,count)を読む
+Loadout load_loadout(const std::string& path, const ItemDb& items);
 // 試験の設定(key,value 形式)を読む
 Exam load_exam(const std::string& path);

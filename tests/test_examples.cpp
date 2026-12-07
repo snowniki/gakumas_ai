@@ -1,5 +1,6 @@
 // design.md の「確認用の例」を自動で確かめる
 //   使い方: ./test_examples(gakumas_ai フォルダで実行する)
+#include <algorithm>
 #include <iostream>
 #include <string>
 
@@ -246,7 +247,7 @@ int main() {
         std::cout << "カスタマイズと H.I.F\n";
         {
             std::vector<DeckCard> hdeck = load_deck("data/deck_logic_motivation_sample.csv", f.db);
-            check_eq(static_cast<int>(hdeck.size()), 22, "やる気サンプルデッキは22枚");
+            check_eq(static_cast<int>(hdeck.size()), 23, "やる気サンプルデッキは23枚");
             const DeckCard* todoite = nullptr;
             for (const DeckCard& c : hdeck) {
                 if (c.def->name == "届いて!") todoite = &c;
@@ -302,6 +303,63 @@ int main() {
             use_card(s, 0, f.rng);
             check_eq(s.uses_left, 1, "HIFアビリティ(使用数追加)でもう1枚使える");
             check_eq(s.cards[0].hif_left, 1, "残り1回");
+        }
+
+        std::cout << "Pドリンク・Pアイテム\n";
+        {
+            ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
+            check_eq(static_cast<int>(std::count_if(items.begin(), items.end(),
+                                                    [](const auto& kv) { return kv.second.kind == "drink"; })),
+                     28, "Pドリンクは28種");
+            Loadout lo = load_loadout("data/loadout_logic_motivation_sample.csv", items);
+            check_eq(static_cast<int>(lo.drinks.size()), 4, "持ち込みドリンクは4本");
+            check_eq(static_cast<int>(lo.pitems.size()), 2, "Pアイテムは2つ");
+
+            std::vector<DeckCard> hdeck = load_deck("data/deck_logic_motivation_sample.csv", f.db);
+            check_eq(static_cast<int>(hdeck.size()), 23, "証明し続ける一番星を入れて23枚");
+            Exam ex = load_exam("data/exam_hif_round1.csv");
+            ex.turn_order = {1, 1, 2, 1, 2, 3, 2, 3, 1};  // 3ターン目が Vi、2ターン目が Vo
+            Rng rng(9);
+            State s = init_state(hdeck, ex, rng, &lo);
+            start_turn(s, rng);
+            // 特製ハツボシエキス: 体力-2、消費体力増加、次のアクティブを2回発動
+            int hp = s.hp;
+            int idx = -1;
+            for (int i = 0; i < static_cast<int>(s.drinks.size()); ++i) {
+                if (s.drinks[i]->name == "特製ハツボシエキス") idx = i;
+            }
+            use_drink(s, idx, rng);
+            check_eq(s.hp, hp - 2, "特製ハツボシエキスで体力-2");
+            check_eq(s.double_next, 1, "次のアクティブスキルカードを2回発動");
+            check_eq(static_cast<int>(s.drinks.size()), 3, "ドリンクは3本に減る");
+            check_eq(s.uses_left, 1, "ドリンクはスキルカードの使用数を減らさない");
+
+            // 夢を創るステッキ: 3ターン目の終了時に元気の110%分パラメータ上昇、元気0
+            State t = init_state(hdeck, ex, rng, &lo);
+            t.turn = 3;
+            t.genki = 100;
+            t.good_impression = 0;
+            t.uses_left = 0;
+            for (ActiveTrigger& tr : t.triggers) tr.counter = 2;  // 2回のターン終了は済んだことにする
+            end_turn(t, rng);
+            check_eq(t.score, 110 * ex.trend_bonus[2] / 100, "3ターン目の終了時に元気100の110%分 × Vi のボーナス");
+            check_eq(t.genki, 0, "元気は0になる");
+
+            // 寝心地は良好: ダンスターンにやる気が増えると、好印象・やる気増加量増加+50%
+            State d = init_state(hdeck, ex, rng, &lo);
+            d.turn = 5;  // Da のターン
+            d.hand.clear();
+            d.deck.clear();
+            for (const DeckCard& c : d.cards) {
+                if (c.def->name == "イメトレ") d.hand.push_back(c.uid);
+                else d.discard.push_back(c.uid);
+            }
+            d.uses_left = 1;
+            d.motivation = 0;
+            use_card(d, d.hand[0], rng);
+            bool buffed = false;
+            for (const Buff& b : d.buffs) buffed = buffed || (b.kind == kMotGainUp && b.value == 50);
+            check(buffed, "ダンスターンにやる気が増えると、やる気増加量増加+50%が付く");
         }
         {  // 最後まで休み続けても止まらないこと
             Rng rng(42);

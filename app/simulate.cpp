@@ -3,7 +3,7 @@
 //
 //   使い方1(全カードの動作確認): ./simulate [1プランあたりの試験数(既定 2000)]
 //     - プランごとに、効果を読み取れたカードからランダムに15枚のデッキを作る
-//   使い方2(デッキと試験を指定): ./simulate --deck デッキ.csv --exam 試験.csv [試験数] [--trace]
+//   使い方2(デッキと試験を指定): ./simulate --deck デッキ.csv --exam 試験.csv [--items 持ち込み.csv] [試験数] [--trace]
 //     - 例: ./simulate --deck data/deck_logic_motivation_sample.csv --exam data/exam_hif_round1.csv 1000
 //     - --trace を付けると、貪欲方針の1試験を1手ずつ表示する
 //
@@ -53,20 +53,43 @@ std::vector<DeckCard> random_deck(const std::vector<const CardDef*>& candidates,
 }
 
 // 1手先を試して「スコア + 少しの状態の良さ」が一番高い行動を選ぶ
+long long state_value(const State& s) {
+    return 100LL * s.score + 3 * s.hp + 2 * s.genki + 20 * s.good_condition + 20 * s.perfect_condition +
+           15 * s.concentration + 30 * s.good_impression + 10 * s.motivation + 10 * s.full_power;
+}
+
+// 1手先を試して「スコア + 少しの状態の良さ」が一番高い行動を選ぶ。
+// ドリンクは「ドリンクを飲んでから一番良いカードを使う」までを試して比べる
+long long try_action(const State& s, const PlayerAction& a, Rng& rng, int depth) {
+    State copy = s;
+    Rng r = rng;
+    step(copy, a, r);
+    if (a.type != PlayerAction::Type::UseDrink || depth > 0 || is_end(copy)) return state_value(copy);
+    long long best = state_value(copy);
+    for (const PlayerAction& b : legal_actions(copy)) {
+        if (b.type == PlayerAction::Type::UseDrink) continue;
+        best = std::max(best, try_action(copy, b, r, depth + 1));
+    }
+    return best;
+}
+
 PlayerAction greedy(const State& s, Rng& rng) {
     std::vector<PlayerAction> actions = legal_actions(s);
     PlayerAction best = actions.back();
     long long best_value = -1;
+    long long without_drink = -1;
     for (const PlayerAction& a : actions) {
-        State copy = s;
-        Rng r = rng;
-        step(copy, a, r);
-        long long value = 100LL * copy.score + 3 * copy.hp + 2 * copy.genki + 20 * copy.good_condition +
-                          20 * copy.perfect_condition + 15 * copy.concentration + 30 * copy.good_impression +
-                          10 * copy.motivation + 10 * copy.full_power;
+        long long value = try_action(s, a, rng, 0);
+        if (a.type != PlayerAction::Type::UseDrink) without_drink = std::max(without_drink, value);
         if (value > best_value) {
             best_value = value;
             best = a;
+        }
+    }
+    // ドリンクは、使わない場合より良くなるときだけ使う
+    if (best.type == PlayerAction::Type::UseDrink && best_value <= without_drink) {
+        for (const PlayerAction& a : actions) {
+            if (a.type != PlayerAction::Type::UseDrink && try_action(s, a, rng, 0) == without_drink) return a;
         }
     }
     return best;
@@ -96,15 +119,26 @@ const char* stance_name(Stance st) {
 }
 
 // デッキと試験を指定して回す
-int run_deck(const std::string& deck_path, const std::string& exam_path, int games, bool trace) {
+int run_deck(const std::string& deck_path, const std::string& exam_path, const std::string& items_path, int games,
+             bool trace) {
     CardDb db = load_cards("data/cards.csv");
     load_effects("data/effects.csv", db);
     set_card_pool(card_pool(db));
     std::vector<DeckCard> deck = load_deck(deck_path, db);
     Exam exam = load_exam(exam_path);
+    ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
+    Loadout loadout;
+    if (!items_path.empty()) loadout = load_loadout(items_path, items);
 
     std::cout << exam.name << "(" << exam.max_turn << "ターン)  デッキ " << deck.size() << "枚  " << games
               << " 試験 × 2方針\n";
+    if (!items_path.empty()) {
+        std::cout << "ドリンク:";
+        for (const ItemDef* d : loadout.drinks) std::cout << " " << d->name;
+        std::cout << "\nPアイテム:";
+        for (const auto& [d, plus] : loadout.pitems) std::cout << " " << d->name << (plus ? "+" : "");
+        std::cout << "\n";
+    }
     if (!exam.trend_attr.empty()) {
         std::cout << "スコアボーナス:";
         for (size_t i = 0; i < exam.trend_attr.size(); ++i) {
@@ -117,19 +151,21 @@ int run_deck(const std::string& deck_path, const std::string& exam_path, int gam
 
     if (trace) {
         Rng rng(1);
-        State s = init_state(deck, exam, rng);
+        State s = init_state(deck, exam, rng, &loadout);
         start_turn(s, rng);
         while (!is_end(s)) {
             int turn = s.turn;
             std::cout << "ターン" << turn << "(" << turn_attr_name(s, turn) << " " << current_bonus_percent(s)
-                      << "%) 体力" << s.hp << " 元気" << s.genki << " やる気" << s.motivation << " 好印象"
+                      << "%) ドリンク残り" << s.drinks.size() << " 体力" << s.hp << " 元気" << s.genki << " やる気" << s.motivation << " 好印象"
                       << s.good_impression << " 指針" << stance_name(s.stance) << "\n  手札:";
             for (int uid : s.hand) std::cout << " " << s.cards[uid].display_name();
             std::cout << "\n";
             while (s.turn == turn && !is_end(s)) {
                 PlayerAction a = greedy(s, rng);
                 int before = s.score;
-                std::string name = a.type == PlayerAction::Type::Rest ? "休む" : s.cards[a.uid].display_name();
+                std::string name = a.type == PlayerAction::Type::Rest       ? "休む"
+                                   : a.type == PlayerAction::Type::UseDrink ? "[ドリンク] " + s.drinks[a.uid]->name
+                                                                            : s.cards[a.uid].display_name();
                 step(s, a, rng);
                 std::cout << "  → " << name << "  スコア +" << (s.score - before) << "(計 " << s.score << ")\n";
             }
@@ -149,13 +185,15 @@ int run_deck(const std::string& deck_path, const std::string& exam_path, int gam
             Rng rng(static_cast<unsigned>(g * 7919 + policy * 104729 + 17));
             std::string where;
             try {
-                State s = init_state(deck, exam, rng);
+                State s = init_state(deck, exam, rng, &loadout);
                 start_turn(s, rng);
                 int guard = 0;
                 while (!is_end(s)) {
                     if (++guard > 1000) throw std::runtime_error("行動が多すぎます(無限ループ?)");
                     PlayerAction a = policy == 0 ? random_policy(s, rng) : greedy(s, rng);
-                    where = a.type == PlayerAction::Type::Rest ? "休む" : s.cards[a.uid].display_name();
+                    where = a.type == PlayerAction::Type::Rest       ? "休む"
+                            : a.type == PlayerAction::Type::UseDrink ? s.drinks[a.uid]->name
+                                                                     : s.cards[a.uid].display_name();
                     step(s, a, rng);
                     std::string err = check_invariants(s);
                     if (!err.empty()) throw std::runtime_error(err);
@@ -191,13 +229,14 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
 #endif
-    std::string deck_path, exam_path;
+    std::string deck_path, exam_path, items_path;
     bool trace = false;
     int games = -1;
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
         if (arg == "--deck" && i + 1 < argc) deck_path = argv[++i];
         else if (arg == "--exam" && i + 1 < argc) exam_path = argv[++i];
+        else if (arg == "--items" && i + 1 < argc) items_path = argv[++i];
         else if (arg == "--trace") trace = true;
         else games = std::stoi(arg);
     }
@@ -205,7 +244,7 @@ int main(int argc, char** argv) {
         if (deck_path.empty()) deck_path = "data/deck_sense_first.csv";
         if (exam_path.empty()) exam_path = "data/exam_sample.csv";
         try {
-            return run_deck(deck_path, exam_path, games < 0 ? 1000 : games, trace);
+            return run_deck(deck_path, exam_path, items_path, games < 0 ? 1000 : games, trace);
         } catch (const std::exception& e) {
             std::cerr << "エラー: " << e.what() << "\n";
             return 1;

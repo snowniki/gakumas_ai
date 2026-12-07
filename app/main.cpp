@@ -1,5 +1,6 @@
 // ターミナルで自分が操作して試験を遊ぶ
-//   使い方: ./gakumas [シード値] [デッキのcsv] [試験のcsv]
+//   使い方: ./gakumas [シード値] [デッキのcsv] [試験のcsv] [持ち込みのcsv]
+//   ドリンクは d1、d2 … と入力すると使える
 //   gakumas_ai フォルダ(data/ がある場所)で実行する
 #include <iostream>
 #include <stdexcept>
@@ -56,8 +57,12 @@ int main(int argc, char** argv) {
         std::vector<DeckCard> deck = load_deck(deck_path, db);
         Exam exam = load_exam(argc > 3 ? argv[3] : "data/exam_sample.csv");
 
+        ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
+        Loadout loadout;
+        if (argc > 4) loadout = load_loadout(argv[4], items);
+
         Rng rng(seed);
-        State s = init_state(deck, exam, rng);
+        State s = init_state(deck, exam, rng, &loadout);
         start_turn(s, rng);
         std::cout << "シード値: " << seed << "(同じ値を指定すると同じ展開を再現できます)\n";
 
@@ -70,11 +75,25 @@ int main(int argc, char** argv) {
                           << c.version().cost << ")" << (can_use(s, c.uid) ? "" : " [使えない]")
                           << "\n      " << c.version().text << "\n";
             }
+            for (size_t i = 0; i < s.drinks.size(); ++i) {
+                std::cout << "  d" << i + 1 << ". [ドリンク] " << s.drinks[i]->name
+                          << (can_drink(s, static_cast<int>(i)) ? "" : " [使えない]") << "\n";
+            }
             std::cout << "  0. 休む(体力+" << kRestHeal << ")\n";
             std::cout << "番号を入力 > " << std::flush;
 
             std::string line;
             if (!std::getline(std::cin, line)) return 0;
+            if (!line.empty() && line[0] == 'd') {
+                int d = -1;
+                try {
+                    d = std::stoi(line.substr(1)) - 1;
+                } catch (...) {
+                }
+                if (can_drink(s, d)) step(s, PlayerAction::drink(d), rng);
+                else std::cout << "そのドリンクは使えません\n";
+                continue;
+            }
             int choice = -1;
             try {
                 choice = std::stoi(line);

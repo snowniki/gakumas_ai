@@ -33,6 +33,9 @@ OUT = os.path.join(ROOT, "data", "effects.csv")
 REPORT = os.path.join(ROOT, "docs", "coverage.md")
 CUSTOMS = os.path.join(ROOT, "data", "customs.csv")
 VARIANTS = os.path.join(ROOT, "data", "variants.csv")
+DRINKS = os.path.join(ROOT, "data", "drinks.csv")
+PITEMS = os.path.join(ROOT, "data", "pitems.csv")
+ITEM_OUT = os.path.join(ROOT, "data", "item_effects.csv")
 DATA = os.path.join(ROOT, "data")
 
 N = r"(\d+)"
@@ -102,6 +105,9 @@ COND_PATTERNS = [
     (r"全力になった回数が" + N + r"回以上", lambda m: f"full_cnt_ge:{m[1]}"),
     (N + r"ターン目以降", lambda m: f"turn_ge:{m[1]}"),
     (r"最終ターン", lambda m: "final_turn:0"),
+    (r"ボーカルターン", lambda m: "attr_is:1"),
+    (r"ダンスターン", lambda m: "attr_is:2"),
+    (r"ビジュアルターン", lambda m: "attr_is:3"),
     (r"残り" + N + r"ターン以内", lambda m: f"remaining_le:{m[1]}"),
     (r"レッスンCLEAR率\d+%以下\(試験ではスコア" + N + r"以下の場合使用可\)", lambda m: f"score_le:{m[1]}"),
     (r"レッスンCLEAR率\d+%以下", lambda m: "score_le:1000"),
@@ -152,6 +158,7 @@ EVENTS = [
     (r"強気効果のスキルカード使用後に?", "use_post", "tag_strong"),
     (r"全力効果のスキルカード使用時に?", "use_pre", "tag_full"),
     (r"直接効果で好印象が増加後に?", "gi_gain", "any"),
+    (r"直接効果でやる気が増加後に?", "mot_gain", "any"),
     (r"直接効果で全力値が増加後に?", "fp_gain", "any"),
     (r"スキルカードが除外に移動した時", "exile", "any"),
     (r"スキルカードのコストで体力が減少した時", "hp_cost", "any"),
@@ -160,6 +167,7 @@ EVENTS = [
     (r"ターンスキップ時に?", "rest", "any"),
 ]
 EVERY_EVENTS = [
+    (N + r"ターンごとのターン終了時に?", "turn_end", "any"),
     (r"スキルカード使用後" + N + r"回ごとに", "use_post", "any"),
     (r"アクティブスキルカード使用後" + N + r"回ごとに", "use_post", "active"),
     (r"スキルカードを" + N + r"回使用するごとに", "use_post", "any"),
@@ -397,6 +405,18 @@ def parse_action(s, ctx):
         return A("move_top", int(m[1]), 1)
     if s == "山札か捨札のランダムなアクティブスキルカードを山札の一番上に移動":
         return A("move_top", 1, 2)
+    m = re.fullmatch(r"ランダムな山札か捨札にあるメンタルスキルカード" + N + r"枚を山札の一番上に移動", s)
+    if m:
+        return A("move_top", int(m[1]), 3)
+    m = re.fullmatch(r"体力消費" + N, s)
+    if m:
+        return A("hp_lose", int(m[1]))
+    if s == "山札か捨札にあるアイドル固有スキルカード1枚を手札に移動":
+        return A("move_idol_hand")
+    if s == "山札か捨札にあるスキルカードを選択し手札に移動":
+        return A("choose_to_hand")
+    if s == "ランダムな強化済みSSRスキルカードを手札に生成":
+        return A("generate_random_plus", 1)
     m = re.fullmatch(r"(.+)を山札の一番上に移動", s)
     if m:
         return A("move_named_top", text=m[1])
@@ -672,6 +692,55 @@ def to_rows(card, plus, variant, rows):
     return out
 
 
+def compile_pitem(item):
+    """Pアイテム: 「トリガー・条件・回数」と「本文」を、本文の全行がトリガーに属する形にする"""
+    trig, rest = parse_trigger("以降" + item["trigger"])
+    if rest:
+        raise Unsupported("トリガーの後ろが読めません: " + rest)
+    for c in filter(None, item["condition"].split(";")):
+        code = match_cond(c)
+        if not code:
+            raise Unsupported("条件: " + c)
+        trig["conds"].append(code)
+    if item["limit"]:
+        trig["count"] = int(item["limit"])
+    trig["scope"] = "item"
+    rows = compile_text(item["effect"])
+    for r in rows:
+        if r["trigger"] is not None:
+            raise Unsupported("本文の中のトリガーには未対応")
+        r["trigger"] = trig
+        r["group"] = 0
+    return rows
+
+
+def compile_items():
+    """drinks.csv と pitems.csv から item_effects.csv を作る。読めなかったものを返す"""
+    out, failures = [], []
+    with open(DRINKS, encoding="utf-8-sig") as f:
+        drinks = list(csv.DictReader(f))
+    with open(PITEMS, encoding="utf-8-sig") as f:
+        pitems = list(csv.DictReader(f))
+    for d in drinks:
+        try:
+            out += to_rows(d, "no", "", compile_text(d["effect"]))
+        except Unsupported as e:
+            failures.append((d["id"], d["name"], "", str(e)))
+    for it in pitems:
+        try:
+            out += to_rows(it, it["plus"], "", compile_pitem(it))
+        except Unsupported as e:
+            failures.append((it["id"], it["name"], it["plus"], str(e)))
+    fields = ["id", "name", "plus", "variant", "order", "group", "scope", "trigger", "filter", "t_count", "t_turns",
+              "t_every", "t_threshold", "t_cond", "t_per_turn", "t_name", "cond", "timing", "timing_n", "action",
+              "args", "text"]
+    with open(ITEM_OUT, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        w.writeheader()
+        w.writerows(out)
+    return len(drinks), len(pitems), failures
+
+
 def main():
     with open(CARDS, encoding="utf-8-sig") as f:
         cards = list(csv.DictReader(f))
@@ -746,6 +815,10 @@ def main():
 
     print(f"対応 {ok} / {total}(詳細は docs/coverage.md)")
     print(f"カスタマイズした版: {len(variant_rows)} 種類(data/variants.csv)")
+    nd, npi, item_failures = compile_items()
+    print(f"Pドリンク {nd} 種、Pアイテム {npi} 行(data/item_effects.csv)。読めなかったもの {len(item_failures)}")
+    for i, n, plus, reason in item_failures:
+        print(f"  {i} {n}{'+' if plus == 'yes' else ''}: {reason}")
     for plan, (a, b) in by_plan.items():
         print(f"  {plan}: {a} / {b}")
 

@@ -116,7 +116,7 @@ const std::map<std::string, CondKind> kConds = {
     {"tfp_ge", CondKind::TfpGe}, {"change_ge", CondKind::ChangeGe}, {"conserve_cnt_ge", CondKind::ConserveCntGe},
     {"strong_cnt_ge", CondKind::StrongCntGe}, {"full_cnt_ge", CondKind::FullCntGe}, {"turn_ge", CondKind::TurnGe},
     {"final_turn", CondKind::FinalTurn}, {"remaining_le", CondKind::RemainingLe}, {"score_le", CondKind::ScoreLe},
-    {"hand_named_ge", CondKind::HandNamedGe},
+    {"hand_named_ge", CondKind::HandNamedGe}, {"attr_is", CondKind::AttrIs},
 };
 
 const std::map<std::string, Event> kEvents = {
@@ -131,7 +131,8 @@ const std::map<std::string, Event> kEvents = {
 };
 
 const std::map<std::string, Scope> kScopes = {
-    {"card", Scope::Card}, {"growth", Scope::Growth}, {"reuse", Scope::Reuse}, {"move", Scope::Move}};
+    {"card", Scope::Card}, {"growth", Scope::Growth}, {"reuse", Scope::Reuse}, {"move", Scope::Move},
+    {"item", Scope::Item}};
 
 const std::map<std::string, Filter> kFilters = {
     {"", Filter::Any}, {"any", Filter::Any}, {"active", Filter::Active}, {"mental", Filter::Mental},
@@ -162,7 +163,8 @@ const std::map<std::string, ActionKind> kActions = {
     {"move_named_hand", ActionKind::MoveNamedHand}, {"hold_choose", ActionKind::HoldChoose},
     {"self_hold", ActionKind::SelfHold}, {"hold_to_hand", ActionKind::HoldToHand},
     {"hold_use_free", ActionKind::HoldUseFree}, {"use_random_r_free", ActionKind::UseRandomRFree},
-    {"mod", ActionKind::Mod}, {"reuse_self", ActionKind::ReuseSelf},
+    {"mod", ActionKind::Mod}, {"reuse_self", ActionKind::ReuseSelf}, {"hp_lose", ActionKind::HpLose},
+    {"move_idol_hand", ActionKind::MoveIdolHand}, {"choose_to_hand", ActionKind::ChooseToHand},
 };
 
 // "good_ge:1;stance_full" → 条件のリスト。hand_named_ge は "hand_named_ge:1" で、カード名は name 列から
@@ -276,6 +278,44 @@ std::string dir_of(const std::string& path) {
     return slash == std::string::npos ? "." : path.substr(0, slash);
 }
 
+// effects.csv / item_effects.csv の1行を読んで、版に足す
+void add_effect_row(const CsvTable& t, const CsvRow& r, CardVersion& v) {
+    const std::string& name = t.get(r, "t_name");
+    Effect e;
+    e.group = parse_int(t, r, "group");
+    e.conds = parse_conds(t, r, "cond", name);
+    e.timing = lookup(kTimings, t, r, "timing");
+    e.timing_n = int_or(t, r, "timing_n", 0);
+    e.action.kind = lookup(kActions, t, r, "action");
+    e.action.args = parse_args(t, r);
+    e.action.text = t.get(r, "text");
+
+    if (!t.get(r, "trigger").empty()) {
+        e.has_trigger = true;
+        TriggerSpec& sp = e.trigger;
+        sp.event = lookup(kEvents, t, r, "trigger");
+        sp.scope = lookup(kScopes, t, r, "scope");
+        sp.filter = lookup(kFilters, t, r, "filter");
+        sp.count = int_or(t, r, "t_count", -1);
+        sp.turns = int_or(t, r, "t_turns", -1);
+        sp.every = std::max(1, int_or(t, r, "t_every", 1));
+        sp.threshold = int_or(t, r, "t_threshold", 0);
+        sp.per_turn = int_or(t, r, "t_per_turn", -1);
+        sp.conds = parse_conds(t, r, "t_cond", name);
+        sp.name = name;
+    }
+
+    if (e.action.kind == ActionKind::UseCondition) {
+        for (const Cond& c : e.conds) v.use_conditions.push_back(c);
+        return;
+    }
+    if (e.action.kind == ActionKind::StartInHand) {
+        v.start_in_hand = true;
+        return;
+    }
+    v.effects.push_back(e);
+}
+
 }  // namespace
 
 void load_effects(const std::string& path, CardDb& db) {
@@ -315,43 +355,7 @@ void load_effects(const std::string& path, CardDb& db) {
         }
         v.has_effects = true;
 
-        for (const Item& item : items) {
-            const CsvRow& r = *item.row;
-            const std::string& name = t.get(r, "t_name");
-            Effect e;
-            e.group = parse_int(t, r, "group");
-            e.conds = parse_conds(t, r, "cond", name);
-            e.timing = lookup(kTimings, t, r, "timing");
-            e.timing_n = int_or(t, r, "timing_n", 0);
-            e.action.kind = lookup(kActions, t, r, "action");
-            e.action.args = parse_args(t, r);
-            e.action.text = t.get(r, "text");
-
-            if (!t.get(r, "trigger").empty()) {
-                e.has_trigger = true;
-                TriggerSpec& sp = e.trigger;
-                sp.event = lookup(kEvents, t, r, "trigger");
-                sp.scope = lookup(kScopes, t, r, "scope");
-                sp.filter = lookup(kFilters, t, r, "filter");
-                sp.count = int_or(t, r, "t_count", -1);
-                sp.turns = int_or(t, r, "t_turns", -1);
-                sp.every = std::max(1, int_or(t, r, "t_every", 1));
-                sp.threshold = int_or(t, r, "t_threshold", 0);
-                sp.per_turn = int_or(t, r, "t_per_turn", -1);
-                sp.conds = parse_conds(t, r, "t_cond", name);
-                sp.name = name;
-            }
-
-            if (e.action.kind == ActionKind::UseCondition) {
-                for (const Cond& c : e.conds) v.use_conditions.push_back(c);
-                continue;
-            }
-            if (e.action.kind == ActionKind::StartInHand) {
-                v.start_in_hand = true;
-                continue;
-            }
-            v.effects.push_back(e);
-        }
+        for (const Item& item : items) add_effect_row(t, *item.row, v);
         set_tags(v);
     }
 }
@@ -490,4 +494,69 @@ Exam load_exam(const std::string& path) {
     if (kv.count("fill_cards")) e.fill_card_ids = split_list(kv["fill_cards"]);
     e.rating_percent = opt("rating_percent", 100);
     return e;
+}
+
+ItemDb load_items(const std::string& drinks_path, const std::string& pitems_path, const std::string& effects_path) {
+    ItemDb db;
+    {
+        CsvTable t = read_csv(drinks_path);
+        for (const CsvRow& r : t.rows) {
+            ItemDef d;
+            d.id = t.get(r, "id");
+            d.name = t.get(r, "name");
+            d.kind = "drink";
+            d.plan = t.get(r, "plan");
+            d.base.exists = true;
+            d.base.text = t.get(r, "original");
+            db[d.id] = d;
+        }
+    }
+    {
+        CsvTable t = read_csv(pitems_path);
+        for (const CsvRow& r : t.rows) {
+            const std::string& id = t.get(r, "id");
+            ItemDef& d = db[id];
+            d.id = id;
+            d.name = t.get(r, "name");
+            d.kind = "pitem";
+            d.plan = t.get(r, "plan");
+            CardVersion& v = parse_yes_no(t, r, "plus") ? d.plus : d.base;
+            v.exists = true;
+            v.text = t.get(r, "original");
+        }
+    }
+    CsvTable t = read_csv(effects_path);
+    std::map<std::pair<std::string, bool>, std::vector<std::pair<int, const CsvRow*>>> groups;
+    for (const CsvRow& r : t.rows) {
+        const std::string& id = t.get(r, "id");
+        if (!db.count(id)) throw error(t, r, "id がドリンクにも Pアイテムにもありません: " + id);
+        groups[{id, parse_yes_no(t, r, "plus")}].push_back({parse_int(t, r, "order"), &r});
+    }
+    for (auto& [key, rows] : groups) {
+        std::stable_sort(rows.begin(), rows.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+        ItemDef& d = db.at(key.first);
+        CardVersion& v = key.second ? d.plus : d.base;
+        v.has_effects = true;
+        for (const auto& [order, row] : rows) add_effect_row(t, *row, v);
+    }
+    return db;
+}
+
+Loadout load_loadout(const std::string& path, const ItemDb& items) {
+    CsvTable t = read_csv(path);
+    Loadout out;
+    for (const CsvRow& r : t.rows) {
+        const std::string& id = t.get(r, "id");
+        auto it = items.find(id);
+        if (it == items.end()) throw error(t, r, "id がドリンクにも Pアイテムにもありません: " + id);
+        const ItemDef& d = it->second;
+        bool plus = t.get_or(r, "plus") == "yes";
+        if (!d.version(plus).has_effects) throw error(t, r, d.name + " の効果はまだ読み取れていません");
+        int count = t.get_or(r, "count").empty() ? 1 : parse_int(t, r, "count");
+        for (int i = 0; i < count; ++i) {
+            if (d.kind == "drink") out.drinks.push_back(&d);
+            else out.pitems.push_back({&d, plus});
+        }
+    }
+    return out;
 }

@@ -108,14 +108,17 @@ struct State {
     std::vector<int> discard;
     std::vector<int> exile;
     std::vector<int> hold;         // 保留
+    std::vector<const ItemDef*> drinks;     // まだ使っていないPドリンク
+    std::vector<std::string> pitem_names;   // 持ち込んだPアイテム(表示用)
 };
 
 // プレイヤーの行動(カードを使う / 休む)
 struct PlayerAction {
-    enum class Type { UseCard, Rest };
+    enum class Type { UseCard, Rest, UseDrink };
     Type type = Type::Rest;
-    int uid = -1;
+    int uid = -1;  // UseDrink のときは s.drinks の番号
     static PlayerAction use(int uid) { return {Type::UseCard, uid}; }
+    static PlayerAction drink(int index) { return {Type::UseDrink, index}; }
     static PlayerAction rest() { return {Type::Rest, -1}; }
 };
 
@@ -129,7 +132,10 @@ using Rng = std::mt19937;
 // 生成・ランダム生成で使うカードの一覧を登録する(init_state の前に1回呼ぶ)
 void set_card_pool(const std::vector<const CardDef*>& pool);
 
-State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng);
+State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng, const Loadout* loadout = nullptr);
+// Pドリンク(s.drinks[index])を使えるか / 使う。ドリンクはスキルカードの使用数を消費しない
+bool can_drink(const State& s, int index);
+void use_drink(State& s, int index, Rng& rng);
 void start_turn(State& s, Rng& rng);
 void draw(State& s, int n, Rng& rng);
 bool can_use(const State& s, int uid);
