@@ -318,8 +318,22 @@ void add_effect_row(const CsvTable& t, const CsvRow& r, CardVersion& v) {
 
 }  // namespace
 
+// data/priority.csv(同じタイミングの効果の優先度)を読む。なければ何もしない
+void load_priorities(const std::string& path, CardDb& db) {
+    std::ifstream probe(path);
+    if (!probe) return;
+    probe.close();
+    CsvTable t = read_csv(path);
+    for (const CsvRow& r : t.rows) {
+        const std::string& id = t.get(r, "id");
+        if (!db.count(id)) throw error(t, r, "id が cards.csv にありません: " + id);
+        db.at(id).priority = parse_int(t, r, "priority");
+    }
+}
+
 void load_effects(const std::string& path, CardDb& db) {
     load_variants(dir_of(path) + "/variants.csv", db);
+    load_priorities(dir_of(path) + "/priority.csv", db);
     CsvTable t = read_csv(path);
 
     struct Item {

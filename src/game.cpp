@@ -183,6 +183,7 @@ struct Ctx {
     bool apply_mods = false;  // カードの補正(パラメータ値増加など)を使うか
     int depth = 0;
     std::string label;        // ログに出す名前
+    bool item = false;        // Pアイテムの効果か
 };
 
 void fire(State& s, Event ev, Rng& rng, int uid, int amount, int depth);
@@ -235,7 +236,7 @@ void apply_hif(State& s, int uid, Rng& rng) {
         case HifAbility::SleepyExile: {
             Action a;
             a.kind = ActionKind::ExileSleepy;
-            do_action(s, a, Ctx{uid, false, 1, c.display_name()}, rng);
+            do_action(s, a, Ctx{uid, false, 1, c.display_name(), false}, rng);
             break;
         }
         case HifAbility::UsesDraw:
@@ -324,7 +325,16 @@ void change_stance(State& s, int code, Rng& rng, int depth) {
     if (target == Stance::Strong2) fire(s, Event::StanceStrong2, rng, -1, 0, depth);
 }
 
+const char* zone_label(const State& s, const std::vector<int>* zone) {
+    if (zone == &s.deck) return "山札";
+    if (zone == &s.discard) return "捨て札";
+    if (zone == &s.hand) return "手札";
+    if (zone == &s.hold) return "保留";
+    return "除外";
+}
+
 void move_to_hand(State& s, std::vector<int>& from, int uid, Rng& rng, int depth) {
+    if (&from != &s.deck) note(s, "  " + s.cards[uid].display_name() + " を" + zone_label(s, &from) + "から手札に移動");
     remove_from(from, uid);
     s.hand.push_back(uid);
     fire(s, Event::SelfToHand, rng, uid, 0, depth);
@@ -335,6 +345,7 @@ void move_to_hold(State& s, std::vector<int>& from, int uid, Rng& rng, int depth
     s.hold.push_back(uid);
     fire(s, Event::SelfToHold, rng, uid, 0, depth);
 }
+
 
 // 山札と捨て札から、条件に合うカードを集める(どちらの山にあるかも返す)
 template <class Pred>
@@ -603,6 +614,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
                 if (found.empty()) return;
                 std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
                 auto [zone, uid] = found[pick(rng)];
+                note(s, "  " + s.cards[uid].display_name() + " を" + zone_label(s, zone) + "から山札の一番上に移動");
                 remove_from(*zone, uid);
                 s.deck.insert(s.deck.begin(), uid);
             }
@@ -612,6 +624,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
             auto found = collect(s, true, true, [&](int uid) { return s.cards[uid].def->name == a.text; });
             if (found.empty()) return;
             auto [zone, uid] = found.front();
+            note(s, "  " + s.cards[uid].display_name() + " を" + zone_label(s, zone) + "から山札の一番上に移動");
             remove_from(*zone, uid);
             s.deck.insert(s.deck.begin(), uid);
             return;
@@ -699,6 +712,9 @@ void run_effect(State& s, const Effect& e, const Ctx& ctx, Rng& rng) {
     sc.effect.timing = Timing::Now;
     sc.effect.conds.clear();  // 条件は予約した時点で確認済み
     sc.source_uid = ctx.source;
+    sc.seq = s.next_seq++;
+    sc.priority = ctx.source >= 0 ? s.cards[ctx.source].def->priority : 0;
+    sc.from_item = ctx.item;
     sc.label = !ctx.label.empty() ? ctx.label : ctx.source >= 0 ? s.cards[ctx.source].display_name() : "効果";
     s.scheduled.push_back(sc);
 }
@@ -725,7 +741,7 @@ ActiveTrigger make_trigger(const std::vector<Effect>& effects, size_t first, int
 void run_effects(State& s, const std::vector<Effect>& effects, int source, bool apply_mods, Rng& rng, int depth,
                  bool skip_reuse, const std::string& label) {
     if (depth > kMaxDepth) return;
-    Ctx ctx{source, apply_mods, depth, label};
+    Ctx ctx{source, apply_mods, depth, label, false};
     int registered_group = -1;
     for (size_t i = 0; i < effects.size(); ++i) {
         const Effect& e = effects[i];
@@ -738,6 +754,8 @@ void run_effects(State& s, const std::vector<Effect>& effects, int source, bool 
             registered_group = e.group;
             if (!conds_ok(s, e.conds)) continue;  // 「〜の場合以降…」の外側の条件
             s.triggers.push_back(make_trigger(effects, i, source, label));
+            s.triggers.back().seq = s.next_seq++;
+            s.triggers.back().priority = source >= 0 ? s.cards[source].def->priority : 0;
             continue;
         }
         run_effect(s, e, ctx, rng);
@@ -766,58 +784,103 @@ bool filter_ok(const State& s, Filter f, int uid, const std::string& name) {
     }
 }
 
-void fire(State& s, Event ev, Rng& rng, int uid, int amount, int depth) {
-    if (depth > kMaxDepth) return;
-    size_t n = s.triggers.size();  // 発動中に増えたトリガーは、このイベントでは発動しない
-    for (size_t i = 0; i < n; ++i) {
-        ActiveTrigger& t = s.triggers[i];
-        if (t.spec.event != ev) continue;
-        if (t.spec.count >= 0 && t.fired >= t.spec.count) continue;
-        if (t.turns_left == 0) continue;
-        if (t.spec.per_turn >= 0 && t.fired_this_turn >= t.spec.per_turn) continue;
-        // 自分自身の移動・使用にだけ反応するもの
-        if ((ev == Event::SelfToHand || ev == Event::SelfToHold || ev == Event::SelfUsed) && uid != t.source_uid) continue;
-        if ((ev == Event::UsePre || ev == Event::UsePost) && !filter_ok(s, t.spec.filter, uid, t.spec.name)) continue;
-        if ((ev == Event::ConcGain || ev == Event::GenkiGain) && amount < t.spec.threshold) continue;
-        if (!conds_ok(s, t.spec.conds)) continue;
-        ++s.triggers[i].counter;
-        if (s.triggers[i].counter % std::max(1, s.triggers[i].spec.every) != 0) continue;
-        ++s.triggers[i].fired;
-        ++s.triggers[i].fired_this_turn;
-        note(s, "[発動] " + s.triggers[i].label + "(" + event_name(ev) + ")");
-        // 発動中に triggers が増えると参照が無効になるので、必要なものをコピーしておく
-        std::vector<Effect> effects = s.triggers[i].effects;
-        int source = s.triggers[i].source_uid;
-        bool growth = s.triggers[i].spec.scope == Scope::Growth;
-        std::string label = s.triggers[i].label;
-        Ctx ctx{source, false, depth + 1, label};
-        for (const Effect& e : effects) {
-            if (growth && e.action.kind != ActionKind::Mod) continue;
-            run_effect(s, e, ctx, rng);
-        }
+// トリガー i が、このイベントで発動する条件を満たしているか
+bool trigger_ready(const State& s, size_t i, Event ev, int uid, int amount) {
+    const ActiveTrigger& t = s.triggers[i];
+    if (t.spec.event != ev) return false;
+    if (t.spec.count >= 0 && t.fired >= t.spec.count) return false;
+    if (t.turns_left == 0) return false;
+    if (t.spec.per_turn >= 0 && t.fired_this_turn >= t.spec.per_turn) return false;
+    // 自分自身の移動・使用にだけ反応するもの
+    if ((ev == Event::SelfToHand || ev == Event::SelfToHold || ev == Event::SelfUsed) && uid != t.source_uid) return false;
+    if ((ev == Event::UsePre || ev == Event::UsePost) && !filter_ok(s, t.spec.filter, uid, t.spec.name)) return false;
+    if ((ev == Event::ConcGain || ev == Event::GenkiGain) && amount < t.spec.threshold) return false;
+    return conds_ok(s, t.spec.conds);
+}
+
+// トリガー i を1回発動する(「○回ごと」の数え上げもここ)
+void fire_one(State& s, size_t i, Event ev, Rng& rng, int depth) {
+    ++s.triggers[i].counter;
+    if (s.triggers[i].counter % std::max(1, s.triggers[i].spec.every) != 0) return;
+    ++s.triggers[i].fired;
+    ++s.triggers[i].fired_this_turn;
+    note(s, "[発動] " + s.triggers[i].label + "(" + event_name(ev) + ")");
+    // 発動中に triggers が増えると参照が無効になるので、必要なものをコピーしておく
+    std::vector<Effect> effects = s.triggers[i].effects;
+    int source = s.triggers[i].source_uid;
+    bool growth = s.triggers[i].spec.scope == Scope::Growth;
+    std::string label = s.triggers[i].label;
+    Ctx ctx{source, false, depth + 1, label, s.triggers[i].spec.scope == Scope::Item};
+    for (const Effect& e : effects) {
+        if (growth && e.action.kind != ActionKind::Mod) continue;
+        run_effect(s, e, ctx, rng);
     }
 }
 
-void run_scheduled(State& s, Timing timing, Rng& rng) {
-    // 予約の実行中に新しい予約が増えることがあるので、先に取り出してから実行する
-    std::vector<Scheduled> due;
+// 同じタイミングで発動するものは「Pアイテム → スキルカードなどの効果(カードの優先度 → 付与された順)」の順にする
+void fire(State& s, Event ev, Rng& rng, int uid, int amount, int depth) {
+    if (depth > kMaxDepth) return;
+    // 発動中に増えたトリガーは、このイベントでは発動しない
+    std::vector<size_t> order;
+    for (size_t i = 0; i < s.triggers.size(); ++i) {
+        if (s.triggers[i].spec.event == ev) order.push_back(i);
+    }
+    std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) {
+        const ActiveTrigger& x = s.triggers[a];
+        const ActiveTrigger& y = s.triggers[b];
+        bool xi = x.spec.scope == Scope::Item, yi = y.spec.scope == Scope::Item;
+        if (xi != yi) return xi;
+        if (x.priority != y.priority) return x.priority < y.priority;
+        return x.seq < y.seq;
+    });
+    for (size_t i : order) {
+        if (trigger_ready(s, i, ev, uid, amount)) fire_one(s, i, ev, rng, depth);
+    }
+}
+
+// ターン開始時・終了時の処理。トリガー(以降〜)と予約された効果(Nターン後など)をまとめて、
+// 「Pアイテム → それ以外(カードの優先度 → 付与された順)」の順に実行する
+void run_turn_timing(State& s, Event ev, const std::vector<Timing>& timings, Rng& rng) {
+    struct Entry {
+        bool item;
+        int priority;
+        int seq;
+        int trigger;  // -1 なら予約
+        Scheduled sc;
+    };
+    std::vector<Entry> list;
+    // 予約: 今回発動するものを取り出す(実行中に増えた予約は次の機会に回る)
     std::vector<Scheduled> keep;
     for (Scheduled& sc : s.scheduled) {
-        if (sc.timing != timing) {
-            keep.push_back(sc);
-            continue;
+        bool match = std::find(timings.begin(), timings.end(), sc.timing) != timings.end();
+        bool due = false;
+        if (match) {
+            if (sc.timing == Timing::FinalEnd) due = s.turn == last_turn(s);
+            else due = --sc.turns_left <= 0;
         }
-        if (timing == Timing::FinalEnd) {
-            if (s.turn == last_turn(s)) due.push_back(sc); else keep.push_back(sc);
-            continue;
-        }
-        if (--sc.turns_left <= 0) due.push_back(sc); else keep.push_back(sc);
+        if (due) list.push_back({sc.from_item, sc.priority, sc.seq, -1, sc});
+        else keep.push_back(sc);
     }
     s.scheduled = keep;
-    for (const Scheduled& sc : due) {
-        note(s, "[予約していた効果] " + sc.label);
-        Ctx ctx{sc.source_uid, false, 1, sc.label};
-        do_action(s, sc.effect.action, ctx, rng);
+    for (size_t i = 0; i < s.triggers.size(); ++i) {
+        if (s.triggers[i].spec.event == ev) {
+            list.push_back({s.triggers[i].spec.scope == Scope::Item, s.triggers[i].priority, s.triggers[i].seq,
+                            static_cast<int>(i), {}});
+        }
+    }
+    std::stable_sort(list.begin(), list.end(), [](const Entry& a, const Entry& b) {
+        if (a.item != b.item) return a.item;
+        if (a.priority != b.priority) return a.priority < b.priority;
+        return a.seq < b.seq;
+    });
+    for (const Entry& e : list) {
+        if (e.trigger >= 0) {
+            if (trigger_ready(s, e.trigger, ev, -1, 0)) fire_one(s, e.trigger, ev, rng, 0);
+        } else {
+            note(s, "[予約していた効果] " + e.sc.label);
+            Ctx ctx{e.sc.source_uid, false, 1, e.sc.label, e.sc.from_item};
+            do_action(s, e.sc.effect.action, ctx, rng);
+        }
     }
 }
 
@@ -951,6 +1014,8 @@ State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng,
             done_group = e.group;
             ActiveTrigger t = make_trigger(effects, i, c.uid, c.display_name());
             t.fresh = false;
+            t.seq = s.next_seq++;
+            t.priority = c.def->priority;
             s.triggers.push_back(t);
         }
     }
@@ -963,6 +1028,7 @@ State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng,
             if (!effects.empty() && effects.front().has_trigger) {
                 ActiveTrigger t = make_trigger(effects, 0, -1, "[Pアイテム] " + item->name);
                 t.fresh = false;
+                t.seq = s.next_seq++;
                 s.triggers.push_back(t);
             }
         }
@@ -1006,14 +1072,14 @@ void start_turn(State& s, Rng& rng) {
         if (b.kind == kEnthAdd) s.enthusiasm += b.value;
     }
     draw(s, kDrawPerTurn, rng);
-    run_scheduled(s, Timing::Delay, rng);
-    fire(s, Event::TurnStart, rng, -1, 0, 0);
+    run_turn_timing(s, Event::TurnStart, {Timing::Delay}, rng);
 }
 
 void draw(State& s, int n, Rng& rng) {
     for (int i = 0; i < n; ++i) {
         if (s.deck.empty()) {
             if (s.discard.empty()) return;  // 山札も捨て札も空なら引けない
+            note(s, "  山札が空なので、捨て札" + std::to_string(s.discard.size()) + "枚をシャッフルして山札に戻した");
             s.deck = s.discard;
             s.discard.clear();
             std::shuffle(s.deck.begin(), s.deck.end(), rng);
@@ -1107,9 +1173,7 @@ void end_turn(State& s, Rng& rng) {
     for (int uid : s.hand) s.discard.push_back(uid);
     s.hand.clear();
 
-    fire(s, Event::TurnEnd, rng, -1, 0, 0);
-    run_scheduled(s, Timing::DelayEnd, rng);
-    run_scheduled(s, Timing::FinalEnd, rng);
+    run_turn_timing(s, Event::TurnEnd, {Timing::DelayEnd, Timing::FinalEnd}, rng);
 
     // 好印象: ターン終了時に好印象の分だけパラメータが上がり、1減る(要確認)
     if (s.good_impression > 0) {
@@ -1151,6 +1215,145 @@ void end_turn(State& s, Rng& rng) {
     s.enthusiasm = 0;
     s.uses_left = 0;
     ++s.turn;
+}
+
+const char* event_label(Event e) { return event_name(e); }
+
+namespace {
+
+const char* buff_name(int kind) {
+    switch (kind) {
+        case kParamUp: return "パラメータ上昇量増加";
+        case kGiStrengthen: return "好印象強化";
+        case kGiGainUp: return "好印象増加量増加";
+        case kMotGainUp: return "やる気増加量増加";
+        case kMotGainAdd: return "やる気増加量追加";
+        case kConcGainUp: return "集中増加量増加";
+        case kConcGainAdd: return "集中増加量追加";
+        case kGoodGainUp: return "好調増加量増加";
+        case kConcStrength: return "集中強化";
+        case kEnthUp: return "熱意増加";
+        case kFpGainUp: return "全力値増加量増加";
+        case kFullStrength: return "全力強化";
+        case kActiveBan: return "アクティブスキルカード使用不可";
+        case kEnthAdd: return "熱意追加";
+        default: return "バフ";
+    }
+}
+
+bool buff_is_percent(int kind) { return kind != kMotGainAdd && kind != kConcGainAdd && kind != kEnthAdd && kind != kActiveBan; }
+
+// 何ターン目まで続くか。fresh(このターンに付いた)ものは、このターンの終了時には減らない
+std::string turns_text(const State& s, int turns, bool fresh) {
+    if (turns < 0) return "試験の最後まで";
+    int last = s.turn + turns - (fresh ? 0 : 1);
+    return "ターン" + std::to_string(last) + "まで(このターンを含めてあと" + std::to_string(last - s.turn + 1) + "ターン)";
+}
+
+std::string cond_text(const Cond& c) {
+    std::string v = std::to_string(c.value);
+    switch (c.kind) {
+        case CondKind::AttrIs: return c.value == 1 ? "ボーカルターンのみ" : c.value == 2 ? "ダンスターンのみ" : "ビジュアルターンのみ";
+        case CondKind::GoodGe: return "好調" + v + "ターン以上";
+        case CondKind::GiGe: return "好印象" + v + "以上";
+        case CondKind::MotGe: return "やる気" + v + "以上";
+        case CondKind::GenkiGe: return "元気" + v + "以上";
+        case CondKind::GenkiEq: return "元気が" + v;
+        case CondKind::ConcGe: return "集中" + v + "以上";
+        case CondKind::StanceStrong: return "強気のとき";
+        case CondKind::StanceConserve: return "温存のとき";
+        case CondKind::StanceFull: return "全力のとき";
+        case CondKind::RemainingLe: return "残り" + v + "ターン以内";
+        case CondKind::HandNamedGe: return "手札に" + c.name;
+        default: return "条件あり";
+    }
+}
+
+std::string action_summary(const Action& a) {
+    switch (a.kind) {
+        case ActionKind::Param: return "パラメータ+" + std::to_string(a.arg(0));
+        case ActionKind::ParamPct: {
+            static const char* stat[] = {"", "好調", "好印象", "元気", "やる気", "体力", "累計全力値", "消費した元気"};
+            int k = a.arg(0);
+            return std::string(k >= 1 && k <= 7 ? stat[k] : "?") + "の" + std::to_string(a.arg(1)) + "%分パラメータ上昇";
+        }
+        case ActionKind::Genki: return "元気+" + std::to_string(a.arg(0));
+        case ActionKind::Gi: return "好印象+" + std::to_string(a.arg(0));
+        case ActionKind::Mot: return "やる気+" + std::to_string(a.arg(0));
+        case ActionKind::Draw: return "スキルカードを" + std::to_string(a.arg(0, 1)) + "枚引く";
+        case ActionKind::GenkiFromConsumed: return "消費した元気の" + std::to_string(a.arg(0)) + "%分元気増加";
+        case ActionKind::MoveTop: return "カードを山札の一番上に移動";
+        case ActionKind::Buff: return std::string(buff_name(a.arg(0))) + "+" + std::to_string(a.arg(1)) + (buff_is_percent(a.arg(0)) ? "%" : "");
+        case ActionKind::Mod: return "カードの値を増加";
+        case ActionKind::ReuseSelf: return "自身を再使用";
+        default: return "";
+    }
+}
+
+}  // namespace
+
+std::vector<EffectStatus> active_effects(const State& s) {
+    std::vector<EffectStatus> out;
+    // 1. 以降〜(トリガー)・Pアイテム・ドリンクの持続効果
+    for (const ActiveTrigger& t : s.triggers) {
+        if (t.spec.scope == Scope::Growth || t.spec.scope == Scope::Move) continue;
+        if (t.spec.count >= 0 && t.fired >= t.spec.count) continue;
+        std::string what;
+        for (const Effect& e : t.effects) {
+            std::string a = action_summary(e.action);
+            if (!a.empty()) what += (what.empty() ? "" : "・") + a;
+        }
+        std::string d = event_name(t.spec.event);
+        if (t.spec.every > 1) {
+            int left = t.spec.every - t.counter % t.spec.every;
+            if (t.spec.event == Event::TurnEnd) {
+                d = std::to_string(t.spec.every) + "ターンごとのターン終了時・あと" + std::to_string(left) + "回のターン終了で発動";
+            } else if (t.spec.event == Event::TurnStart) {
+                d = std::to_string(t.spec.every) + "ターンごとのターン開始時・あと" + std::to_string(left) + "回のターン開始で発動";
+            } else {
+                d = std::string(event_name(t.spec.event)) + "の" + std::to_string(t.spec.every) + "回ごと・あと" +
+                    std::to_string(left) + "回で発動";
+            }
+        }
+        for (const Cond& c : t.spec.conds) d += "・" + cond_text(c);
+        if (t.spec.count >= 0) d += "・残り" + std::to_string(t.spec.count - t.fired) + "回";
+        if (t.spec.per_turn >= 0) d += "・このターンあと" + std::to_string(std::max(0, t.spec.per_turn - t.fired_this_turn)) + "回";
+        if (t.turns_left >= 0) d += "・" + turns_text(s, t.turns_left, t.fresh);
+        out.push_back({t.label + (what.empty() ? "" : ": " + what), d});
+    }
+    // 2. 予約された効果(次のターン、Nターン後)
+    for (const Scheduled& sc : s.scheduled) {
+        std::string when = sc.timing == Timing::FinalEnd ? "最終ターンの終了時"
+                           : sc.timing == Timing::DelayEnd ? std::to_string(sc.turns_left - 1) + "ターン後の終了時"
+                                                           : std::to_string(sc.turns_left) + "ターン後の開始時";
+        if (sc.timing == Timing::Delay && sc.turns_left == 1) when = "次のターンの開始時";
+        if (sc.timing == Timing::DelayEnd && sc.turns_left == 1) when = "このターンの終了時";
+        std::string a = action_summary(sc.effect.action);
+        out.push_back({sc.label + (a.empty() ? "" : ": " + a), "予約・" + when});
+    }
+    // 3. バフ
+    for (const Buff& b : s.buffs) {
+        out.push_back({std::string(buff_name(b.kind)) + (b.kind == kActiveBan ? "" : "+" + std::to_string(b.value) + (buff_is_percent(b.kind) ? "%" : "")),
+                       turns_text(s, b.turns, b.fresh)});
+    }
+    // 4. そのほかの状態
+    auto plain = [&](const char* name, int turns) {
+        if (turns > 0) out.push_back({name, turns_text(s, turns, false)});
+    };
+    plain("消費体力減少", s.cost_down_turns);
+    plain("消費体力増加", s.cost_up_turns);
+    plain("元気増加無効", s.genki_block_turns);
+    plain("指針固定", s.stance_lock_turns);
+    if (s.cost_cut > 0) out.push_back({"消費体力削減" + std::to_string(s.cost_cut), "試験の最後まで"});
+    if (s.zero_cost_next > 0) out.push_back({"次に使うスキルカードの消費体力0", "残り" + std::to_string(s.zero_cost_next) + "回"});
+    if (s.double_next > 0) {
+        out.push_back({std::string("次に使う") + (s.double_next_active_only ? "アクティブ" : "") + "スキルカードをもう1回発動",
+                       "残り" + std::to_string(s.double_next) + "回" +
+                           (s.double_next_turns > 0 ? "・" + turns_text(s, s.double_next_turns, false) : "")});
+    }
+    if (s.extra_turns > 0) out.push_back({"ターン追加", "+" + std::to_string(s.extra_turns) + "ターン"});
+    if (s.enthusiasm > 0) out.push_back({"熱意" + std::to_string(s.enthusiasm), "このターンのみ"});
+    return out;
 }
 
 int current_bonus_percent(const State& s) {

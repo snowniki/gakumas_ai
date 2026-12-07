@@ -81,6 +81,7 @@ struct Game {
         seed = s;
         rng.seed(seed);
         state = init_state(deck, exam, rng, &loadout);
+        state.logging = true;  // 起きたことを記録して画面の「詳しい記録」に出す
         start_turn(state, rng);
         log.clear();
     }
@@ -136,6 +137,7 @@ const char* stance_name(Stance st) {
 // カードを使ったらどう変わるかを、状態のコピーで試して返す
 std::string preview_json(const Game& g, int uid) {
     State after = g.state;
+    after.logging = false;
     Rng rng = g.rng;  // 本物の乱数を進めないようにコピーを使う
     use_card(after, uid, rng);
     const State& b = g.state;
@@ -151,6 +153,27 @@ std::string preview_json(const Game& g, int uid) {
     return o.str();
 }
 
+const char* hif_name(HifAbility h) {
+    switch (h) {
+        case HifAbility::SleepyExile: return "眠気除外";
+        case HifAbility::UsesDraw: return "使用数+1・ドロー";
+        case HifAbility::Uses: return "使用数+1";
+        default: return "";
+    }
+}
+
+int hif_max(HifAbility h) { return h == HifAbility::Uses ? 2 : h == HifAbility::None ? 0 : 1; }
+
+std::string zone_of(const State& s, int uid) {
+    auto in = [&](const std::vector<int>& z) { return std::find(z.begin(), z.end(), uid) != z.end(); };
+    if (in(s.hand)) return "手札";
+    if (in(s.deck)) return "山札";
+    if (in(s.discard)) return "捨て札";
+    if (in(s.exile)) return "除外";
+    if (in(s.hold)) return "保留";
+    return "";
+}
+
 std::string card_json(const Game& g, int uid, bool with_preview) {
     const DeckCard& c = g.state.cards[uid];
     const CardVersion& v = c.version();
@@ -159,7 +182,8 @@ std::string card_json(const Game& g, int uid, bool with_preview) {
     o << "{\"uid\":" << uid << ",\"name\":" << json_str(c.display_name())
       << ",\"type\":" << json_str(c.def->type == CardType::Active ? "active" : c.def->type == CardType::Mental ? "mental" : "trouble")
       << ",\"cost\":" << v.cost << ",\"cost_type\":" << json_str(cost_type_name(v.cost_type))
-      << ",\"text\":" << json_str(v.text) << ",\"once\":" << json_bool(c.def->once_per_lesson);
+      << ",\"text\":" << json_str(v.text) << ",\"once\":" << json_bool(c.def->once_per_lesson)
+      << ",\"hif\":" << json_str(hif_name(c.hif)) << ",\"hif_left\":" << c.hif_left;
     if (with_preview) {
         o << ",\"usable\":" << json_bool(reason.empty()) << ",\"reason\":" << json_str(reason);
         if (reason.empty()) o << ",\"preview\":" << preview_json(g, uid);
@@ -209,6 +233,27 @@ std::string state_json(const Game& g) {
                       ",\"name\":" + json_str(s.drinks[i]->name) + ",\"text\":" + json_str(s.drinks[i]->base.text) +
                       ",\"usable\":" + json_bool(!ended && can_drink(s, static_cast<int>(i))) + "}";
              }
+             return a;
+         }() << "],\"hif_cards\":[" << [&] {
+             std::string a;
+             for (const DeckCard& c : s.cards) {
+                 if (c.hif == HifAbility::None) continue;
+                 a += std::string(a.empty() ? "" : ",") + "{\"name\":" + json_str(c.display_name()) +
+                      ",\"ability\":" + json_str(hif_name(c.hif)) + ",\"left\":" + std::to_string(c.hif_left) +
+                      ",\"max\":" + std::to_string(hif_max(c.hif)) + ",\"zone\":" + json_str(zone_of(s, c.uid)) + "}";
+             }
+             return a;
+         }() << "],\"effects\":[" << [&] {
+             std::string a;
+             for (const EffectStatus& e : active_effects(s)) {
+                 a += std::string(a.empty() ? "" : ",") + "{\"label\":" + json_str(e.name) +
+                      ",\"when\":" + json_str(e.detail) + ",\"rest\":\"\"}";
+             }
+             return a;
+         }() << "],\"detail\":[" << [&] {
+             std::string a;
+             size_t from = s.log.size() > 400 ? s.log.size() - 400 : 0;
+             for (size_t i = from; i < s.log.size(); ++i) a += (i > from ? "," : "") + json_str(s.log[i]);
              return a;
          }() << "],\"pitems\":[" << [&] {
              std::string a;

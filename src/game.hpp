@@ -55,6 +55,8 @@ struct Buff {
 struct ActiveTrigger {
     TriggerSpec spec;
     std::string label;            // ログに出す名前(カード名・Pアイテム名・ドリンク名)
+    int seq = 0;                  // 付与された順番(同じタイミングで発動するものの順番に使う)
+    int priority = 0;             // 優先度(小さいほど先。カードの priority)
     std::vector<Effect> effects;  // 発動したときに実行する行
     int source_uid = -1;          // どのカードが登録したか
     int fired = 0;                // 発動した回数
@@ -67,6 +69,9 @@ struct ActiveTrigger {
 // 予約された効果(「次のターン」「2ターン後」など)
 struct Scheduled {
     std::string label;
+    int seq = 0;             // 付与された順番
+    int priority = 0;        // 優先度(小さいほど先)
+    bool from_item = false;  // Pアイテムから予約されたか
     int turns_left = 0;
     Timing timing = Timing::Delay;
     Effect effect;
@@ -113,6 +118,7 @@ struct State {
     std::vector<int> hold;         // 保留
     std::vector<const ItemDef*> drinks;     // まだ使っていないPドリンク
     std::vector<std::string> pitem_names;   // 持ち込んだPアイテム(表示用)
+    int next_seq = 0;                       // 効果に付ける通し番号
     bool logging = false;                   // true にすると、起きたことを log に書く(ターミナル用)
     std::vector<std::string> log;
 };
@@ -146,6 +152,15 @@ void draw(State& s, int n, Rng& rng);
 bool can_use(const State& s, int uid);
 // カードの「〜の場合使用可」を満たしているか(コストは見ない)
 bool use_conditions_ok(const State& s, int uid);
+// 続いている効果の一覧(画面・ターミナル表示用)。name: 何の効果か、detail: 残りターン・残り回数など
+struct EffectStatus {
+    std::string name;
+    std::string detail;
+};
+std::vector<EffectStatus> active_effects(const State& s);
+
+// トリガーのきっかけの名前(「ターン終了時」など)
+const char* event_label(Event e);
 // 今のターンのスコアボーナス(%)と属性名
 int current_bonus_percent(const State& s);
 std::string turn_attr_name(const State& s, int turn);

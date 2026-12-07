@@ -320,7 +320,7 @@ int main() {
             std::vector<DeckCard> hdeck = load_deck("data/deck_logic_motivation_sample.csv", f.db);
             check_eq(static_cast<int>(hdeck.size()), 23, "証明し続ける一番星を入れて23枚");
             Exam ex = load_exam("data/exam_hif_round1.csv");
-            ex.turn_order = {1, 1, 2, 1, 2, 3, 2, 3, 1};  // 3ターン目と5ターン目が Da
+            ex.turn_order = {1, 1, 2, 1, 2, 3, 2, 3, 1};  // 流行1(Da)は1・2・4・9ターン目
             Rng rng(9);
             State s = init_state(hdeck, ex, rng, &lo);
             start_turn(s, rng);
@@ -344,12 +344,12 @@ int main() {
             t.uses_left = 0;
             for (ActiveTrigger& tr : t.triggers) tr.counter = 2;  // 2回のターン終了は済んだことにする
             end_turn(t, rng);
-            check_eq(t.score, 110 * ex.trend_bonus[1] / 100, "3ターン目の終了時に元気100の110%分 × Da のボーナス");
+            check_eq(t.score, 110 * ex.trend_bonus[1] / 100, "3ターン目の終了時に元気100の110%分 × 流行2(Vo)のボーナス");
             check_eq(t.genki, 0, "元気は0になる");
 
             // 寝心地は良好: ダンスターンにやる気が増えると、好印象・やる気増加量増加+50%
             State d = init_state(hdeck, ex, rng, &lo);
-            d.turn = 5;  // Da のターン
+            d.turn = 4;  // Da(流行1)のターン
             d.hand.clear();
             d.deck.clear();
             for (const DeckCard& c : d.cards) {
@@ -398,6 +398,38 @@ int main() {
             int score = s.score, hp = s.hp;
             use_card(s, 0, f.rng);
             check(s.exile.size() == 1 && s.score == score && s.hp == hp, "眠気を使うと何も起こらず除外に移動");
+        }
+
+        {  // せのびの魔法を先に使っても、ターン開始時は あたしがいるよ が先に発動する(ゲームで確認済み)
+            std::vector<DeckCard> hdeck = load_deck("data/deck_logic_motivation_sample.csv", f.db);
+            State s;
+            s.exam = f.exam;
+            s.turn = 1;
+            s.hp = 30;
+            s.cards = hdeck;
+            int atashi = -1, senobi = -1;
+            for (const DeckCard& c : hdeck) {
+                if (c.def->name == "あたしがいるよ") atashi = c.uid;
+                else if (c.def->name == "せのびの魔法") senobi = c.uid;
+                else s.exile.push_back(c.uid);
+            }
+            s.hand = {senobi, atashi};
+            s.uses_left = 2;
+            use_card(s, senobi, f.rng);
+            use_card(s, atashi, f.rng);
+            s.genki = 0;
+            s.motivation = 0;
+            s.consumed_genki = 50;
+            s.logging = true;
+            end_turn(s, f.rng);
+            start_turn(s, f.rng);
+            int ia = -1, is = -1;
+            for (int i = 0; i < static_cast<int>(s.log.size()); ++i) {
+                if (s.log[i].rfind("[発動] あたしがいるよ", 0) == 0 && ia < 0) ia = i;
+                if (s.log[i].rfind("[発動] せのびの魔法", 0) == 0 && is < 0) is = i;
+            }
+            check(ia >= 0 && is > ia, "ターン開始時は あたしがいるよ → せのびの魔法 の順");
+            check_eq(s.genki, 40 + 2, "元気0 → あたしがいるよ +40(消費した元気50の80%) → せのび +2");
         }
         {  // 最後まで休み続けても止まらないこと
             Rng rng(42);

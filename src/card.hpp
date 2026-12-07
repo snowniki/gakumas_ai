@@ -134,6 +134,7 @@ struct CardDef {
     CardType type = CardType::Active;
     bool once_per_lesson = false;
     bool no_duplicate = false;
+    int priority = 0;     // 同じタイミングで発動するときの優先度(小さいほど先)。data/priority.csv から読む
     CardVersion base;
     CardVersion plus;
     // カスタマイズした版。キーは "yes|genki_param:2" のように「+か|カスタマイズ」(data/variants.csv から読む)

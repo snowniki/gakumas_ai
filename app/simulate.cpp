@@ -5,7 +5,7 @@
 //     - プランごとに、効果を読み取れたカードからランダムに15枚のデッキを作る
 //   使い方2(デッキと試験を指定): ./simulate --deck デッキ.csv --exam 試験.csv [--items 持ち込み.csv] [試験数] [--trace]
 //     - 例: ./simulate --deck data/deck_logic_motivation_sample.csv --exam data/exam_hif_round1.csv 1000
-//     - --trace を付けると、貪欲方針の1試験を1手ずつ表示する
+//     - --trace を付けると、貪欲方針の1試験を1手ずつ表示する(--seed N でシード値を指定)
 //
 //   どちらも「ランダムに選ぶ」と「1手先だけ見てスコアが一番伸びるものを選ぶ(貪欲)」の2つの方針で遊び、
 //   毎手 check_invariants でカードの紛失・重複などを調べ、例外も記録する
@@ -120,7 +120,7 @@ const char* stance_name(Stance st) {
 
 // デッキと試験を指定して回す
 int run_deck(const std::string& deck_path, const std::string& exam_path, const std::string& items_path, int games,
-             bool trace) {
+             bool trace, unsigned trace_seed) {
     CardDb db = load_cards("data/cards.csv");
     load_effects("data/effects.csv", db);
     set_card_pool(card_pool(db));
@@ -150,8 +150,10 @@ int run_deck(const std::string& deck_path, const std::string& exam_path, const s
     std::cout << "\n";
 
     if (trace) {
-        Rng rng(1);
+        Rng rng(trace_seed);
         State s = init_state(deck, exam, rng, &loadout);
+        s.logging = true;  // 起きたことを1つずつ表示する
+        size_t shown = 0;
         start_turn(s, rng);
         while (!is_end(s)) {
             int turn = s.turn;
@@ -168,6 +170,7 @@ int run_deck(const std::string& deck_path, const std::string& exam_path, const s
                                                                             : s.cards[a.uid].display_name();
                 step(s, a, rng);
                 std::cout << "  → " << name << "  スコア +" << (s.score - before) << "(計 " << s.score << ")\n";
+                for (; shown < s.log.size(); ++shown) std::cout << "      " << s.log[shown] << "\n";
             }
         }
         std::cout << "最終スコア " << s.score << "  獲得点 " << rating_points(s) << "\n\n";
@@ -231,6 +234,7 @@ int main(int argc, char** argv) {
 #endif
     std::string deck_path, exam_path, items_path;
     bool trace = false;
+    unsigned trace_seed = 1;
     int games = -1;
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
@@ -238,13 +242,14 @@ int main(int argc, char** argv) {
         else if (arg == "--exam" && i + 1 < argc) exam_path = argv[++i];
         else if (arg == "--items" && i + 1 < argc) items_path = argv[++i];
         else if (arg == "--trace") trace = true;
+        else if (arg == "--seed" && i + 1 < argc) trace_seed = static_cast<unsigned>(std::stoul(argv[++i]));
         else games = std::stoi(arg);
     }
     if (!deck_path.empty() || !exam_path.empty()) {
         if (deck_path.empty()) deck_path = "data/deck_sense_first.csv";
         if (exam_path.empty()) exam_path = "data/exam_sample.csv";
         try {
-            return run_deck(deck_path, exam_path, items_path, games < 0 ? 1000 : games, trace);
+            return run_deck(deck_path, exam_path, items_path, games < 0 ? 1000 : games, trace, trace_seed);
         } catch (const std::exception& e) {
             std::cerr << "エラー: " << e.what() << "\n";
             return 1;

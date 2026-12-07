@@ -1,10 +1,10 @@
 ﻿key,value,note
 name,H.I.F 本戦 ラウンド2,
 max_turn,12,12ターン
-trend_attr,Vo/Da/Vi,流行1/流行2/流行3 の属性
-trend_turns,5/4/3,流行ごとのターン数(バランス型。突出型は 6/3/3)
-bonus_Vo,4000,Vo(流行1)のスコアボーナス%(仮)
-bonus_Da,3500,Da(流行2)のスコアボーナス%(仮)
+trend_attr,Da/Vo/Vi,流行1/流行2/流行3 の属性(花海佑芽)
+trend_turns,5/4/3,流行ごとのターン数(花海佑芽はバランス型)
+bonus_Da,4000,Da(流行1)のスコアボーナス%(仮)
+bonus_Vo,3500,Vo(流行2)のスコアボーナス%(仮)
 bonus_Vi,2000,Vi(流行3)のスコアボーナス%(仮)
 first_turns,1,1ターン目は流行1
 last_turns,3/2/1,最後の3ターンは 流行3→流行2→流行1

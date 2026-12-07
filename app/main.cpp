@@ -36,6 +36,11 @@ void print_state(const State& s) {
               << s.concentration << "\n";
     std::cout << "好印象 " << s.good_impression << "  やる気 " << s.motivation << "  全力値 " << s.full_power
               << "  指針 " << stance_name(s.stance) << "  保留 " << s.hold.size() << "枚\n";
+    std::vector<EffectStatus> effects = active_effects(s);
+    if (!effects.empty()) {
+        std::cout << "続いている効果:\n";
+        for (const EffectStatus& e : effects) std::cout << "  ・" << e.name << "  [" << e.detail << "]\n";
+    }
     std::cout << "山札 " << s.deck.size() << "枚  捨て札 " << s.discard.size() << "枚  除外 "
               << s.exile.size() << "枚\n";
 }

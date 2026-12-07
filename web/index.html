@@ -40,13 +40,51 @@
   button { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
-  .app {
-    max-width: 560px;
+  .layout {
+    max-width: 1160px;
     margin: 0 auto;
     padding: 20px 16px 28px;
     display: grid;
-    gap: 18px;
+    gap: 24px;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
   }
+  @media (min-width: 1000px) {
+    .layout { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); }
+    .board { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+  }
+  .app { display: grid; gap: 18px; min-width: 0; }
+
+  /* ---------- 右側: 置き場・HIF・持続効果・記録 ---------- */
+  .board { display: grid; gap: 14px; min-width: 0; }
+  .panel { background: var(--paper); border-radius: 18px; padding: 14px 16px; }
+  .panel h2 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: baseline; }
+  .panel h2 small { font-weight: 500; color: var(--ink-soft); }
+  .zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .zone h3 { margin: 0 0 4px; font-size: 13px; display: flex; gap: 6px; align-items: baseline; }
+  .zone h3 b { font-family: var(--display); font-weight: 400; font-size: 18px; }
+  .cardlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; max-height: 220px; overflow: auto; }
+  .cardlist li { display: flex; gap: 6px; align-items: center; min-width: 0; }
+  .cardlist li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cardlist li i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .cardlist .empty { color: var(--ink-soft); }
+  .tag { flex: none; font-size: 10px; font-weight: 700; padding: 0 6px; border-radius: 999px;
+    background: var(--motivation); color: #fff; line-height: 16px; }
+  .tag.spent { background: var(--line); color: var(--ink-soft); }
+  table.hif { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.hif th { text-align: left; font-weight: 700; color: var(--ink-soft); font-size: 11px; padding: 0 6px 4px 0; }
+  table.hif td { padding: 4px 6px 4px 0; border-top: 1px solid var(--line); }
+  table.hif td.num { font-family: var(--display); font-weight: 400; white-space: nowrap; }
+  table.hif tr.spent td { color: var(--ink-soft); }
+  .effects { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+  .effects li { display: flex; justify-content: space-between; gap: 8px; }
+  .effects li small { color: var(--ink-soft); text-align: right; }
+  .detail { margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.55; max-height: 320px; overflow: auto;
+    font-variant-numeric: tabular-nums; }
+  .detail li { white-space: pre-wrap; }
+  .detail li.turn { font-weight: 700; color: var(--ink); margin-top: 6px; }
+  .detail li.fire { color: #8a6a00; }
+  .detail li.use { color: var(--active); font-weight: 700; }
 
   /* ---------- ターンとスコア ---------- */
   .stage {
@@ -57,7 +95,7 @@
   }
   .turn-label { font-size: 13px; color: var(--ink-soft); margin: 0 0 6px; }
   .turn-label strong { font-family: var(--display); font-weight: 400; font-size: 22px; color: var(--ink); }
-  .lamps { display: flex; gap: 7px; list-style: none; margin: 0; padding: 0; }
+  .lamps { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; margin: 0; padding: 0; }
   .lamps li {
     width: 18px; height: 18px; border-radius: 50%;
     border: 2px solid var(--ink-soft);
@@ -257,6 +295,7 @@
 </style>
 </head>
 <body>
+<div class="layout">
 <main class="app">
   <header class="stage">
     <div>
@@ -301,12 +340,6 @@
     <button class="btn use" id="useBtn" disabled>カードを使う</button>
   </div>
 
-  <nav class="piles" aria-label="カードの置き場">
-    <button class="pile" data-pile="deck">山札<b id="deckCount">0</b></button>
-    <button class="pile" data-pile="discard">捨て札<b id="discardCount">0</b></button>
-    <button class="pile" data-pile="exile">除外<b id="exileCount">0</b></button>
-    <button class="pile" data-pile="hold">保留<b id="holdCount">0</b></button>
-  </nav>
 
   <details class="log">
     <summary>これまでの行動</summary>
@@ -320,11 +353,29 @@
   </form>
 </main>
 
-<dialog id="pileDialog">
-  <h2 id="pileTitle"></h2>
-  <ul id="pileList"></ul>
-  <button class="btn rest close" id="pileClose">閉じる</button>
-</dialog>
+<aside class="board" aria-label="試験の状況">
+  <section class="panel">
+    <h2>カードの置き場</h2>
+    <div class="zones" id="zones"></div>
+  </section>
+  <section class="panel">
+    <h2>HIFアビリティ <small id="hifSummary"></small></h2>
+    <table class="hif">
+      <thead><tr><th>カード</th><th>効果</th><th>残り</th><th>場所</th></tr></thead>
+      <tbody id="hifBody"></tbody>
+    </table>
+  </section>
+  <section class="panel">
+    <h2>続いている効果</h2>
+    <ul class="effects" id="effects"></ul>
+  </section>
+  <section class="panel">
+    <h2>詳しい記録 <small>新しいものが下</small></h2>
+    <ol class="detail" id="detail"></ol>
+  </section>
+</aside>
+</div>
+
 
 <dialog id="endDialog" class="final">
   <h2>試験終了</h2>
@@ -375,6 +426,77 @@ function renderPreview() {
     if (v !== 0) parts.push(`<span class="delta ${v < 0 ? "minus" : ""}">${name} ${signed(v)}</span>`);
   }
   box.innerHTML = parts.join("");
+}
+
+// 右側: 置き場・HIFアビリティ・続いている効果・詳しい記録
+function renderBoard(s) {
+  const zones = $("zones");
+  zones.innerHTML = "";
+  for (const key of ["deck", "discard", "exile", "hold"]) {
+    const cards = s[key] || [];
+    const box = document.createElement("div");
+    box.className = "zone";
+    box.innerHTML = `<h3>${pileNames[key]} <b>${cards.length}</b></h3><ul class="cardlist"></ul>`;
+    const ul = box.querySelector("ul");
+    if (!cards.length) ul.innerHTML = '<li class="empty">なし</li>';
+    for (const c of cards) {
+      const li = document.createElement("li");
+      li.title = c.text;
+      li.innerHTML = `<i style="background:var(--${c.type === "trouble" ? "ink-soft" : c.type})"></i><span></span>`;
+      li.querySelector("span").textContent = c.name;
+      if (c.hif) {
+        const tag = document.createElement("em");
+        tag.className = "tag" + (c.hif_left > 0 ? "" : " spent");
+        tag.textContent = `HIF ${c.hif_left}`;
+        tag.title = `HIFアビリティ: ${c.hif}(残り${c.hif_left}回)`;
+        li.appendChild(tag);
+      }
+      ul.appendChild(li);
+    }
+    zones.appendChild(box);
+  }
+
+  const body = $("hifBody");
+  body.innerHTML = "";
+  const hif = s.hif_cards || [];
+  if (!hif.length) body.innerHTML = '<tr><td colspan="4">HIFアビリティの付いたカードはありません</td></tr>';
+  let left = 0;
+  for (const h of hif) {
+    left += h.left;
+    const tr = document.createElement("tr");
+    if (h.left === 0) tr.className = "spent";
+    for (const [text, cls] of [[h.name, ""], [h.ability, ""], [`${h.left}/${h.max}`, "num"], [h.zone, ""]]) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      if (cls) td.className = cls;
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+  $("hifSummary").textContent = hif.length ? `残り合計 ${left}回` : "";
+
+  const eff = $("effects");
+  eff.innerHTML = "";
+  if (!(s.effects || []).length) eff.innerHTML = '<li><small>なし</small></li>';
+  for (const e of s.effects || []) {
+    const li = document.createElement("li");
+    li.innerHTML = "<span></span><small></small>";
+    li.querySelector("span").textContent = e.label;
+    li.querySelector("small").textContent = [e.when, e.rest].filter(Boolean).join("・");
+    eff.appendChild(li);
+  }
+
+  const detail = $("detail");
+  detail.innerHTML = "";
+  for (const line of s.detail || []) {
+    const li = document.createElement("li");
+    li.textContent = line;
+    if (line.startsWith("──")) li.className = "turn";
+    else if (line.startsWith("[発動]") || line.startsWith("[HIF") || line.startsWith("[予約")) li.className = "fire";
+    else if (line.startsWith("[使用]") || line.startsWith("[ドリンク]")) li.className = "use";
+    detail.appendChild(li);
+  }
+  detail.scrollTop = detail.scrollHeight;
 }
 
 function renderHand() {
@@ -457,10 +579,7 @@ function render() {
   $("restNote").textContent = `体力 +${s.rest_heal}`;
   $("restBtn").disabled = s.ended;
   $("useBtn").disabled = selected === null || s.ended;
-  $("deckCount").textContent = s.deck.length;
-  $("discardCount").textContent = s.discard.length;
-  $("exileCount").textContent = s.exile.length;
-  $("holdCount").textContent = s.hold.length;
+  renderBoard(s);
 
   // ドリンク(押すとすぐ使う。スキルカードの使用数は減らない)
   const drinks = $("drinks");
@@ -544,29 +663,6 @@ $("seedForm").addEventListener("submit", (e) => {
 $("againBtn").addEventListener("click", () => { $("endDialog").close(); selected = null; run("POST", `/api/new?seed=${state.seed}`); });
 $("newBtn").addEventListener("click", () => { $("endDialog").close(); selected = null; run("POST", "/api/new"); });
 
-document.querySelectorAll(".pile").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const key = btn.dataset.pile;
-    const cards = state[key];
-    $("pileTitle").textContent = `${pileNames[key]}(${cards.length}枚)`;
-    const list = $("pileList");
-    list.innerHTML = "";
-    if (cards.length === 0) {
-      const li = document.createElement("li");
-      li.textContent = "カードはありません";
-      list.appendChild(li);
-    }
-    for (const c of cards) {
-      const li = document.createElement("li");
-      li.innerHTML = `<i style="background:var(--${c.type})"></i><span></span><small></small>`;
-      li.querySelector("span").textContent = c.name;
-      li.querySelector("small").textContent = c.text;
-      list.appendChild(li);
-    }
-    $("pileDialog").showModal();
-  });
-});
-$("pileClose").addEventListener("click", () => $("pileDialog").close());
 
 // キーボード操作: 1〜5 でカードを選ぶ、Enter で使う、0 で休む
 document.addEventListener("keydown", (e) => {
