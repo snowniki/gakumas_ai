@@ -327,13 +327,13 @@ Request parse_request(const std::string& raw) {
     return r;
 }
 
-std::string response(int code, const std::string& type, const std::string& body) {
+std::string response(int code, const std::string& type, const std::string& body, const std::string& extra = "") {
     const char* text = code == 200 ? "OK" : code == 400 ? "Bad Request" : "Not Found";
     std::ostringstream o;
     o << "HTTP/1.1 " << code << " " << text << "\r\n"
       << "Content-Type: " << type << "\r\n"
       << "Content-Length: " << body.size() << "\r\n"
-      << "Cache-Control: no-store\r\n"
+      << "Cache-Control: no-store\r\n" << extra
       << "Connection: close\r\n\r\n"
       << body;
     return o.str();
@@ -364,6 +364,11 @@ std::string handle(Game& g, const Request& r) {
             return response(200, "text/html; charset=utf-8", read_file("web/index.html"));
         }
         if (r.method == "GET" && r.path == "/api/state") return response(200, kJson, state_json(g));
+        if (r.method == "GET" && r.path == "/api/replay") {
+            // 再現用の csv(Excel でも文字化けしないよう BOM を付ける)
+            return response(200, "text/csv; charset=utf-8", "\xEF\xBB\xBF" + history_csv(g.state),
+                            "Content-Disposition: attachment; filename=\"replay_seed" + std::to_string(g.seed) + ".csv\"\r\n");
+        }
         if (r.method == "POST" && r.path == "/api/new") {
             unsigned seed = r.query.count("seed") ? static_cast<unsigned>(to_int(r.query, "seed"))
                                                   : std::random_device{}();

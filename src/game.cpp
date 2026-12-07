@@ -333,6 +333,31 @@ const char* zone_label(const State& s, const std::vector<int>* zone) {
     return "除外";
 }
 
+// ランダムに1つ選ぶ。再現モードで pick が指定されていれば、その名前のものを選ぶ。選んだものは記録する
+size_t choose(State& s, const std::vector<std::string>& names, Rng& rng) {
+    std::uniform_int_distribution<size_t> dist(0, names.size() - 1);
+    size_t idx = dist(rng);
+    if (s.forced_pick_pos < s.forced_picks.size()) {
+        const std::string& want = s.forced_picks[s.forced_pick_pos++];
+        size_t k = 0;
+        while (k < names.size() && !same_card_name(names[k], want)) ++k;
+        if (k < names.size()) {
+            idx = k;
+        } else {
+            s.replay_errors.push_back("ターン" + std::to_string(s.turn) + ": ランダムに選ぶ指定「" + want +
+                                      "」が候補にありません(代わりに " + names[idx] + ")");
+        }
+    }
+    if (s.logging) s.history.push_back("pick," + std::to_string(s.turn) + "," + names[idx] + ",ランダムに選ばれたもの");
+    return idx;
+}
+
+std::vector<std::string> names_of(const State& s, const std::vector<std::pair<std::vector<int>*, int>>& found) {
+    std::vector<std::string> out;
+    for (const auto& f : found) out.push_back(s.cards[f.second].display_name());
+    return out;
+}
+
 void move_to_hand(State& s, std::vector<int>& from, int uid, Rng& rng, int depth) {
     if (&from != &s.deck) note(s, "  " + s.cards[uid].display_name() + " を" + zone_label(s, &from) + "から手札に移動");
     remove_from(from, uid);
@@ -576,8 +601,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
         case ActionKind::ExileSleepy: {
             auto found = collect(s, true, true, [&](int uid) { return s.cards[uid].def->name == "眠気"; });
             if (found.empty()) return;
-            std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
-            auto [zone, uid] = found[pick(rng)];
+            auto [zone, uid] = found[choose(s, names_of(s, found), rng)];
             remove_from(*zone, uid);
             s.exile.push_back(uid);
             fire(s, Event::Exile, rng, uid, 0, depth);
@@ -594,8 +618,9 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
                 }
             }
             if (candidates.empty()) return;
-            std::uniform_int_distribution<size_t> pick(0, candidates.size() - 1);
-            int uid = new_card(s, candidates[pick(rng)], true);
+            std::vector<std::string> cnames;
+            for (const CardDef* d : candidates) cnames.push_back(d->name + "+");
+            int uid = new_card(s, candidates[choose(s, cnames, rng)], true);
             if (static_cast<int>(s.hand.size()) < kHandLimit) {
                 s.hand.push_back(uid);
             } else {
@@ -612,8 +637,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
                     return c.def->type == CardType::Active;
                 });
                 if (found.empty()) return;
-                std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
-                auto [zone, uid] = found[pick(rng)];
+                auto [zone, uid] = found[choose(s, names_of(s, found), rng)];
                 note(s, "  " + s.cards[uid].display_name() + " を" + zone_label(s, zone) + "から山札の一番上に移動");
                 remove_from(*zone, uid);
                 s.deck.insert(s.deck.begin(), uid);
@@ -648,8 +672,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
                     found = collect(s, true, a.arg(0) == 1, [](int) { return true; });
                 }
                 if (found.empty()) return;
-                std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
-                auto [zone, uid] = found[pick(rng)];
+                auto [zone, uid] = found[choose(s, names_of(s, found), rng)];
                 move_to_hold(s, *zone, uid, rng, depth);
             }
             return;
@@ -672,8 +695,9 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
                     if (s.cards[uid].def->rarity == "R") found.push_back(uid);
                 }
                 if (found.empty()) return;
-                std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
-                use_free(s, s.hand, found[pick(rng)], rng, depth);
+                std::vector<std::string> rnames;
+                for (int u : found) rnames.push_back(s.cards[u].display_name());
+                use_free(s, s.hand, found[choose(s, rnames, rng)], rng, depth);
             }
             return;
         }
@@ -690,8 +714,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
                 return c.def->type != CardType::Trouble && (!idol || c.def->source == "idol");
             });
             if (found.empty() || static_cast<int>(s.hand.size()) >= kHandLimit) return;
-            std::uniform_int_distribution<size_t> pick(0, found.size() - 1);
-            auto [zone, uid] = found[pick(rng)];
+            auto [zone, uid] = found[choose(s, names_of(s, found), rng)];
             move_to_hand(s, *zone, uid, rng, depth);
             return;
         }
@@ -1086,7 +1109,21 @@ void draw(State& s, int n, Rng& rng) {
         }
         if (static_cast<int>(s.hand.size()) >= kHandLimit) return;
         int uid = s.deck.front();
+        if (s.forced_pos < s.forced_draws.size()) {
+            // 再現モード: 指定されたカードを山札から探して引く
+            const std::string& want = s.forced_draws[s.forced_pos++];
+            auto it = std::find_if(s.deck.begin(), s.deck.end(),
+                                   [&](int u) { return same_card_name(s.cards[u].display_name(), want); });
+            if (it != s.deck.end()) {
+                uid = *it;
+            } else {
+                s.replay_errors.push_back("ターン" + std::to_string(s.turn) + ": 「" + want +
+                                          "」を引く指定ですが、山札にありません(代わりに " +
+                                          s.cards[uid].display_name() + " を引きました)");
+            }
+        }
         note(s, "  引いた: " + s.cards[uid].display_name());
+        if (s.logging) s.history.push_back("draw," + std::to_string(s.turn) + "," + s.cards[uid].display_name() + ",");
         move_to_hand(s, s.deck, uid, rng, 0);
     }
 }
@@ -1377,7 +1414,20 @@ int last_turn(const State& s) { return s.exam.max_turn + s.extra_turns; }
 
 bool is_end(const State& s) { return s.turn > last_turn(s); }
 
+void step_inner(State& s, const PlayerAction& a, Rng& rng);
+
 void step(State& s, const PlayerAction& a, Rng& rng) {
+    if (s.logging) {
+        std::string t = std::to_string(s.turn);
+        if (a.type == PlayerAction::Type::UseDrink) s.history.push_back("drink," + t + "," + s.drinks[a.uid]->name + ",");
+        else if (a.type == PlayerAction::Type::Rest) s.history.push_back("rest," + t + ",,");
+        else s.history.push_back("use," + t + "," + s.cards[a.uid].display_name() + ",");
+    }
+    step_inner(s, a, rng);
+    if (s.logging) s.history.push_back("check," + std::to_string(s.turn) + "," + snapshot_text(s) + ",");
+}
+
+void step_inner(State& s, const PlayerAction& a, Rng& rng) {
     if (a.type == PlayerAction::Type::UseDrink) {
         use_drink(s, a.uid, rng);  // ドリンクはターンを終わらせない
         return;
@@ -1411,4 +1461,48 @@ std::string check_invariants(const State& s) {
     if (s.genki < 0) return "元気がマイナスです";
     if (static_cast<int>(s.hand.size()) > kHandLimit + 5) return "手札が多すぎます";
     return "";
+}
+
+namespace {
+
+std::string normalize_name(const std::string& in) {
+    std::string s = in;
+    auto erase_all = [&](const std::string& x) {
+        for (size_t p; (p = s.find(x)) != std::string::npos;) s.erase(p, x.size());
+    };
+    auto replace_all = [&](const std::string& x, const std::string& y) {
+        for (size_t p = 0; (p = s.find(x, p)) != std::string::npos; p += y.size()) s.replace(p, x.size(), y);
+    };
+    erase_all("[C]");
+    erase_all("+");
+    erase_all("＋");
+    erase_all(" ");
+    erase_all("　");
+    replace_all("！", "!");
+    replace_all("？", "?");
+    return s;
+}
+
+}  // namespace
+
+bool same_card_name(const std::string& a, const std::string& b) { return normalize_name(a) == normalize_name(b); }
+
+std::string snapshot_text(const State& s) {
+    return "スコア=" + std::to_string(s.score) + ";体力=" + std::to_string(s.hp) + ";元気=" + std::to_string(s.genki) +
+           ";やる気=" + std::to_string(s.motivation) + ";好印象=" + std::to_string(s.good_impression) +
+           ";好調=" + std::to_string(s.good_condition) + ";集中=" + std::to_string(s.concentration) +
+           ";全力値=" + std::to_string(s.full_power) + ";手札=" + std::to_string(s.hand.size()) +
+           ";山札=" + std::to_string(s.deck.size()) + ";捨て札=" + std::to_string(s.discard.size());
+}
+
+std::string history_csv(const State& s) {
+    std::string out = "type,turn,value,note\n";
+    // ターンの属性(流行)の並び
+    if (!s.turn_trend.empty()) {
+        out += "attrs,,";
+        for (int t = 1; t <= static_cast<int>(s.turn_trend.size()); ++t) out += (t > 1 ? "/" : "") + turn_attr_name(s, t);
+        out += ",各ターンの属性\n";
+    }
+    for (const std::string& h : s.history) out += h + "\n";
+    return out;
 }

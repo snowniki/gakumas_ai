@@ -12,7 +12,7 @@ struct Exam {
     std::string name = "試験";
     int max_turn = 8;
     int max_hp = 30;
-    int start_hp = 30;
+    int start_hp = 35;
     int score_bonus_percent = 100;  // スコアボーナス(%)。ターンごとの設定がないときに使う
 
     // ---- ターンごとのスコアボーナス(H.I.F など) ----
@@ -121,6 +121,13 @@ struct State {
     int next_seq = 0;                       // 効果に付ける通し番号
     bool logging = false;                   // true にすると、起きたことを log に書く(ターミナル用)
     std::vector<std::string> log;
+    // 再現モード用
+    std::vector<std::string> forced_draws;  // 引くカードの名前(順番どおり)。空なら山札の一番上から引く
+    size_t forced_pos = 0;
+    std::vector<std::string> forced_picks;  // ランダムに選ぶ効果で選ぶものの名前(順番どおり)
+    size_t forced_pick_pos = 0;
+    std::vector<std::string> replay_errors; // 指定どおりにできなかったときのメッセージ
+    std::vector<std::string> history;       // logging 中に記録した「引いた・使った・数値」(再現用の csv の行)
 };
 
 // プレイヤーの行動(カードを使う / 休む)
@@ -158,6 +165,13 @@ struct EffectStatus {
     std::string detail;
 };
 std::vector<EffectStatus> active_effects(const State& s);
+
+// 再現モード: カード名の比較(「+」「[C]」「!」の全角半角などの違いは無視する)
+bool same_card_name(const std::string& a, const std::string& b);
+// 今の数値を「スコア=…;体力=…」の形にする(再現用の csv の check 行)
+std::string snapshot_text(const State& s);
+// logging 中に記録した内容を、再現用の csv にする
+std::string history_csv(const State& s);
 
 // トリガーのきっかけの名前(「ターン終了時」など)
 const char* event_label(Event e);

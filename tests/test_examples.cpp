@@ -431,6 +431,22 @@ int main() {
             check(ia >= 0 && is > ia, "ターン開始時は あたしがいるよ → せのびの魔法 の順");
             check_eq(s.genki, 40 + 2, "元気0 → あたしがいるよ +40(消費した元気50の80%) → せのび +2");
         }
+
+        std::cout << "再現モード\n";
+        {
+            std::vector<DeckCard> hdeck = load_deck("data/deck_logic_motivation_sample.csv", f.db);
+            Exam ex = load_exam("data/exam_hif_round1.csv");
+            Rng rng(11);
+            State s = init_state(hdeck, ex, rng);
+            s.forced_draws = {"アイドル魂", "届いて!", "せのびの魔法"};
+            start_turn(s, rng);
+            std::vector<std::string> names;
+            for (int u : s.hand) names.push_back(s.cards[u].def->name);
+            check(names.size() == 3 && names[1] == "届いて!" && names[2] == "せのびの魔法",
+                  "指定した順番どおりにカードを引く");
+            check(s.replay_errors.empty(), "指定どおりに引けたのでエラーなし");
+            check(same_card_name("届いて！+[C]", "届いて!"), "名前の+・[C]・全角！の違いは無視して比べる");
+        }
         {  // 最後まで休み続けても止まらないこと
             Rng rng(42);
             State s = init_state(f.deck, f.exam, rng);

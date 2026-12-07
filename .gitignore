@@ -7,3 +7,4 @@ server
 build/
 simulate
 __pycache__/
+replay

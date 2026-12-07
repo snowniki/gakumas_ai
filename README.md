@@ -59,6 +59,14 @@ g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/*.cpp app/simulate.cpp -o simulate
 # ターミナル版は、カードを引いた・トリガーが発動した・スコアが増えた などを1つずつ表示する。ドリンクは d1、d2 … で使う
 ```
 
+## ゲームとのずれを探す(再現モード)
+ゲームで起きたこと(引いたカード・使ったカード・画面の数値)を csv に書くと、シミュレーターで同じように進めて、数値がずれた場所を教えてくれる。書き方は docs/replay.md。
+
+```bash
+g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/*.cpp app/replay.cpp -o replay
+./replay data/replay_sample.csv --deck data/deck_logic_motivation_sample.csv --exam data/exam_hif_round1.csv --items data/loadout_logic_motivation_sample.csv
+```
+
 ## デッキの csv の書き方
 | 列 | 意味 |
 |---|---|
