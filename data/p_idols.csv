@@ -1,0 +1,5 @@
+﻿id,name,character,rarity,plan,unique_card,unique_pitem,hp_base,hp_te_hajime,hp_te_nia,hp_affection22,hp_affection25,hp_training1,hp_training5,hp_bloom4,training,bloom,affection,te_hajime,te_nia,note
+ume_mashiro,【真っ白いページと水彩の主人公】花海佑芽,ume,SSR,logic,logic_147,pitem_001,35,,,,,,,,6,0,,,,体力の内訳は不明なので、今の合計(仮35)を hp_base に入れた。特訓・才能開花は仮
+hiro_miracle,【ミラクルナナウ(゜∀゜)!】篠澤広,hiro,SSR,anomaly,,,33,,,,,,,,6,0,,,,スクリーンショットの体力33(特訓6・才能開花0)。内訳は不明。固有カード・Pアイテムは未登録
+china_campus,【Campus mode!!】倉本千奈,china,SSR,logic,,,23,2,1,1,1,3,3,3,0,0,0,no,no,体力は学マスwikiの表(最大37)。固有カード・Pアイテムは未登録
+temari_campus,【Campus mode!!】月村手毬,temari,SSR,sense,,,30,2,,1,1,,3,3,0,0,0,no,no,体力は学マスwikiの表(最大40)。固有カード・Pアイテムは未登録

@@ -100,8 +100,9 @@ int main(int argc, char** argv) {
         load_effects("data/effects.csv", db);
         set_card_pool(card_pool(db));
         Exam exam;
+        RunConfig rc;
         if (!run_path.empty()) {
-            RunConfig rc = load_run(run_path);
+            rc = load_run(run_path);
             deck_path = rc.deck_path;
             if (items_path.empty()) items_path = rc.items_path;
             exam = rc.exam;
@@ -112,6 +113,10 @@ int main(int argc, char** argv) {
         ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
         Loadout loadout;
         if (!items_path.empty()) loadout = load_loadout(items_path, items);
+        if (!run_path.empty()) {
+            apply_run(rc, deck, loadout, items);
+            exam = rc.exam;
+        }
 
         CsvTable t = read_csv(replay_path);
         Rng rng(1);

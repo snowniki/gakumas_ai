@@ -471,6 +471,37 @@ int main() {
             check_eq(t.exam.max_hp, 36, "手毬の最大体力(アイドルの設定から)");
             check_eq(t.exam.start_hp, 36, "開始時の体力を書かなければ最大体力");
         }
+
+        std::cout << "Pアイドルとアイドルへの道\n";
+        {
+            auto write_run = [](const std::string& body) {
+                std::ofstream out("tests/tmp_run.csv");
+                out << "key,value\n" << body;
+            };
+            // 千奈(Campus mode): 初期23。特訓5・才能開花4なら +3 +3 +3 = 32
+            write_run("content,hif_r1\np_idol,china_campus\ndeck,data/deck_logic_motivation_sample.csv\n"
+                      "bonus_1,1\nbonus_2,1\nbonus_3,1\n");
+            RunConfig a = load_run("tests/tmp_run.csv");
+            check_eq(a.exam.max_hp, 23, "千奈(特訓0・才能開花0)の最大体力は初期値23");
+            check(a.exam.trend_attr == std::vector<std::string>{"Da", "Vi", "Vo"}, "Pアイドルからキャラクター(千奈)の流行が決まる");
+            std::remove("tests/tmp_run.csv");
+
+            RunConfig u = load_run("data/runs/hif_r1_ume_motivation.csv");
+            check(u.unique_card_plus, "佑芽(特訓6)は固有スキルカード あたしがいるよ が+");
+            check(!u.unique_pitem_plus, "佑芽(才能開花0)は固有Pアイテム 夢を創るステッキ が無印");
+
+            RunConfig road = load_run("data/runs/road_mot1_09_ume.csv");
+            check_eq(road.exam.max_turn, 16, "アイドルへの道 やる気ステージ9は16ターン");
+            std::vector<DeckCard> rdeck = load_deck(road.deck_path, f.db);
+            ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
+            Loadout lo = load_loadout(road.items_path, items);
+            apply_run(road, rdeck, lo, items);
+            check_eq(static_cast<int>(road.exam.stage_events.size()), 5, "応援・トラブル6つのうち読み取れた5つが入る");
+            Rng rng(3);
+            State s = init_state(rdeck, road.exam, rng, &lo);
+            start_turn(s, rng);
+            check_eq(s.cost_up_turns, 16, "1ターン目: 消費体力増加16ターン");
+        }
         {  // 最後まで休み続けても止まらないこと
             Rng rng(42);
             State s = init_state(f.deck, f.exam, rng);

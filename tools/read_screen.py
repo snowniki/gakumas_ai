@@ -87,8 +87,19 @@ def crop(img, box):
 
 
 # ---------------------------------------------------------------- 文字を読む
-def prepare(img, invert=False):
+def prepare_white(img):
+    """白い文字(縁取りつき)だけを取り出して、白地に黒い文字にする。ゲームの数字はこの形が多い"""
+    big = cv2.resize(img, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
+    hsv = cv2.cvtColor(big, cv2.COLOR_BGR2HSV)
+    mask = cv2.inRange(hsv, (0, 0, 205), (180, 70, 255))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    return cv2.copyMakeBorder(255 - mask, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=255)
+
+
+def prepare(img, invert=False, white=False):
     """読み取りやすいように、拡大して白黒にする"""
+    if white:
+        return prepare_white(img)
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     gray = cv2.resize(gray, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
     _, bw = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
@@ -97,18 +108,19 @@ def prepare(img, invert=False):
     return bw
 
 
-def read_number(img, invert=False):
+def read_number(img, invert=False, white=False):
     if pytesseract is None:
         raise SystemExit("pytesseract がありません(pip install pytesseract)")
-    text = pytesseract.image_to_string(prepare(img, invert), config="--psm 7 -c tessedit_char_whitelist=0123456789")
+    text = pytesseract.image_to_string(prepare(img, invert, white),
+                                       config="--psm 7 -c tessedit_char_whitelist=0123456789")
     digits = re.sub(r"\D", "", text)
     return int(digits) if digits else None
 
 
-def read_text(img, invert=False):
+def read_text(img, invert=False, white=False):
     if pytesseract is None:
         raise SystemExit("pytesseract がありません(pip install pytesseract)")
-    text = pytesseract.image_to_string(prepare(img, invert), lang="jpn", config="--psm 7")
+    text = pytesseract.image_to_string(prepare(img, invert, white), lang="jpn", config="--psm 7")
     return re.sub(r"\s", "", text)
 
 
@@ -136,11 +148,11 @@ def read_frame(img, layout, names):
             continue
         kind = region.get("kind", "number")
         if kind == "number":
-            out[key] = read_number(part, region.get("invert", False))
+            out[key] = read_number(part, region.get("invert", False), region.get("white", False))
         elif kind == "card":
-            out[key] = match_card(read_text(part, region.get("invert", False)), names)
+            out[key] = match_card(read_text(part, region.get("invert", False), region.get("white", False)), names)
         else:
-            out[key] = read_text(part, region.get("invert", False))
+            out[key] = read_text(part, region.get("invert", False), region.get("white", False))
     return out
 
 

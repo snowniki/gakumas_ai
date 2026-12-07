@@ -122,15 +122,19 @@ const char* stance_name(Stance st) {
 
 // デッキと試験を指定して回す
 int run_deck(const std::string& deck_path, const std::string& exam_path, const std::string& items_path, int games,
-             bool trace, unsigned trace_seed, const Exam* exam_override, const std::string& export_path) {
+             bool trace, unsigned trace_seed, RunConfig* rc, const std::string& export_path) {
     CardDb db = load_cards("data/cards.csv");
     load_effects("data/effects.csv", db);
     set_card_pool(card_pool(db));
     std::vector<DeckCard> deck = load_deck(deck_path, db);
-    Exam exam = exam_override ? *exam_override : load_exam(exam_path);
+    Exam exam = rc ? rc->exam : load_exam(exam_path);
     ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
     Loadout loadout;
     if (!items_path.empty()) loadout = load_loadout(items_path, items);
+    if (rc) {
+        apply_run(*rc, deck, loadout, items);  // Pアイドルの特訓・才能開花、ステージの応援・トラブル
+        exam = rc->exam;
+    }
 
     std::cout << exam.name << "(" << exam.max_turn << "ターン)  デッキ " << deck.size() << "枚  " << games
               << " 試験 × 2方針\n";
@@ -258,7 +262,7 @@ int main(int argc, char** argv) {
         try {
             RunConfig rc = load_run(run_path);
             return run_deck(rc.deck_path, "", items_path.empty() ? rc.items_path : items_path, games < 0 ? 1000 : games,
-                            trace, trace_seed, &rc.exam, export_path);
+                            trace, trace_seed, &rc, export_path);
         } catch (const std::exception& e) {
             std::cerr << "エラー: " << e.what() << "\n";
             return 1;

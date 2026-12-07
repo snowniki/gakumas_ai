@@ -69,14 +69,19 @@ struct Game {
     std::vector<std::string> log;
 
     void load(const std::string& deck_path, const std::string& exam_path, const std::string& items_path,
-              const Exam* exam_override = nullptr) {
+              RunConfig* rc = nullptr) {
         items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
         if (!items_path.empty()) loadout = load_loadout(items_path, items);
         db = load_cards("data/cards.csv");
         load_effects("data/effects.csv", db);
         set_card_pool(card_pool(db));
         deck = load_deck(deck_path, db);
-        exam = exam_override ? *exam_override : load_exam(exam_path);
+        if (rc) {
+            apply_run(*rc, deck, loadout, items);
+            exam = rc->exam;
+        } else {
+            exam = load_exam(exam_path);
+        }
     }
 
     void new_game(unsigned s) {
@@ -436,7 +441,7 @@ int main(int argc, char** argv) {
     try {
         if (!run_path.empty()) {
             RunConfig rc = load_run(run_path);
-            game.load(rc.deck_path, "", rc.items_path, &rc.exam);
+            game.load(rc.deck_path, "", rc.items_path, &rc);
             std::cout << rc.content_name << " / " << rc.idol_name << "\n";
         } else {
             game.load(deck_path, exam_path, items_path);

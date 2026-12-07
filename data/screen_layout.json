@@ -1,19 +1,106 @@
 {
-  "note": "box は [左, 上, 幅, 高さ] を画面の幅・高さに対する割合(0〜1)で書く。null の項目は読まない。kind は number(数字) / card(カード名) / text(そのままの文字)。invert は白い文字が読みにくいとき true。位置はスクリーンショットをもらってから合わせる",
-  "regions": {
-    "turn":            {"kind": "number", "box": null},
-    "score":           {"kind": "number", "box": null},
-    "hp":              {"kind": "number", "box": null},
-    "genki":           {"kind": "number", "box": null},
-    "motivation":      {"kind": "number", "box": null},
-    "good_impression": {"kind": "number", "box": null},
-    "good_condition":  {"kind": "number", "box": null},
-    "concentration":   {"kind": "number", "box": null},
-    "full_power":      {"kind": "number", "box": null},
-    "hand1":           {"kind": "card", "box": null},
-    "hand2":           {"kind": "card", "box": null},
-    "hand3":           {"kind": "card", "box": null},
-    "hand4":           {"kind": "card", "box": null},
-    "hand5":           {"kind": "card", "box": null}
+ "note": "box は [左, 上, 幅, 高さ] を画面の幅・高さに対する割合(0〜1)で書く。null の項目は読まない。kind は number(数字) / card(カード名) / text(そのままの文字)。invert は白い文字が読みにくいとき true。位置は 540x960 の録画(2026/12/08)に合わせた",
+ "regions": {
+  "turn": {
+   "kind": "number",
+   "box": [
+    0.0407,
+    0.05,
+    0.0926,
+    0.0479
+   ],
+   "white": true
+  },
+  "score": {
+   "kind": "number",
+   "box": [
+    0.3111,
+    0.1031,
+    0.1815,
+    0.0229
+   ],
+   "white": true
+  },
+  "hp": {
+   "kind": "number",
+   "box": [
+    0.7963,
+    0.1646,
+    0.0704,
+    0.0271
+   ],
+   "white": true
+  },
+  "genki": {
+   "kind": "number",
+   "box": [
+    0.9259,
+    0.1375,
+    0.0556,
+    0.0271
+   ],
+   "white": true
+  },
+  "motivation": {
+   "kind": "number",
+   "box": null
+  },
+  "good_impression": {
+   "kind": "number",
+   "box": null
+  },
+  "good_condition": {
+   "kind": "number",
+   "box": null
+  },
+  "concentration": {
+   "kind": "number",
+   "box": null
+  },
+  "full_power": {
+   "kind": "number",
+   "box": null
+  },
+  "hand1": {
+   "kind": "card",
+   "box": null
+  },
+  "hand2": {
+   "kind": "card",
+   "box": null
+  },
+  "hand3": {
+   "kind": "card",
+   "box": null
+  },
+  "hand4": {
+   "kind": "card",
+   "box": null
+  },
+  "hand5": {
+   "kind": "card",
+   "box": null
+  },
+  "attr": {
+   "kind": "text",
+   "box": [
+    0.1556,
+    0.0417,
+    0.1296,
+    0.0229
+   ],
+   "white": true
+  },
+  "bonus": {
+   "kind": "number",
+   "box": [
+    0.1556,
+    0.0646,
+    0.1519,
+    0.0271
+   ],
+   "white": true
   }
+ },
+ "resolution": "540x960"
 }

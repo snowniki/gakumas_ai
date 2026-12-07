@@ -63,8 +63,10 @@ int main(int argc, char** argv) {
         std::string exam_path = argc > 3 ? argv[3] : "data/exam_sample.csv";
         std::string items_path = argc > 4 ? argv[4] : "";
         Exam exam;
-        if (argc > 3 && std::string(argv[2]) == "--run") {
-            RunConfig rc = load_run(argv[3]);
+        RunConfig rc;
+        bool use_run = argc > 3 && std::string(argv[2]) == "--run";
+        if (use_run) {
+            rc = load_run(argv[3]);
             deck_path = rc.deck_path;
             items_path = rc.items_path;
             exam = rc.exam;
@@ -77,6 +79,10 @@ int main(int argc, char** argv) {
         ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
         Loadout loadout;
         if (!items_path.empty()) loadout = load_loadout(items_path, items);
+        if (use_run) {
+            apply_run(rc, deck, loadout, items);
+            exam = rc.exam;
+        }
 
         Rng rng(seed);
         State s = init_state(deck, exam, rng, &loadout);

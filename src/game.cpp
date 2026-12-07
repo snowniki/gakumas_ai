@@ -122,6 +122,8 @@ bool cond_ok(const State& s, const Cond& c) {
         case CondKind::FinalTurn: return s.turn == last_turn(s);
         case CondKind::RemainingLe: return remaining_turns(s) <= c.value;
         case CondKind::ScoreLe: return s.score <= c.value;
+        case CondKind::LastActive: return s.last_used_type == 0;
+        case CondKind::LastMental: return s.last_used_type == 1;
         case CondKind::AttrIs: {
             static const char* names[] = {"", "Vo", "Da", "Vi"};
             return c.value >= 1 && c.value <= 3 && turn_attr_name(s, s.turn) == names[c.value];
@@ -1134,6 +1136,13 @@ void start_turn(State& s, Rng& rng) {
         if (b.kind == kEnthAdd) s.enthusiasm += b.value;
     }
     draw(s, kDrawPerTurn, rng);
+    // アイドルへの道の応援・トラブル
+    for (const auto& [turn, ev] : s.exam.stage_events) {
+        if (turn != s.turn) continue;
+        bool ok = !ev->base.effects.empty() && conds_ok(s, ev->base.effects.front().conds);
+        note(s, std::string(ok ? "[応援・トラブル 発動] " : "[応援・トラブル 条件を満たさず] ") + ev->name + ": " + ev->base.text);
+        run_effects(s, ev->base.effects, -1, false, rng, 0, false, "[ステージ] " + ev->name);
+    }
     run_turn_timing(s, Event::TurnStart, {Timing::Delay}, rng);
 }
 
@@ -1235,6 +1244,8 @@ void use_card(State& s, int uid, Rng& rng) {
     fire(s, Event::SelfUsed, rng, uid, 0, 0);
     fire(s, Event::UsePost, rng, uid, 0, 0);
     apply_hif(s, uid, rng);
+    CardType type = s.cards[uid].def->type;
+    s.last_used_type = type == CardType::Active ? 0 : type == CardType::Mental ? 1 : 2;
     --s.uses_left;
 }
 

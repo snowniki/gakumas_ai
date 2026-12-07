@@ -28,6 +28,7 @@ enum class CondKind {
     FpGe, FpLe, TfpGe, ChangeGe, ConserveCntGe, StrongCntGe, FullCntGe,
     TurnGe, FinalTurn, RemainingLe, ScoreLe, HandNamedGe,
     AttrIs,  // そのターンの属性(1 Vo、2 Da、3 Vi)
+    LastActive, LastMental,  // 直前に使ったスキルカードがアクティブ / メンタル
 };
 
 struct Cond {

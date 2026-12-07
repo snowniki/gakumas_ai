@@ -60,15 +60,20 @@ g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/*.cpp app/simulate.cpp -o simulate
 ```
 
 ## 挑戦の設定(コンテンツ・アイドルの切り替え)
-試験の決まりは3つのファイルを組み合わせて作る。上の行の決まりを、下の行が上書きする。
+試験の決まりは次のファイルを組み合わせて作る。上の行の決まりを、下の行が上書きする(runs が一番強い)。
 
 | ファイル | 中身 |
 |---|---|
 | data/contents.csv | コンテンツごとの決まり(H.I.F ラウンド1・2、アイドルへの道 など)。ターン数、流行ごとのターン数、獲得点の倍率 |
-| data/idols.csv | アイドルごとの決まり。審査基準(バランス/突出)、流行1〜3の属性、最大体力 |
-| data/runs/*.csv | 挑戦の設定。どのコンテンツ・アイドル・デッキ・持ち込みで、体力・スコアボーナスはいくつか |
+| data/idols.csv | キャラクターごとの決まり。審査基準(バランス/突出)、流行1〜3の属性、最大体力 |
+| data/p_idols.csv | Pアイドル(曲・衣装ごと)。体力(初期値とボーナス)、固有カード・固有Pアイテム、自分の特訓・才能開花の段階 |
+| data/p_idol_rules.csv | 特訓・才能開花の何段階で固有カード・固有Pアイテムが+になるか |
+| data/road_stages.csv | アイドルへの道のステージ(ターン数、何ターン目にどんな応援・トラブルがあるか) |
+| data/runs/*.csv | 挑戦の設定。どのコンテンツ・Pアイドル・デッキ・持ち込みで、体力・スコアボーナスはいくつか |
 
-アイドルを変えるときは、runs の csv の `idol` を書き換える(例 `idol,temari`)。流行の属性・流行ごとのターン数・最大体力が自動で変わる。
+アイドルを変えるときは、runs の csv の `p_idol` を書き換える(例 `p_idol,china_campus`)。キャラクターの流行・最大体力・固有カードとPアイテムの+が自動で変わる。
+特訓・才能開花が上がったら、data/p_idols.csv の training・bloom を書き換える。
+アイドルへの道は runs に `content,road` と `stage,mot1_09` のように書く(例 data/runs/road_mot1_09_ume.csv)。
 アプリはすべて `--run data/runs/〇〇.csv` で動く。
 
 ## ゲームとのずれを探す(再現モード)
@@ -78,6 +83,9 @@ g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/*.cpp app/simulate.cpp -o simulate
 g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/*.cpp app/replay.cpp -o replay
 ./replay data/replay_sample.csv --run data/runs/hif_r1_ume_motivation.csv
 ```
+
+## AI の計画
+docs/ai_plan.md。
 
 ## ゲームと同じ動きにするための調査
 画面(録画)から数値やカード名を読み取る道具と、山札のシャッフルの決まりを突き止める道具がある。docs/investigation.md を参照。

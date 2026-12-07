@@ -34,7 +34,14 @@ struct RunConfig {
     std::string items_path;  // 空なら持ち込みなし
     std::string content_name;
     std::string idol_name;
+    // Pアイドル(data/p_idols.csv)。特訓・才能開花で固有カード・固有Pアイテムが+になるか決まる
+    std::string p_idol_name;
+    std::string unique_card_id, unique_pitem_id;
+    bool unique_card_plus = false, unique_pitem_plus = false;
+    std::vector<std::pair<int, std::string>> stage_events;  // アイドルへの道の応援・トラブル(ターン, item の id)
 };
 RunConfig load_run(const std::string& path);
+// Pアイドルの固有カード・固有Pアイテムの+を、デッキと持ち込みに反映する。ステージの応援・トラブルも持ち込みに足す
+void apply_run(RunConfig& rc, std::vector<DeckCard>& deck, Loadout& loadout, const ItemDb& items);
 // 試験の設定(key,value 形式)を読む
 Exam load_exam(const std::string& path);

@@ -1,0 +1,7 @@
+﻿key,value,note
+content,road,アイドルへの道
+stage,mot1_09,やる気パターン1 ステージ9(16ターン)
+p_idol,ume_mashiro,
+deck,data/deck_logic_motivation_sample.csv,仮(本当はメモリーから作るデッキ)
+items,data/loadout_road_sample.csv,Pアイテムだけ(ドリンクなし)
+score_bonus_percent,100,スコアボーナス%(仮)

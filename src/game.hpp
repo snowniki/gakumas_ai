@@ -47,6 +47,8 @@ struct Exam {
 
     int rating_percent = 100;  // 獲得点の倍率(ラウンド1は120)。表示用
     std::shared_ptr<const ShuffleTable> shuffle_table;  // あれば、わかっている並べ替え方でシャッフルする
+    // アイドルへの道の応援・トラブル: (何ターン目か, 中身)。そのターンの開始時(カードを引いた後)に発動する
+    std::vector<std::pair<int, const ItemDef*>> stage_events;
 };
 
 // 指針(アノマリー)
@@ -134,6 +136,7 @@ struct State {
     std::vector<const ItemDef*> drinks;     // まだ使っていないPドリンク
     std::vector<std::string> pitem_names;   // 持ち込んだPアイテム(表示用)
     int next_seq = 0;                       // 効果に付ける通し番号
+    int last_used_type = -1;                // 直前に使ったスキルカード(-1 なし、0 アクティブ、1 メンタル、2 トラブル)
     bool logging = false;                   // true にすると、起きたことを log に書く(ターミナル用)
     std::vector<std::string> log;
     // 再現モード用

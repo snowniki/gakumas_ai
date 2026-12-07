@@ -117,6 +117,7 @@ const std::map<std::string, CondKind> kConds = {
     {"strong_cnt_ge", CondKind::StrongCntGe}, {"full_cnt_ge", CondKind::FullCntGe}, {"turn_ge", CondKind::TurnGe},
     {"final_turn", CondKind::FinalTurn}, {"remaining_le", CondKind::RemainingLe}, {"score_le", CondKind::ScoreLe},
     {"hand_named_ge", CondKind::HandNamedGe}, {"attr_is", CondKind::AttrIs},
+    {"last_active", CondKind::LastActive}, {"last_mental", CondKind::LastMental},
 };
 
 const std::map<std::string, Event> kEvents = {
@@ -571,6 +572,12 @@ RunConfig load_run(const std::string& path) {
 
     RunConfig rc;
     std::map<std::string, std::string> content = find_row("data/contents.csv", need("content"));
+    // Pアイドル: キャラクター・体力・固有カード/アイテムの+ を決める
+    std::map<std::string, std::string> pidol;
+    if (run.count("p_idol") && !run["p_idol"].empty()) {
+        pidol = find_row("data/p_idols.csv", run["p_idol"]);
+        if (!run.count("idol") || run["idol"].empty()) run["idol"] = pidol["character"];
+    }
     std::map<std::string, std::string> idol = find_row("data/idols.csv", need("idol"));
     rc.content_name = content["name"];
     rc.idol_name = idol["name"];
@@ -583,6 +590,7 @@ RunConfig load_run(const std::string& path) {
         if (!v.empty()) kv[key] = v;
     };
     kv["name"] = rc.content_name + " / " + rc.idol_name;
+    if (run.count("stage") && !run["stage"].empty()) kv["name"] += " / " + run["stage"];
     set_if("max_turn", content["max_turn"]);
     set_if("first_turns", content["first_turns"]);
     set_if("last_turns", content["last_turns"]);
@@ -591,8 +599,47 @@ RunConfig load_run(const std::string& path) {
     set_if("trend_attr", idol["trend"]);
     set_if("trend_turns", idol["criteria"] == "prominent" ? content["turns_prominent"] : content["turns_balance"]);
     set_if("max_hp", idol["max_hp"]);
+    if (!pidol.empty()) {
+        std::map<std::string, std::string> rules;
+        {
+            CsvTable rt = read_csv("data/p_idol_rules.csv");
+            for (const CsvRow& r : rt.rows) rules[rt.get(r, "key")] = rt.get(r, "value");
+        }
+        auto num = [&](const std::string& key) {
+            const std::string& v = pidol[key];
+            return v.empty() ? 0 : std::stoi(v);
+        };
+        int training = num("training"), bloom = num("bloom"), affection = num("affection");
+        // 体力 = 初期値 + True End・親愛度・特訓・才能開花のボーナス
+        int hp = num("hp_base");
+        if (pidol["te_hajime"] == "yes") hp += num("hp_te_hajime");
+        if (pidol["te_nia"] == "yes") hp += num("hp_te_nia");
+        if (affection >= 22) hp += num("hp_affection22");
+        if (affection >= 25) hp += num("hp_affection25");
+        if (training >= 1) hp += num("hp_training1");
+        if (training >= 5) hp += num("hp_training5");
+        if (bloom >= 4) hp += num("hp_bloom4");
+        if (hp > 0) kv["max_hp"] = std::to_string(hp);
+        rc.p_idol_name = pidol["name"];
+        rc.unique_card_id = pidol["unique_card"];
+        rc.unique_pitem_id = pidol["unique_pitem"];
+        rc.unique_card_plus = training >= std::stoi(rules["unique_card_plus_training"]);
+        rc.unique_pitem_plus = bloom >= std::stoi(rules["unique_pitem_plus_bloom"]);
+    }
+    // アイドルへの道のステージ: ターン数と応援・トラブル
+    if (run.count("stage") && !run["stage"].empty()) {
+        CsvTable st = read_csv("data/road_stages.csv");
+        bool found = false;
+        for (const CsvRow& r : st.rows) {
+            if (st.get(r, "stage") != run["stage"]) continue;
+            found = true;
+            set_if("max_turn", st.get(r, "turns"));
+            rc.stage_events.push_back({parse_int(st, r, "turn"), st.get(r, "id")});
+        }
+        if (!found) throw std::runtime_error(path + ": ステージ「" + run["stage"] + "」が data/road_stages.csv にありません");
+    }
     for (const auto& [k, v] : run) {
-        if (k == "content" || k == "idol" || k == "deck" || k == "items") continue;
+        if (k == "content" || k == "idol" || k == "deck" || k == "items" || k == "p_idol" || k == "stage") continue;
         if (k == "trend") kv["trend_attr"] = v;
         else set_if(k, v);
     }
@@ -649,6 +696,23 @@ ItemDb load_items(const std::string& drinks_path, const std::string& pitems_path
             v.text = t.get(r, "original");
         }
     }
+    {
+        // アイドルへの道の応援・トラブル(なければ飛ばす)
+        std::ifstream probe("data/road_stages.csv");
+        if (probe) {
+            probe.close();
+            CsvTable t = read_csv("data/road_stages.csv");
+            for (const CsvRow& r : t.rows) {
+                ItemDef d;
+                d.id = t.get(r, "id");
+                d.name = t.get(r, "stage") + " " + t.get(r, "turn") + "ターン目";
+                d.kind = "stage";
+                d.base.exists = true;
+                d.base.text = t.get(r, "original");
+                db[d.id] = d;
+            }
+        }
+    }
     CsvTable t = read_csv(effects_path);
     std::map<std::pair<std::string, bool>, std::vector<std::pair<int, const CsvRow*>>> groups;
     for (const CsvRow& r : t.rows) {
@@ -683,4 +747,29 @@ Loadout load_loadout(const std::string& path, const ItemDb& items) {
         }
     }
     return out;
+}
+
+void apply_run(RunConfig& rc, std::vector<DeckCard>& deck, Loadout& loadout, const ItemDb& items) {
+    // 固有スキルカード: 特訓の段階で+かどうかを決める(カスタマイズはそのまま)
+    if (!rc.unique_card_id.empty()) {
+        for (DeckCard& c : deck) {
+            if (c.card_id != rc.unique_card_id) continue;
+            if (rc.unique_card_plus && !(c.def->plus.exists && c.def->plus.has_effects)) continue;
+            c.plus = rc.unique_card_plus;
+        }
+    }
+    // 固有Pアイテム: 才能開花の段階で+かどうかを決める
+    if (!rc.unique_pitem_id.empty()) {
+        for (auto& [item, plus] : loadout.pitems) {
+            if (item->id == rc.unique_pitem_id) plus = rc.unique_pitem_plus && item->plus.has_effects;
+        }
+    }
+    (void)loadout;
+    // アイドルへの道の応援・トラブル(読み取れなかったものは飛ばす)
+    rc.exam.stage_events.clear();
+    for (const auto& [turn, id] : rc.stage_events) {
+        auto it = items.find(id);
+        if (it == items.end() || !it->second.base.has_effects) continue;
+        rc.exam.stage_events.push_back({turn, &it->second});
+    }
 }

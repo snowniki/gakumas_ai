@@ -35,6 +35,7 @@ CUSTOMS = os.path.join(ROOT, "data", "customs.csv")
 VARIANTS = os.path.join(ROOT, "data", "variants.csv")
 DRINKS = os.path.join(ROOT, "data", "drinks.csv")
 PITEMS = os.path.join(ROOT, "data", "pitems.csv")
+STAGES = os.path.join(ROOT, "data", "road_stages.csv")
 ITEM_OUT = os.path.join(ROOT, "data", "item_effects.csv")
 DATA = os.path.join(ROOT, "data")
 
@@ -105,6 +106,8 @@ COND_PATTERNS = [
     (r"全力になった回数が" + N + r"回以上", lambda m: f"full_cnt_ge:{m[1]}"),
     (N + r"ターン目以降", lambda m: f"turn_ge:{m[1]}"),
     (r"最終ターン", lambda m: "final_turn:0"),
+    (r"直前にアクティブスキルカードを使用していた", lambda m: "last_active:0"),
+    (r"直前にメンタルスキルカードを使用していた", lambda m: "last_mental:0"),
     (r"ボーカルターン", lambda m: "attr_is:1"),
     (r"ダンスターン", lambda m: "attr_is:2"),
     (r"ビジュアルターン", lambda m: "attr_is:3"),
@@ -128,7 +131,7 @@ def peel_conds(s):
     conds = []
     while True:
         best = None
-        for m in re.finditer(r"の場合", s):
+        for m in re.finditer(r"の場合|(?<=いた)場合", s):
             head = s[: m.start()]
             c = match_cond(head)
             if c:
@@ -731,6 +734,26 @@ def compile_items():
             out += to_rows(it, it["plus"], "", compile_pitem(it))
         except Unsupported as e:
             failures.append((it["id"], it["name"], it["plus"], str(e)))
+    # アイドルへの道の応援・トラブル: 条件はすべての行の外側の条件にする(そのターンの開始時に確かめる)
+    stages = []
+    if os.path.exists(STAGES):
+        with open(STAGES, encoding="utf-8-sig") as f:
+            stages = list(csv.DictReader(f))
+    for st in stages:
+        item = {"id": st["id"], "name": f"{st['stage']} {st['turn']}ターン目"}
+        try:
+            conds = []
+            for c in filter(None, st["condition"].split(";")):
+                code = match_cond(c)
+                if not code:
+                    raise Unsupported("条件: " + c)
+                conds.append(code)
+            rows = compile_text(st["effect"])
+            for r in rows:
+                r["cond"] = conds + r["cond"]
+            out += to_rows(item, "no", "", rows)
+        except Unsupported as e:
+            failures.append((st["id"], item["name"], "", str(e)))
     fields = ["id", "name", "plus", "variant", "order", "group", "scope", "trigger", "filter", "t_count", "t_turns",
               "t_every", "t_threshold", "t_cond", "t_per_turn", "t_name", "cond", "timing", "timing_n", "action",
               "args", "text"]
@@ -738,7 +761,7 @@ def compile_items():
         w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         w.writeheader()
         w.writerows(out)
-    return len(drinks), len(pitems), failures
+    return len(drinks), len(pitems) + len(stages), failures
 
 
 def main():
@@ -816,7 +839,7 @@ def main():
     print(f"対応 {ok} / {total}(詳細は docs/coverage.md)")
     print(f"カスタマイズした版: {len(variant_rows)} 種類(data/variants.csv)")
     nd, npi, item_failures = compile_items()
-    print(f"Pドリンク {nd} 種、Pアイテム {npi} 行(data/item_effects.csv)。読めなかったもの {len(item_failures)}")
+    print(f"Pドリンク {nd} 種、Pアイテムとステージ {npi} 行(data/item_effects.csv)。読めなかったもの {len(item_failures)}")
     for i, n, plus, reason in item_failures:
         print(f"  {i} {n}{'+' if plus == 'yes' else ''}: {reason}")
     for plan, (a, b) in by_plan.items():
