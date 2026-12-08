@@ -22,7 +22,7 @@ enum class CostType {
 
 // ---------- 条件 ----------
 enum class CondKind {
-    GoodGe, GoodLe, PerfectGe, ConcGe, GiGe, MotGe, MotLe, GenkiGe, GenkiEq,
+    GoodGe, GoodLe, PerfectGe, ConcGe, GiGe, MotGe, MotLe, ConcLe, GiLe, GenkiGe, GenkiEq,
     HpPctGe, HpPctLe, TroubleGe, ExileGe, DeckDiscGe,
     StanceStrong, StanceStrong2, StanceConserve, StanceFull, StanceAny, NotFull, NotConserve, NotStrong,
     FpGe, FpLe, TfpGe, ChangeGe, ConserveCntGe, StrongCntGe, FullCntGe,
@@ -64,6 +64,7 @@ enum class ActionKind {
     HpLose,           // 体力を直接減らす(ドリンクの「体力消費」)
     MoveIdolHand,     // 山札か捨札のアイドル固有カード1枚を手札に移動
     ChooseToHand,     // 山札か捨札のカードを選んで手札に移動(今は乱数で選ぶ)
+    CopyHandBottom,   // 手札を1枚まで選び、山札の一番下に複製(今は乱数で選ぶ)
 };
 
 struct Action {

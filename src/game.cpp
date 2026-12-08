@@ -96,6 +96,8 @@ bool cond_ok(const State& s, const Cond& c) {
         case CondKind::GiGe: return s.good_impression >= c.value;
         case CondKind::MotGe: return s.motivation >= c.value;
         case CondKind::MotLe: return s.motivation <= c.value;
+        case CondKind::ConcLe: return s.concentration <= c.value;
+        case CondKind::GiLe: return s.good_impression <= c.value;
         case CondKind::GenkiGe: return s.genki >= c.value;
         case CondKind::GenkiEq: return s.genki == c.value;
         case CondKind::HpPctGe: return hp_percent(s) >= c.value;
@@ -759,6 +761,26 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
             move_to_hand(s, *zone, uid, rng, depth);
             return;
         }
+        case ActionKind::CopyHandBottom: {
+            // 使ったカード自身は手札から出ているので選べない
+            std::vector<int> cand;
+            for (int uid : s.hand) {
+                if (uid != ctx.source && s.cards[uid].def->type != CardType::Trouble) cand.push_back(uid);
+            }
+            if (cand.empty()) return;
+            std::vector<std::string> cnames;
+            for (int uid : cand) cnames.push_back(s.cards[uid].display_name());
+            int src = cand[choose(s, cnames, rng)];
+            DeckCard copy = s.cards[src];
+            copy.uid = static_cast<int>(s.cards.size());
+            copy.hif = HifAbility::None;
+            copy.hif_left = 0;
+            s.cards.push_back(copy);
+            s.deck.push_back(copy.uid);
+            mark_inserted(s, copy.uid);
+            note(s, "  " + copy.display_name() + " を山札の一番下に複製");
+            return;
+        }
     }
 }
 
@@ -1344,6 +1366,8 @@ std::string cond_text(const Cond& c) {
         case CondKind::AttrIs: return c.value == 1 ? "ボーカルターンのみ" : c.value == 2 ? "ダンスターンのみ" : "ビジュアルターンのみ";
         case CondKind::GoodGe: return "好調" + v + "ターン以上";
         case CondKind::GiGe: return "好印象" + v + "以上";
+        case CondKind::GiLe: return "好印象" + v + "以下";
+        case CondKind::ConcLe: return "集中" + v + "以下";
         case CondKind::MotGe: return "やる気" + v + "以上";
         case CondKind::GenkiGe: return "元気" + v + "以上";
         case CondKind::GenkiEq: return "元気が" + v;

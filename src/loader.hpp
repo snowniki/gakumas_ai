@@ -38,6 +38,7 @@ struct RunConfig {
     std::string p_idol_name;
     std::string unique_card_id, unique_pitem_id;
     bool unique_card_plus = false, unique_pitem_plus = false;
+    std::vector<std::string> stage_item_ids;  // アイドルへの道のステージで配られるPアイテム
     std::vector<std::pair<int, std::string>> stage_events;  // アイドルへの道の応援・トラブル(ターン, item の id)
 };
 RunConfig load_run(const std::string& path);

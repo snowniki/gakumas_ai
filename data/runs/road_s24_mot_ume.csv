@@ -1,0 +1,9 @@
+﻿key,value,note
+content,road,アイドルへの道
+stage,s24_motivation,ステージ24 やる気(18ターン)。ターンの並び・応援/トラブル・配られるPアイテムは data/road_stage_info.csv と road_stages.csv
+p_idol,ume_mashiro,
+deck,data/deck_logic_motivation_sample.csv,仮(本当はメモリーから作るデッキ)
+items,data/loadout_road_sample.csv,Pアイテムだけ(ドリンクなし)。ステージの初星ライトは自動で足す
+bonus_1,2407,流行1のスコアボーナス%(仮: 録画の篠澤広【Campus mode!!】の値。佑芽で挑戦したときの値に直す)
+bonus_2,1864,流行2(仮)
+bonus_3,423,流行3(仮)

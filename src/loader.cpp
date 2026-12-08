@@ -106,7 +106,7 @@ int int_or(const CsvTable& t, const CsvRow& r, const std::string& col, int def) 
 const std::map<std::string, CondKind> kConds = {
     {"good_ge", CondKind::GoodGe}, {"good_le", CondKind::GoodLe}, {"perfect_ge", CondKind::PerfectGe},
     {"conc_ge", CondKind::ConcGe}, {"gi_ge", CondKind::GiGe}, {"mot_ge", CondKind::MotGe},
-    {"mot_le", CondKind::MotLe}, {"genki_ge", CondKind::GenkiGe}, {"genki_eq", CondKind::GenkiEq},
+    {"mot_le", CondKind::MotLe}, {"conc_le", CondKind::ConcLe}, {"gi_le", CondKind::GiLe}, {"genki_ge", CondKind::GenkiGe}, {"genki_eq", CondKind::GenkiEq},
     {"hp_pct_ge", CondKind::HpPctGe}, {"hp_pct_le", CondKind::HpPctLe}, {"trouble_ge", CondKind::TroubleGe},
     {"exile_ge", CondKind::ExileGe}, {"deckdisc_ge", CondKind::DeckDiscGe},
     {"stance_strong", CondKind::StanceStrong}, {"stance_strong2", CondKind::StanceStrong2},
@@ -166,6 +166,7 @@ const std::map<std::string, ActionKind> kActions = {
     {"hold_use_free", ActionKind::HoldUseFree}, {"use_random_r_free", ActionKind::UseRandomRFree},
     {"mod", ActionKind::Mod}, {"reuse_self", ActionKind::ReuseSelf}, {"hp_lose", ActionKind::HpLose},
     {"move_idol_hand", ActionKind::MoveIdolHand}, {"choose_to_hand", ActionKind::ChooseToHand},
+    {"copy_hand_bottom", ActionKind::CopyHandBottom},
 };
 
 // "good_ge:1;stance_full" → 条件のリスト。hand_named_ge は "hand_named_ge:1" で、カード名は name 列から
@@ -636,6 +637,47 @@ RunConfig load_run(const std::string& path) {
             set_if("max_turn", st.get(r, "turns"));
             rc.stage_events.push_back({parse_int(st, r, "turn"), st.get(r, "id")});
         }
+        // ターンの並び(流行の順位)と配られるPアイテム
+        bool has_info = false;
+        {
+            std::ifstream probe("data/road_stage_info.csv");
+            has_info = probe.good();
+        }
+        if (has_info) {
+            CsvTable info = read_csv("data/road_stage_info.csv");
+            for (const CsvRow& r : info.rows) {
+                if (info.get(r, "stage") != run["stage"]) continue;
+                found = true;
+                set_if("max_turn", info.get(r, "turns"));
+                std::string order = info.get(r, "turn_order");
+                if (!order.empty()) {
+                    kv["turn_order"] = order;
+                    int cnt[3] = {0, 0, 0};
+                    std::string cur;
+                    for (char ch : order + "/") {
+                        if (ch == '/') {
+                            if (!cur.empty()) {
+                                int k = std::stoi(cur);
+                                if (k >= 1 && k <= 3) ++cnt[k - 1];
+                            }
+                            cur.clear();
+                        } else {
+                            cur += ch;
+                        }
+                    }
+                    kv["trend_turns"] = std::to_string(cnt[0]) + "/" + std::to_string(cnt[1]) + "/" + std::to_string(cnt[2]);
+                }
+                std::string its = info.get(r, "stage_items"), cur;
+                for (char ch : its + ";") {
+                    if (ch == ';') {
+                        if (!cur.empty()) rc.stage_item_ids.push_back(cur);
+                        cur.clear();
+                    } else {
+                        cur += ch;
+                    }
+                }
+            }
+        }
         if (!found) throw std::runtime_error(path + ": ステージ「" + run["stage"] + "」が data/road_stages.csv にありません");
     }
     for (const auto& [k, v] : run) {
@@ -764,7 +806,14 @@ void apply_run(RunConfig& rc, std::vector<DeckCard>& deck, Loadout& loadout, con
             if (item->id == rc.unique_pitem_id) plus = rc.unique_pitem_plus && item->plus.has_effects;
         }
     }
-    (void)loadout;
+    // アイドルへの道のステージで配られるPアイテム(まだ持っていなければ足す)
+    for (const std::string& id : rc.stage_item_ids) {
+        auto it = items.find(id);
+        if (it == items.end() || !it->second.base.has_effects) continue;
+        bool have = false;
+        for (auto& [item, plus] : loadout.pitems) have = have || item->id == id;
+        if (!have) loadout.pitems.push_back({&it->second, false});
+    }
     // アイドルへの道の応援・トラブル(読み取れなかったものは飛ばす)
     rc.exam.stage_events.clear();
     for (const auto& [turn, id] : rc.stage_events) {

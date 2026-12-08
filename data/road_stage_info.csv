@@ -1,0 +1,9 @@
+﻿stage,name,plan,sub_plan,turns,turn_order,stage_items,pass_rank,observed_idol,observed_attrs,note
+mot1_09,やる気1 ステージ9,logic,やる気,16,,,,,,ターンの属性は未確認
+mot1_10,やる気1 ステージ10,logic,やる気,18,,,,,,ターンの属性は未確認
+s24_concentration,ステージ24(集中),sense,集中,18,1/1/1/3/2/3/2/2/1/1/3/2/3/2/1/3/2/1,stage_objet_purple;stage_objet_silver,3,【ガラクタロード】篠澤広,Vo/Vo/Vo/Vi/Da/Vi/Da/Da/Vo/Vo/Vi/Da/Vi/Da/Vo/Vi/Da/Vo,2026-12-08の録画。turn_order は流行の順位(1〜3)。録画したアイドルの流行の並びから直した。応援・トラブルは「Nターン後」をN+1ターン目とした
+s24_goodcond,ステージ24(好調),sense,好調,18,1/3/1/1/1/2/2/1/3/2/2/1/1/2/2/3/2/1,stage_objet_purple;stage_objet_silver,3,【世界一可愛い私】藤田ことね,Da/Vo/Da/Da/Da/Vi/Vi/Da/Vo/Vi/Vi/Da/Da/Vi/Vi/Vo/Vi/Da,2026-12-08の録画。turn_order は流行の順位(1〜3)。録画したアイドルの流行の並びから直した。応援・トラブルは「Nターン後」をN+1ターン目とした
+s24_fullpower,ステージ24(全力),anomaly,全力,18,1/2/3/2/3/1/2/1/2/3/1/2/1/1/3/3/2/1,stage_flag_purple;stage_flag_blue,3,【め】篠澤広,Vo/Da/Vi/Da/Vi/Vo/Da/Vo/Da/Vi/Vo/Da/Vo/Vo/Vi/Vi/Da/Vo,2026-12-08の録画。turn_order は流行の順位(1〜3)。録画したアイドルの流行の並びから直した。応援・トラブルは「Nターン後」をN+1ターン目とした
+s24_strong,ステージ24(強気),anomaly,強気,18,2/3/2/2/1/1/1/2/3/1/2/1/1/3/3/3/2/1,stage_flag_purple;stage_flag_blue,3,【サンフェーデッド】篠澤広,Da/Vi/Da/Da/Vo/Vo/Vo/Da/Vi/Vo/Da/Vo/Vo/Vi/Vi/Vi/Da/Vo,2026-12-08の録画。turn_order は流行の順位(1〜3)。録画したアイドルの流行の並びから直した。応援・トラブルは「Nターン後」をN+1ターン目とした
+s24_motivation,ステージ24(やる気),logic,やる気,18,2/2/3/2/3/1/3/1/1/2/1/1/1/3/2/3/2/1,stage_light_purple_mot;stage_light_orange_mot,3,【Campus mode!!】篠澤広,Da/Da/Vi/Da/Vi/Vo/Vi/Vo/Vo/Da/Vo/Vo/Vo/Vi/Da/Vi/Da/Vo,2026-12-08の録画。turn_order は流行の順位(1〜3)。録画したアイドルの流行の並びから直した。応援・トラブルは「Nターン後」をN+1ターン目とした
+s24_impression,ステージ24(好印象),logic,好印象,18,1/1/3/1/2/2/1/2/2/1/1/3/3/2/3/3/2/1,stage_light_purple;stage_light_orange,3,【みちなるひろがる】篠澤広,Vo/Vo/Vi/Vo/Da/Da/Vo/Da/Da/Vo/Vo/Vi/Vi/Da/Vi/Vi/Da/Vo,2026-12-08の録画。turn_order は流行の順位(1〜3)。録画したアイドルの流行の並びから直した。応援・トラブルは「Nターン後」をN+1ターン目とした

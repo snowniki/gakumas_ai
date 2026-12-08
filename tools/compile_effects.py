@@ -78,7 +78,9 @@ COND_PATTERNS = [
     (r"好調が" + N + r"ターン以下", lambda m: f"good_le:{m[1]}"),
     (r"絶好調が" + N + r"ターン以上", lambda m: f"perfect_ge:{m[1]}"),
     (r"集中が" + N + r"以上", lambda m: f"conc_ge:{m[1]}"),
+    (r"集中が" + N + r"以下", lambda m: f"conc_le:{m[1]}"),
     (r"好印象が" + N + r"以上", lambda m: f"gi_ge:{m[1]}"),
+    (r"好印象が" + N + r"以下", lambda m: f"gi_le:{m[1]}"),
     (r"やる気が" + N + r"以上", lambda m: f"mot_ge:{m[1]}"),
     (r"やる気が" + N + r"以下", lambda m: f"mot_le:{m[1]}"),
     (r"元気が" + N + r"以上", lambda m: f"genki_ge:{m[1]}"),
@@ -99,7 +101,7 @@ COND_PATTERNS = [
     (r"いずれかの指針", lambda m: "stance_any:0"),
     (r"全力値が" + N + r"以上", lambda m: f"fp_ge:{m[1]}"),
     (r"全力値が" + N + r"以下", lambda m: f"fp_le:{m[1]}"),
-    (r"このレッスン中の累計全力値が" + N + r"以上", lambda m: f"tfp_ge:{m[1]}"),
+    (r"(?:このレッスン中|この試験・ステージ中)の累計全力値が" + N + r"以上", lambda m: f"tfp_ge:{m[1]}"),
     (r"指針を変更した回数が" + N + r"回以上", lambda m: f"change_ge:{m[1]}"),
     (r"温存になった回数が" + N + r"回以上", lambda m: f"conserve_cnt_ge:{m[1]}"),
     (r"強気になった回数が" + N + r"回以上", lambda m: f"strong_cnt_ge:{m[1]}"),
@@ -416,6 +418,8 @@ def parse_action(s, ctx):
         return A("hp_lose", int(m[1]))
     if s == "山札か捨札にあるアイドル固有スキルカード1枚を手札に移動":
         return A("move_idol_hand")
+    if s in ("手札を1枚まで選択し山札の一番下に複製", "手札を1枚まで選択し、山札の一番下に複製"):
+        return A("copy_hand_bottom")
     if s == "山札か捨札にあるスキルカードを選択し手札に移動":
         return A("choose_to_hand")
     if s == "ランダムな強化済みSSRスキルカードを手札に生成":

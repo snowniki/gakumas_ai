@@ -502,6 +502,38 @@ int main() {
             start_turn(s, rng);
             check_eq(s.cost_up_turns, 16, "1ターン目: 消費体力増加16ターン");
         }
+        {  // アイドルへの道 ステージ24(やる気): ターンの並び・応援/トラブル・初星ライト
+            RunConfig r = load_run("data/runs/road_s24_mot_ume.csv");
+            check_eq(r.exam.max_turn, 18, "ステージ24は18ターン");
+            check(r.exam.turn_order.size() == 18 && r.exam.turn_order[0] == 2 && r.exam.turn_order[17] == 1,
+                  "ステージ24(やる気)の1ターン目は流行2、最後は流行1");
+            std::vector<DeckCard> d = load_deck(r.deck_path, f.db);
+            ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
+            Loadout lo = load_loadout(r.items_path, items);
+            apply_run(r, d, lo, items);
+            check_eq(static_cast<int>(r.exam.stage_events.size()), 5, "ステージ24(やる気)の応援・トラブル5つ");
+            check_eq(static_cast<int>(lo.pitems.size()), 4, "初星ライト(紫)(オレンジ)が足される");
+            Rng rng(5);
+            State s = init_state(d, r.exam, rng, &lo);
+            start_turn(s, rng);
+            s.motivation = 3;
+            step(s, PlayerAction::rest(), rng);  // 2ターン目開始: やる気2以上なら好印象+10
+            check(s.good_impression >= 10, "2ターン目開始: やる気2以上で好印象+10");
+            int before = static_cast<int>(s.cards.size());
+            int deck_before = static_cast<int>(s.deck.size());
+            // アクティブを使うと初星ライト(紫)で手札1枚が山札の一番下に複製される
+            std::vector<int> hand = s.hand;
+            for (int uid : hand) {
+                const DeckCard& c = s.cards[uid];
+                if (c.def->type == CardType::Active && s.hand.size() >= 2 && can_use(s, uid)) {
+                    step(s, PlayerAction::use(uid), rng);
+                    check_eq(static_cast<int>(s.cards.size()), before + 1, "初星ライト(紫): カードが1枚複製される");
+                    check(std::find(s.deck.begin(), s.deck.end(), before) != s.deck.end() || std::find(s.hand.begin(), s.hand.end(), before) != s.hand.end(), "複製は山札に入る");
+                    (void)deck_before;
+                    break;
+                }
+            }
+        }
         {  // 最後まで休み続けても止まらないこと
             Rng rng(42);
             State s = init_state(f.deck, f.exam, rng);
