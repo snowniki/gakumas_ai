@@ -33,6 +33,8 @@ struct Exam {
     // 流行1〜3 の属性名(例 Vo, Da, Vi)と、そのスコアボーナス(%)、ターン数
     std::vector<std::string> trend_attr;   // 空ならターンごとの設定なし
     std::vector<int> trend_bonus;
+    std::vector<std::pair<int, int>> bonus_ranges;  // bonus_mode=random のとき、流行ごとのスコアボーナス%の幅(試験ごとに乱数で決める)
+    std::string bonus_mode = "fixed";              // fixed(決めた値) / none(ボーナスなし=100%) / random(幅の中から乱数)
     std::vector<int> trend_turns;
     std::vector<int> turn_order;           // 流行の番号(1〜3)をターン順に。空なら乱数で並べる
     std::vector<int> first_turns;          // 乱数で並べるとき、最初のターンに固定する流行(例 1)

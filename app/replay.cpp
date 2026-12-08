@@ -88,6 +88,7 @@ int main(int argc, char** argv) {
         else if (a == "--run" && i + 1 < argc) run_path = argv[++i];
         else if (a == "--shuffle-report" && i + 1 < argc) shuffle_report = argv[++i];
         else if (a == "--quiet") quiet = true;
+        else if (a == "--set" && i + 1 < argc) ++i;  // load_run で使う
         else replay_path = a;
     }
     if (replay_path.empty() || (run_path.empty() && (deck_path.empty() || exam_path.empty()))) {
@@ -102,7 +103,7 @@ int main(int argc, char** argv) {
         Exam exam;
         RunConfig rc;
         if (!run_path.empty()) {
-            rc = load_run(run_path);
+            rc = load_run(run_path, parse_set_args(argc, argv));
             deck_path = rc.deck_path;
             if (items_path.empty()) items_path = rc.items_path;
             exam = rc.exam;

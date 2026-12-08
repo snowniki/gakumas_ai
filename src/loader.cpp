@@ -488,7 +488,27 @@ Exam exam_from_kv(std::map<std::string, std::string> kv, const std::string& path
             throw std::runtime_error(path + ": trend_attr と trend_turns は3つずつ書いてください(例 Vo/Da/Vi、4/3/2)");
         }
         // スコアボーナスは属性名で書く(bonus_Vo など)
-        for (const std::string& attr : e.trend_attr) e.trend_bonus.push_back(need("bonus_" + attr));
+        // bonus_mode: fixed(bonus_Vo など決めた値) / none(ボーナスなし) / random(bonus_range_Vo=1000-2500 の幅から乱数)
+        e.bonus_mode = kv.count("bonus_mode") && !kv["bonus_mode"].empty() ? kv["bonus_mode"] : "fixed";
+        for (const std::string& attr : e.trend_attr) {
+            if (e.bonus_mode == "none") {
+                e.trend_bonus.push_back(e.score_bonus_percent);
+            } else if (e.bonus_mode == "random") {
+                std::string key = "bonus_range_" + attr;
+                if (!kv.count(key)) throw std::runtime_error(path + ": bonus_mode=random なので " + key + " (例 1000-2500) が必要です");
+                std::string v = kv[key];
+                size_t dash = v.find('-');
+                if (dash == std::string::npos) throw std::runtime_error(path + ": " + key + " は 下限-上限 で書いてください: " + v);
+                int lo = to_int(key, v.substr(0, dash)), hi = to_int(key, v.substr(dash + 1));
+                if (lo > hi) std::swap(lo, hi);
+                e.bonus_ranges.push_back({lo, hi});
+                e.trend_bonus.push_back((lo + hi) / 2);
+            } else if (e.bonus_mode == "fixed") {
+                e.trend_bonus.push_back(need("bonus_" + attr));
+            } else {
+                throw std::runtime_error(path + ": bonus_mode は fixed / none / random のどれかです: " + e.bonus_mode);
+            }
+        }
         int sum = e.trend_turns[0] + e.trend_turns[1] + e.trend_turns[2];
         if (sum != e.max_turn) throw std::runtime_error(path + ": trend_turns の合計が max_turn と違います");
         e.turn_order = ints("turn_order");
@@ -562,10 +582,23 @@ std::map<std::string, std::string> find_row(const std::string& path, const std::
 
 }  // namespace
 
-RunConfig load_run(const std::string& path) {
+std::map<std::string, std::string> parse_set_args(int argc, char** argv) {
+    std::map<std::string, std::string> out;
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (std::string(argv[i]) != "--set") continue;
+        std::string kv = argv[++i];
+        size_t eq = kv.find('=');
+        if (eq == std::string::npos) throw std::runtime_error("--set は key=value で書いてください: " + kv);
+        out[kv.substr(0, eq)] = kv.substr(eq + 1);
+    }
+    return out;
+}
+
+RunConfig load_run(const std::string& path, const std::map<std::string, std::string>& overrides) {
     CsvTable t = read_csv(path);
     std::map<std::string, std::string> run;
     for (const CsvRow& r : t.rows) run[t.get(r, "key")] = t.get(r, "value");
+    for (const auto& [k, v] : overrides) run[k] = v;
     auto need = [&](const std::string& key) {
         if (!run.count(key) || run[key].empty()) throw std::runtime_error(path + ": " + key + " がありません");
         return run[key];
@@ -649,23 +682,13 @@ RunConfig load_run(const std::string& path) {
                 if (info.get(r, "stage") != run["stage"]) continue;
                 found = true;
                 set_if("max_turn", info.get(r, "turns"));
-                std::string order = info.get(r, "turn_order");
-                if (!order.empty()) {
-                    kv["turn_order"] = order;
-                    int cnt[3] = {0, 0, 0};
-                    std::string cur;
-                    for (char ch : order + "/") {
-                        if (ch == '/') {
-                            if (!cur.empty()) {
-                                int k = std::stoi(cur);
-                                if (k >= 1 && k <= 3) ++cnt[k - 1];
-                            }
-                            cur.clear();
-                        } else {
-                            cur += ch;
-                        }
-                    }
-                    kv["trend_turns"] = std::to_string(cnt[0]) + "/" + std::to_string(cnt[1]) + "/" + std::to_string(cnt[2]);
+                // ターン配分(流行1〜3のターン数)はアイドルの審査基準で選ぶ。並びは乱数(最後の数ターンだけ固定)
+                std::string turns = idol["criteria"] == "prominent" ? info.get(r, "turns_prominent") : info.get(r, "turns_balance");
+                if (!turns.empty()) {
+                    kv["trend_turns"] = turns;
+                    kv.erase("first_turns");
+                    kv.erase("turn_order");
+                    set_if("last_turns", info.get(r, "last_turns"));
                 }
                 std::string its = info.get(r, "stage_items"), cur;
                 for (char ch : its + ";") {
@@ -703,6 +726,8 @@ RunConfig load_run(const std::string& path) {
         for (size_t i = 0; i < attrs.size(); ++i) {
             std::string key = "bonus_" + std::to_string(i + 1);
             if (kv.count(key)) kv["bonus_" + attrs[i]] = kv[key];
+            std::string rkey = "bonus_range_" + std::to_string(i + 1);
+            if (kv.count(rkey)) kv["bonus_range_" + attrs[i]] = kv[rkey];
         }
     }
     rc.exam = exam_from_kv(kv, path);

@@ -146,10 +146,15 @@ int run_deck(const std::string& deck_path, const std::string& exam_path, const s
         std::cout << "\n";
     }
     if (!exam.trend_attr.empty()) {
-        std::cout << "スコアボーナス:";
+        std::cout << "スコアボーナス(" << exam.bonus_mode << "):";
         for (size_t i = 0; i < exam.trend_attr.size(); ++i) {
-            std::cout << " " << exam.trend_attr[i] << " " << exam.trend_bonus[i] << "%(" << exam.trend_turns[i]
-                      << "ターン)";
+            std::cout << " " << exam.trend_attr[i] << " ";
+            if (i < exam.bonus_ranges.size()) {
+                std::cout << exam.bonus_ranges[i].first << "〜" << exam.bonus_ranges[i].second << "%";
+            } else {
+                std::cout << exam.trend_bonus[i] << "%";
+            }
+            std::cout << "(" << exam.trend_turns[i] << "ターン)";
         }
         std::cout << "\n";
     }
@@ -255,12 +260,13 @@ int main(int argc, char** argv) {
         else if (arg == "--run" && i + 1 < argc) run_path = argv[++i];
         else if (arg == "--export" && i + 1 < argc) export_path = argv[++i];
         else if (arg == "--trace") trace = true;
+        else if (arg == "--set" && i + 1 < argc) ++i;  // load_run で使う
         else if (arg == "--seed" && i + 1 < argc) trace_seed = static_cast<unsigned>(std::stoul(argv[++i]));
         else games = std::stoi(arg);
     }
     if (!run_path.empty()) {
         try {
-            RunConfig rc = load_run(run_path);
+            RunConfig rc = load_run(run_path, parse_set_args(argc, argv));
             return run_deck(rc.deck_path, "", items_path.empty() ? rc.items_path : items_path, games < 0 ? 1000 : games,
                             trace, trace_seed, &rc, export_path);
         } catch (const std::exception& e) {

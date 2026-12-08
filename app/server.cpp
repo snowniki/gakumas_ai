@@ -440,7 +440,7 @@ int main(int argc, char** argv) {
     Game game;
     try {
         if (!run_path.empty()) {
-            RunConfig rc = load_run(run_path);
+            RunConfig rc = load_run(run_path, parse_set_args(argc, argv));
             game.load(rc.deck_path, "", rc.items_path, &rc);
             std::cout << rc.content_name << " / " << rc.idol_name << "\n";
         } else {

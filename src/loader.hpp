@@ -41,7 +41,10 @@ struct RunConfig {
     std::vector<std::string> stage_item_ids;  // アイドルへの道のステージで配られるPアイテム
     std::vector<std::pair<int, std::string>> stage_events;  // アイドルへの道の応援・トラブル(ターン, item の id)
 };
-RunConfig load_run(const std::string& path);
+// overrides: 実行するときに上書きする設定(--set key=value)
+RunConfig load_run(const std::string& path, const std::map<std::string, std::string>& overrides = {});
+// コマンドラインから --set key=value を集める
+std::map<std::string, std::string> parse_set_args(int argc, char** argv);
 // Pアイドルの固有カード・固有Pアイテムの+を、デッキと持ち込みに反映する。ステージの応援・トラブルも持ち込みに足す
 void apply_run(RunConfig& rc, std::vector<DeckCard>& deck, Loadout& loadout, const ItemDb& items);
 // 試験の設定(key,value 形式)を読む

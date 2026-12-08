@@ -66,7 +66,7 @@ int main(int argc, char** argv) {
         RunConfig rc;
         bool use_run = argc > 3 && std::string(argv[2]) == "--run";
         if (use_run) {
-            rc = load_run(argv[3]);
+            rc = load_run(argv[3], parse_set_args(argc, argv));
             deck_path = rc.deck_path;
             items_path = rc.items_path;
             exam = rc.exam;

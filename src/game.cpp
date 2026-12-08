@@ -1051,6 +1051,11 @@ int calc_param(const State& s, int value, int conc_rate10, int good_rate10, int 
 State init_state(const std::vector<DeckCard>& cards, const Exam& exam, Rng& rng, const Loadout* loadout) {
     State s;
     s.exam = exam;
+    // スコアボーナスを乱数で決める(bonus_mode=random)
+    for (size_t i = 0; i < exam.bonus_ranges.size() && i < s.exam.trend_bonus.size(); ++i) {
+        std::uniform_int_distribution<int> d(exam.bonus_ranges[i].first, exam.bonus_ranges[i].second);
+        s.exam.trend_bonus[i] = d(rng);
+    }
     s.turn = 1;
     s.hp = exam.start_hp;
     s.cards = cards;

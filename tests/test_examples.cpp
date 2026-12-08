@@ -505,8 +505,20 @@ int main() {
         {  // アイドルへの道 ステージ24(やる気): ターンの並び・応援/トラブル・初星ライト
             RunConfig r = load_run("data/runs/road_s24_mot_ume.csv");
             check_eq(r.exam.max_turn, 18, "ステージ24は18ターン");
-            check(r.exam.turn_order.size() == 18 && r.exam.turn_order[0] == 2 && r.exam.turn_order[17] == 1,
-                  "ステージ24(やる気)の1ターン目は流行2、最後は流行1");
+            check(r.exam.trend_turns == std::vector<int>{7, 6, 5}, "佑芽(バランス型)のターン配分は 7/6/5");
+            check(r.exam.trend_bonus == std::vector<int>{100, 100, 100}, "bonus_mode=none ならスコアボーナスなし(100%)");
+            RunConfig rf = load_run("data/runs/road_s24_mot_ume.csv", {{"bonus_mode", "fixed"}});
+            check(rf.exam.trend_bonus == std::vector<int>{2407, 1864, 423}, "--set bonus_mode=fixed で bonus_1〜3 を使う");
+            RunConfig rr = load_run("data/runs/road_s24_mot_ume.csv", {{"bonus_mode", "random"}});
+            {
+                Rng br(11);
+                State bs = init_state(f.deck, rr.exam, br);
+                check(bs.exam.trend_bonus[0] >= 1000 && bs.exam.trend_bonus[0] <= 3000 && bs.exam.trend_bonus[2] >= 200 &&
+                          bs.exam.trend_bonus[2] <= 2000,
+                      "bonus_mode=random なら幅の中から乱数で決まる");
+                const auto& tt = bs.turn_trend;
+                check(tt.size() == 18 && tt[15] == 2 && tt[16] == 1 && tt[17] == 0, "最後の3ターンは流行3→2→1");
+            }
             std::vector<DeckCard> d = load_deck(r.deck_path, f.db);
             ItemDb items = load_items("data/drinks.csv", "data/pitems.csv", "data/item_effects.csv");
             Loadout lo = load_loadout(r.items_path, items);

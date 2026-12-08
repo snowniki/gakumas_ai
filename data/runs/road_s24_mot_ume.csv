@@ -1,9 +1,13 @@
 ﻿key,value,note
 content,road,アイドルへの道
-stage,s24_motivation,ステージ24 やる気(18ターン)。ターンの並び・応援/トラブル・配られるPアイテムは data/road_stage_info.csv と road_stages.csv
+stage,s24_motivation,ステージ24 やる気(18ターン)。ターン配分・応援/トラブル・配られるPアイテムは data/road_stage_info.csv と road_stages.csv
 p_idol,ume_mashiro,
 deck,data/deck_logic_motivation_sample.csv,仮(本当はメモリーから作るデッキ)
 items,data/loadout_road_sample.csv,Pアイテムだけ(ドリンクなし)。ステージの初星ライトは自動で足す
-bonus_1,2407,流行1のスコアボーナス%(仮: 録画の篠澤広【Campus mode!!】の値。佑芽で挑戦したときの値に直す)
-bonus_2,1864,流行2(仮)
-bonus_3,423,流行3(仮)
+bonus_mode,none,スコアボーナスの決め方: none(なし=100%) / fixed(bonus_1〜3) / random(bonus_range_1〜3 の幅から試験ごとに乱数)。実行時に --set bonus_mode=fixed のように変えられる
+bonus_1,2407,fixed のときの流行1のスコアボーナス%(例: 録画の篠澤広【Campus mode!!】)
+bonus_2,1864,fixed のときの流行2
+bonus_3,423,fixed のときの流行3
+bonus_range_1,1000-3000,random のときの流行1の幅
+bonus_range_2,1000-3000,random のときの流行2の幅
+bonus_range_3,200-2000,random のときの流行3の幅
