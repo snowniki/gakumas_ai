@@ -60,7 +60,7 @@ enum class Stance { None, Strong1, Strong2, Conserve1, Conserve2, Relax, Full };
 enum BuffKind {
     kParamUp = 1, kGiStrengthen = 2, kGiGainUp = 3, kMotGainUp = 4, kMotGainAdd = 5, kConcGainUp = 6,
     kConcGainAdd = 7, kGoodGainUp = 8, kConcStrength = 9, kEnthUp = 10, kFpGainUp = 11, kFullStrength = 12,
-    kActiveBan = 13, kEnthAdd = 14,
+    kActiveBan = 13, kEnthAdd = 14, kGoodGainAdd = 15,
 };
 
 struct Buff {

@@ -44,7 +44,7 @@ enum class ActionKind {
     ParamPct,         // args: 基準(1好調 2好印象 3元気 4やる気 5体力 6累計全力値 7消費した元気), %, 後処理(0なし 1基準を0 2元気を半分)
     Genki,            // args: 値, やる気倍率×10, 使用枚数ごとの加算
     GenkiFixed, Good, Perfect, Conc, Gi, Mot, Fp, Heal, HealPct, HpLosePct,
-    GoodDec, PerfectDec, ConcFromGood, GiFromConsumed, GenkiFromConsumed,
+    ConcDec, GoodDec, PerfectDec, ConcFromGood, GiFromConsumed, GenkiFromConsumed,
     Uses, ExtraTurn, CostDown, CostUp, CostCut, GenkiBlock, DebuffGuard, StanceLock, Enth,
     Mult,             // args: 対象(8集中 2好印象 4やる気), 倍率×10
     GiPerDeckDisc,    // args: 何枚ごとか, 値
@@ -66,6 +66,8 @@ enum class ActionKind {
     ChooseToHand,     // 山札か捨札のカードを選んで手札に移動(今は乱数で選ぶ)
     CopyHandBottom,   // 手札を1枚まで選び、山札の一番下に複製(今は乱数で選ぶ)
     UpgradeHand,      // 手札を全てレッスン中強化
+    PlayFromHand,     // 手札のカードをコストを消費せず使用(args: タイプ 0=どれでも 1=アクティブ 2=メンタル, レア 0=どれでも 1=SSR 2=SR 3=R)
+    PlayChosen,       // 除外以外のスキルカードを1枚選び、コストを消費して使用
 };
 
 struct Action {
@@ -77,7 +79,7 @@ struct Action {
 
 // ---------- トリガー(「以降〜時」など) ----------
 enum class Event {
-    None, TurnStart, TurnEnd, UsePre, UsePost, GiGain, FpGain, ConcGain, GenkiGain, MotGain,
+    None, TurnStart, TurnEnd, UsePre, UsePost, GiGain, FpGain, ConcGain, GenkiGain, MotGain, GoodGain,
     Exile, HpCost, FullRelease, FullEnter, Rest, StanceStrong2, StanceChange, StrongEnter, ConserveEnter,
     SelfUsed, SelfToHand, SelfToHold,
 };

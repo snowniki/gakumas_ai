@@ -178,6 +178,8 @@ pitem_141,う～ら～め～し～や～,no,,1,0,item,use_pre,named,2,-1,1,0,,-1
 pitem_145,小さい秋見つけた,no,,1,0,item,turn_start,any,2,-1,1,0,attr_is:2;conc_ge:5,-1,,,now,0,param,10 1 10 10 10 0 0,
 pitem_146,めりくりライオン,no,,1,0,item,turn_start,any,2,-1,1,0,remaining_le:2,-1,,,now,0,param_pct,1 70 0,
 pitem_146,めりくりライオン,no,,2,0,item,turn_start,any,2,-1,1,0,remaining_le:2,-1,,,now,0,hp_lose,1,
+pitem_147,イケてるセーター,no,,1,0,item,turn_start,any,1,-1,1,0,attr_is:2;conc_ge:1,-1,,,now,0,good,3,
+pitem_147,イケてるセーター,no,,2,0,item,turn_start,any,1,-1,1,0,attr_is:2;conc_ge:1,-1,,,now,0,conc_dec,1,
 pitem_148,向き合う覚悟,no,,1,0,item,use_post,named,3,-1,1,0,,-1,軽い足取り,,now,0,good,1,
 pitem_148,向き合う覚悟,no,,2,0,item,use_post,named,3,-1,1,0,,-1,軽い足取り,,now,0,uses,1,
 pitem_148,向き合う覚悟,no,,3,0,item,use_post,named,3,-1,1,0,,-1,軽い足取り,,now,0,hp_lose,1,

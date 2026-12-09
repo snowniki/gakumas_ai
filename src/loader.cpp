@@ -123,7 +123,7 @@ const std::map<std::string, CondKind> kConds = {
 const std::map<std::string, Event> kEvents = {
     {"turn_start", Event::TurnStart}, {"turn_end", Event::TurnEnd}, {"use_pre", Event::UsePre},
     {"use_post", Event::UsePost}, {"gi_gain", Event::GiGain}, {"fp_gain", Event::FpGain},
-    {"conc_gain", Event::ConcGain}, {"genki_gain", Event::GenkiGain}, {"mot_gain", Event::MotGain},
+    {"conc_gain", Event::ConcGain}, {"good_gain", Event::GoodGain}, {"genki_gain", Event::GenkiGain}, {"mot_gain", Event::MotGain},
     {"exile", Event::Exile}, {"hp_cost", Event::HpCost}, {"full_release", Event::FullRelease},
     {"full_enter", Event::FullEnter}, {"rest", Event::Rest}, {"stance_strong2", Event::StanceStrong2},
     {"stance_change", Event::StanceChange}, {"strong_enter", Event::StrongEnter},
@@ -149,7 +149,7 @@ const std::map<std::string, ActionKind> kActions = {
     {"genki", ActionKind::Genki}, {"genki_fixed", ActionKind::GenkiFixed}, {"good", ActionKind::Good},
     {"perfect", ActionKind::Perfect}, {"conc", ActionKind::Conc}, {"gi", ActionKind::Gi}, {"mot", ActionKind::Mot},
     {"fp", ActionKind::Fp}, {"heal", ActionKind::Heal}, {"heal_pct", ActionKind::HealPct},
-    {"hp_lose_pct", ActionKind::HpLosePct}, {"good_dec", ActionKind::GoodDec},
+    {"hp_lose_pct", ActionKind::HpLosePct}, {"good_dec", ActionKind::GoodDec}, {"conc_dec", ActionKind::ConcDec},
     {"perfect_dec", ActionKind::PerfectDec}, {"conc_from_good", ActionKind::ConcFromGood},
     {"gi_from_consumed", ActionKind::GiFromConsumed}, {"genki_from_consumed", ActionKind::GenkiFromConsumed},
     {"uses", ActionKind::Uses}, {"extra_turn", ActionKind::ExtraTurn}, {"cost_down", ActionKind::CostDown},
@@ -167,6 +167,7 @@ const std::map<std::string, ActionKind> kActions = {
     {"mod", ActionKind::Mod}, {"reuse_self", ActionKind::ReuseSelf}, {"hp_lose", ActionKind::HpLose},
     {"move_idol_hand", ActionKind::MoveIdolHand}, {"choose_to_hand", ActionKind::ChooseToHand},
     {"copy_hand_bottom", ActionKind::CopyHandBottom}, {"upgrade_hand", ActionKind::UpgradeHand},
+    {"play_from_hand", ActionKind::PlayFromHand}, {"play_chosen", ActionKind::PlayChosen},
 };
 
 // "good_ge:1;stance_full" → 条件のリスト。hand_named_ge は "hand_named_ge:1" で、カード名は name 列から

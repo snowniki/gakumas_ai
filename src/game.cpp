@@ -4,6 +4,8 @@
 #include <stdexcept>
 #include <string>
 
+void play_card(State& s, int uid, Rng& rng, bool pay);
+
 namespace {
 
 // 生成・ランダム生成で使うカードの一覧
@@ -31,6 +33,7 @@ const char* event_name(Event e) {
         case Event::FpGain: return "全力値が増加後";
         case Event::ConcGain: return "集中が増加後";
         case Event::GenkiGain: return "元気が増加後";
+        case Event::GoodGain: return "好調が増加後";
         case Event::MotGain: return "やる気が増加後";
         case Event::Exile: return "除外に移動した時";
         case Event::HpCost: return "コストで体力が減少した時";
@@ -200,6 +203,8 @@ void fire(State& s, Event ev, Rng& rng, int uid, int amount, int depth);
 void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng);
 void run_effect(State& s, const Effect& e, const Ctx& ctx, Rng& rng);
 void apply_card_effects(State& s, int uid, Rng& rng, int depth, bool skip_reuse);
+bool can_pay(const State& s, int uid);
+void pay_cost(State& s, int uid, Rng& rng);
 
 void add_score(State& s, int param) {
     int gain = static_cast<int>(ceil_div(1LL * param * current_bonus_percent(s), 100));
@@ -266,11 +271,12 @@ void gain_genki(State& s, int amount, Rng& rng, int depth) {
     fire(s, Event::GenkiGain, rng, -1, amount, depth);
 }
 
-void gain_good(State& s, int n) {
-    int amount = static_cast<int>(ceil_div(1LL * n * (100 + buff_sum(s, kGoodGainUp)), 100));
+void gain_good(State& s, int n, Rng& rng, int depth) {
+    int amount = static_cast<int>(ceil_div(1LL * (n + buff_sum(s, kGoodGainAdd)) * (100 + buff_sum(s, kGoodGainUp)), 100));
     if (amount <= 0) return;
     if (s.good_condition == 0) s.good_condition_fresh = true;
     s.good_condition += amount;
+    fire(s, Event::GoodGain, rng, -1, amount, depth);
 }
 
 void gain_perfect(State& s, int n) {
@@ -552,7 +558,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
             return;
         }
         case ActionKind::GenkiFixed: s.genki += a.arg(0); return;
-        case ActionKind::Good: gain_good(s, a.arg(0)); return;
+        case ActionKind::Good: gain_good(s, a.arg(0), rng, ctx.depth); return;
         case ActionKind::Perfect: gain_perfect(s, a.arg(0)); return;
         case ActionKind::Conc: gain_conc(s, a.arg(0), rng, depth); return;
         case ActionKind::Gi: {
@@ -570,6 +576,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
             s.hp = std::max(0, s.hp - static_cast<int>(ceil_div(1LL * s.exam.max_hp * a.arg(0), 100)));
             return;
         case ActionKind::GoodDec: s.good_condition = std::max(0, s.good_condition - a.arg(0)); return;
+        case ActionKind::ConcDec: s.concentration = std::max(0, s.concentration - a.arg(0)); return;
         case ActionKind::PerfectDec: s.perfect_condition = std::max(0, s.perfect_condition - a.arg(0)); return;
         case ActionKind::ConcFromGood:
             gain_conc(s, static_cast<int>(ceil_div(1LL * s.good_condition * a.arg(0), 100)), rng, depth);
@@ -681,6 +688,7 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
                     const DeckCard& c = s.cards[uid];
                     if (a.arg(1) == 1) return c.def->rarity == "SSR";
                     if (a.arg(1) == 3) return c.def->type == CardType::Mental;
+                    if (a.arg(1) == 4) return c.def->type != CardType::Trouble;
                     return c.def->type == CardType::Active;
                 });
                 if (found.empty()) return;
@@ -776,6 +784,43 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
                 c.plus = true;
                 note(s, "  " + c.display_name() + " をレッスン中強化");
             }
+            return;
+        }
+        case ActionKind::PlayFromHand: {
+            // 例: ランダムな手札にあるメンタルスキルカード(SR)1枚をコストを消費せず使用
+            static const char* kRar[] = {"", "SSR", "SR", "R"};
+            std::vector<int> cand;
+            for (int uid : s.hand) {
+                const DeckCard& c = s.cards[uid];
+                if (uid == ctx.source || c.def->type == CardType::Trouble) continue;
+                if (a.arg(0) == 1 && c.def->type != CardType::Active) continue;
+                if (a.arg(0) == 2 && c.def->type != CardType::Mental) continue;
+                if (a.arg(1) > 0 && a.arg(1) < 4 && c.def->rarity != kRar[a.arg(1)]) continue;
+                cand.push_back(uid);
+            }
+            if (cand.empty()) return;
+            std::uniform_int_distribution<size_t> d(0, cand.size() - 1);
+            int uid = cand[d(rng)];
+            note(s, "  " + s.cards[uid].display_name() + " をコストを消費せず使用");
+            remove_from(s.hand, uid);
+            play_card(s, uid, rng, false);
+            return;
+        }
+        case ActionKind::PlayChosen: {
+            // 除外以外(手札・山札・捨札・保留)のスキルカードを1枚選び、コストを消費して使用
+            std::vector<std::pair<std::vector<int>*, int>> found;
+            for (std::vector<int>* z : {&s.hand, &s.deck, &s.discard, &s.hold}) {
+                for (int uid : *z) {
+                    if (uid == ctx.source || s.cards[uid].def->type == CardType::Trouble) continue;
+                    if (!can_pay(s, uid)) continue;
+                    found.push_back({z, uid});
+                }
+            }
+            if (found.empty()) return;
+            auto [zone, uid] = found[choose(s, names_of(s, found), rng)];
+            note(s, "  " + s.cards[uid].display_name() + " を" + zone_label(s, zone) + "から使用");
+            remove_from(*zone, uid);
+            play_card(s, uid, rng, true);
             return;
         }
         case ActionKind::CopyHandBottom: {
@@ -897,7 +942,7 @@ bool trigger_ready(const State& s, size_t i, Event ev, int uid, int amount) {
     // 自分自身の移動・使用にだけ反応するもの
     if ((ev == Event::SelfToHand || ev == Event::SelfToHold || ev == Event::SelfUsed) && uid != t.source_uid) return false;
     if ((ev == Event::UsePre || ev == Event::UsePost) && !filter_ok(s, t.spec.filter, uid, t.spec.name)) return false;
-    if ((ev == Event::ConcGain || ev == Event::GenkiGain) && amount < t.spec.threshold) return false;
+    if ((ev == Event::ConcGain || ev == Event::GenkiGain || ev == Event::GoodGain) && amount < t.spec.threshold) return false;
     return conds_ok(s, t.spec.conds);
 }
 
@@ -1253,11 +1298,9 @@ std::vector<PlayerAction> legal_actions(const State& s) {
     return actions;
 }
 
-void use_card(State& s, int uid, Rng& rng) {
-    if (!can_use(s, uid)) throw std::logic_error("使えないカードです: uid " + std::to_string(uid));
-    note(s, "[使用] " + s.cards[uid].display_name() + "(コスト " + std::to_string(effective_cost(s, uid)) + ")");
-    pay_cost(s, uid, rng);
-    remove_from(s.hand, uid);
+// カードを使う本体(手札から出した後)。pay=false ならコストを払わない(「コストを消費せず使用」)
+void play_card(State& s, int uid, Rng& rng, bool pay) {
+    if (pay) pay_cost(s, uid, rng);
     fire(s, Event::UsePre, rng, uid, 0, 0);
 
     bool is_active = s.cards[uid].def->type == CardType::Active;
@@ -1290,6 +1333,13 @@ void use_card(State& s, int uid, Rng& rng) {
     apply_hif(s, uid, rng);
     CardType type = s.cards[uid].def->type;
     s.last_used_type = type == CardType::Active ? 0 : type == CardType::Mental ? 1 : 2;
+}
+
+void use_card(State& s, int uid, Rng& rng) {
+    if (!can_use(s, uid)) throw std::logic_error("使えないカードです: uid " + std::to_string(uid));
+    note(s, "[使用] " + s.cards[uid].display_name() + "(コスト " + std::to_string(effective_cost(s, uid)) + ")");
+    remove_from(s.hand, uid);
+    play_card(s, uid, rng, true);
     --s.uses_left;
 }
 
@@ -1369,11 +1419,14 @@ const char* buff_name(int kind) {
         case kFullStrength: return "全力強化";
         case kActiveBan: return "アクティブスキルカード使用不可";
         case kEnthAdd: return "熱意追加";
+        case kGoodGainAdd: return "好調増加量追加";
         default: return "バフ";
     }
 }
 
-bool buff_is_percent(int kind) { return kind != kMotGainAdd && kind != kConcGainAdd && kind != kEnthAdd && kind != kActiveBan; }
+bool buff_is_percent(int kind) {
+    return kind != kMotGainAdd && kind != kConcGainAdd && kind != kEnthAdd && kind != kActiveBan && kind != kGoodGainAdd;
+}
 
 // 何ターン目まで続くか。fresh(このターンに付いた)ものは、このターンの終了時には減らない
 std::string turns_text(const State& s, int turns, bool fresh) {

@@ -182,13 +182,13 @@ logic_031,ワクワクが止まらない,logic,common,SR,mental,normal,3,yes,yes
 logic_037,止められない想い,logic,common,SR,mental,hp,4,yes,yes,yes,yes,,sleepy,確認済み,yes,
 logic_038,オトメゴコロ,logic,common,SR,mental,motivation,3,yes,no,yes,yes,,sleepy,確認済み,yes,
 logic_057,イメチェン,logic,common,R,mental,motivation,1,no,yes,yes,yes,,uses_draw,確認済み,yes,
-sense_147,舞台で輝く一番星,sense,common,LR,mental,normal,,no,no,no,none,,,,no,+の効果が cards.csv に無い(強化できない、または未登録)・効果が未対応
-sense_148,皆に愛される一番星,sense,common,LR,mental,normal,,no,no,no,none,,,,no,+の効果が cards.csv に無い(強化できない、または未登録)・効果が未対応
-sense_149,背中を押す一番星,sense,common,LR,mental,normal,,no,no,no,none,,,,no,+の効果が cards.csv に無い(強化できない、または未登録)・効果が未対応
-sense_150,好きを集める一番星,sense,common,LR,mental,normal,,no,no,no,none,,,,no,+の効果が cards.csv に無い(強化できない、または未登録)・効果が未対応
-sense_151,無自覚チャーム,sense,common,SSR,mental,normal,,no,no,no,no,,,,no,効果が未対応
-sense_152,なりきりデビル+,sense,common,SSR,mental,normal,,no,no,no,no,,,,no,効果が未対応
-sense_153,噛み合わない理屈,sense,common,SSR,mental,hp,3,no,no,no,no,,,,no,効果が未対応
-sense_154,勝たしてもらうで！,sense,common,SSR,mental,normal,,no,no,no,none,,,,no,+の効果が cards.csv に無い(強化できない、または未登録)・効果が未対応
-sense_155,私のなりたい姿,sense,common,SSR,active,normal,,no,no,no,yes,,,,yes,
-sense_156,スーパースターの光,sense,common,SSR,mental,normal,,no,no,no,yes,,,,yes,
+sense_147,舞台で輝く一番星,sense,ichibansei,LR,mental,normal,0,yes,yes,yes,none,,,,yes,+の効果が cards.csv に無い(強化できない、または未登録)
+sense_148,皆に愛される一番星,sense,ichibansei,LR,mental,normal,0,yes,yes,yes,none,,,,yes,+の効果が cards.csv に無い(強化できない、または未登録)
+sense_149,背中を押す一番星,sense,ichibansei,LR,mental,normal,0,yes,yes,yes,none,,,,yes,+の効果が cards.csv に無い(強化できない、または未登録)
+sense_150,好きを集める一番星,sense,ichibansei,LR,mental,normal,0,yes,yes,yes,none,,,,yes,+の効果が cards.csv に無い(強化できない、または未登録)
+sense_151,無自覚チャーム,sense,common,SSR,mental,normal,2,yes,no,yes,yes,,,,yes,
+sense_152,なりきりデビル,sense,common,SSR,mental,concentration,2,yes,yes,yes,yes,,,,yes,
+sense_153,噛み合わない理屈,sense,common,SSR,mental,hp,3,yes,yes,yes,yes,,,,yes,
+sense_154,勝たしてもらうで！,sense,common,SSR,mental,normal,3,yes,yes,yes,yes,,,,yes,
+sense_155,私のなりたい姿,sense,common,SSR,active,normal,5,yes,yes,yes,yes,,,,yes,
+sense_156,スーパースターの光,sense,common,SSR,mental,normal,3,yes,yes,yes,yes,,,,yes,

@@ -167,6 +167,7 @@ EVENTS = [
     (r"直接効果で全力値が増加後に?", "fp_gain", "any"),
     (r"スキルカードが除外に移動した時", "exile", "any"),
     (r"スキルカードのコストで体力が減少した時", "hp_cost", "any"),
+    (r"スキルカードコストで体力減少時", "hp_cost", "any"),
     (r"全力を解除後に?", "full_release", "any"),
     (r"全力になった時", "full_enter", "any"),
     (r"ターンスキップ時に?", "rest", "any"),
@@ -179,10 +180,13 @@ EVERY_EVENTS = [
     (r"スキルカードを" + N + r"回使用するごとに", "use_post", "any"),
     (r"アクティブスキルカードを" + N + r"回使用するごとに", "use_post", "active"),
     (r"元気効果のスキルカードを" + N + r"回使用するごとに", "use_post", "tag_genki"),
+    (r"メンタルスキルカードを" + N + r"回使用するごとに", "use_post", "mental"),
+    (r"アクティブスキルカードを" + N + r"回使用するごとに", "use_post", "active"),
 ]
 THRESHOLD_EVENTS = [
     (r"直接効果で集中が" + N + r"以上増加後に?", "conc_gain"),
     (r"直接効果で元気が" + N + r"以上増加後に?", "genki_gain"),
+    (r"直接効果で好調が" + N + r"以上増加後に?", "good_gain"),
 ]
 
 
@@ -349,7 +353,7 @@ def parse_action(s, ctx):
         (r"好調" + N + r"ターン", "good"), (r"絶好調" + N + r"ターン", "perfect"), (r"集中\+" + N, "conc"),
         (r"好印象\+" + N, "gi"), (r"やる気\+" + N, "mot"), (r"全力値\+" + N, "fp"), (r"体力回復" + N, "heal"),
         (r"最大体力の" + N + r"%分体力回復", "heal_pct"), (r"最大体力の" + N + r"%分体力消費", "hp_lose_pct"),
-        (r"好調減少" + N, "good_dec"), (r"絶好調減少" + N, "perfect_dec"), (r"好調の" + N + r"%分集中増加", "conc_from_good"),
+        (r"好調減少" + N, "good_dec"), (r"絶好調減少" + N, "perfect_dec"), (r"(?:集中消費|集中減少)" + N, "conc_dec"), (r"好調の" + N + r"%分集中増加", "conc_from_good"),
         (r"レッスン中に消費した好印象の" + N + r"%分好印象増加", "gi_from_consumed"),
         (r"レッスン中に消費した元気の" + N + r"%分元気増加", "genki_from_consumed"),
         (r"スキルカード使用数追加\+" + N, "uses"), (r"ターン追加\+" + N, "extra_turn"),
@@ -391,7 +395,7 @@ def parse_action(s, ctx):
                      r"集中強化|熱意増加|全力値増加量増加|全力強化)\+?" + N + r"%(?:\(" + N + r"ターン\))?", s)
     if m:
         return A("buff", BUFFS[m[1]], int(m[2]), int(m[3]) if m[3] else -1)
-    m = re.fullmatch(r"(やる気増加量追加|集中増加量追加|集中増加量増加)\+" + N + r"\(" + N + r"ターン\)", s)
+    m = re.fullmatch(r"(やる気増加量追加|集中増加量追加|集中増加量増加|好調増加量追加)\+" + N + r"\(" + N + r"ターン\)", s)
     if m:
         key = "集中増加量追加" if m[1] == "集中増加量増加" else m[1]
         return A("buff", BUFFS[key], int(m[2]), int(m[3]))
@@ -420,6 +424,14 @@ def parse_action(s, ctx):
     m = re.fullmatch(r"ランダムな山札か捨札にあるメンタルスキルカード" + N + r"枚を山札の一番上に移動", s)
     if m:
         return A("move_top", int(m[1]), 3)
+    m = re.fullmatch(r"山札か捨札にあるスキルカードを" + N + r"枚まで選択し山札の一番上に移動", s)
+    if m:
+        return A("move_top", int(m[1]), 4)
+    m = re.fullmatch(r"ランダムな手札にある(アクティブ|メンタル)?スキルカード(?:\((SSR|SR|R)\))?1枚をコストを消費せず使用", s)
+    if m:
+        return A("play_from_hand", {None: 0, "アクティブ": 1, "メンタル": 2}[m[1]], {None: 0, "SSR": 1, "SR": 2, "R": 3}[m[2]])
+    if s == "除外以外のスキルカードを1枚選択しコストを消費して使用":
+        return A("play_chosen")
     m = re.fullmatch(r"体力消費" + N, s)
     if m:
         return A("hp_lose", int(m[1]))
@@ -482,7 +494,7 @@ def parse_action(s, ctx):
 BUFFS = {
     "パラメータ上昇量増加": 1, "好印象強化": 2, "好印象増加量増加": 3, "やる気増加量増加": 4, "やる気増加量追加": 5,
     "集中増加量増加": 6, "集中増加量追加": 7, "好調増加量増加": 8, "集中強化": 9, "熱意増加": 10,
-    "全力値増加量増加": 11, "全力強化": 12, "active_ban": 13, "enth_add": 14,
+    "全力値増加量増加": 11, "全力強化": 12, "active_ban": 13, "enth_add": 14, "好調増加量追加": 15,
 }
 MOD_TARGETS_CODE = {"all": 0, "active": 1, "mental": 2, "hand": 3, "hold": 4, "strong_cards": 5, "full_cards": 6,
                     "full_active": 7, "self": 8, "named": 9}

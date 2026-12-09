@@ -14,6 +14,7 @@ max_copies,1,同じカードは何枚でも入れられるが、強くなりに�
 switch_pairs,data/card_switch.csv,スキルカードスイッチの対になるカードは同じデッキに入れられない
 plans,sense;free,センスと共通(フリー)のカードはすべて使える
 extra_cards,logic_008;logic_009;logic_013;logic_015;logic_020;logic_031;logic_037;logic_030;logic_038;logic_057,ロジックで使えるカード(届いて!・輝くキミへ・びしっとキメ顔・星屑センセーション・夢色リップ・ワクワクが止まらない・止められない想い・ファンシーチャーム・オトメゴコロ・イメチェン)。カスタマイズとHIFアビリティも使える
+ichibansei,same_p_idol,一番星のカードは、そのPアイドル(p_idols.csv の ichibansei_card)を選んだときだけ使える(プロデュース開始時に獲得)
 unique_cards,any,固有カードはどのPアイドルのものでも選べる(cards.csv に記録済みのものだけ)
 unique_pitems,same_character,固有PアイテムはPアイドルと同じキャラクターのものだけ(pitems.csv に記録済みのものだけ)
 p_idol,sense,Pアイドルは選べるが、センスのPアイドルだけ
