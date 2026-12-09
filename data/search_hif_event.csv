@@ -1,0 +1,19 @@
+﻿key,value,note
+exams,hif_r1;hif_r2,ラウンド1とラウンド2の合計点で比べる(ラウンド1の獲得点はスコア×1.2)
+same_deck,yes,ラウンド1と2は全く同じデッキ(インターバルでのカード購入・チェンジ・カスタマイズ・ドリンク購入は考えない)
+drinks_per_round,4,ドリンクはラウンドごとに4本。ラウンド1で使い切っても、ラウンド2でまた同じ4本を使える
+min_deck,22,デッキは22枚以上。上限なし
+max_drinks,4,ドリンクは4本まで
+drink_plans,sense;free,ドリンクはセンスと共通のものだけ
+max_copies,1,同じカードは何枚でも入れられるが、強くなりにくいので探索では1枚にする(要検討。2にすると重複も試す)
+switch_pairs,data/card_switch.csv,スキルカードスイッチの対になるカードは同じデッキに入れられない
+plans,sense;free,センスと共通(フリー)のカードはすべて使える
+extra_cards,logic_008;logic_009;logic_013;logic_015;logic_020;logic_031;logic_037;logic_030;logic_038;logic_057,ロジックで使えるカード(届いて!・輝くキミへ・びしっとキメ顔・星屑センセーション・夢色リップ・ワクワクが止まらない・止められない想い・ファンシーチャーム・オトメゴコロ・イメチェン)。カスタマイズとHIFアビリティも使える
+unique_cards,any,固有カードはどのPアイドルのものでも選べる(cards.csv に記録済みのものだけ)
+unique_pitems,same_character,固有PアイテムはPアイドルと同じキャラクターのものだけ(pitems.csv に記録済みのものだけ)
+p_idol,sense,Pアイドルは選べるが、センスのPアイドルだけ
+pitems,same_character,Pアイテムは選べるが、センスのもので、Pアイドルと同じキャラクターのものだけ
+hif_abilities,any,HIFアビリティは選べる(付けられるカードと種類は data/hif_abilities.csv)
+hif_ability_max,4,1デッキで付けられるHIFアビリティは4つまで
+pool,data/pool_hif_event.csv,候補のカード(tools/pool_report.py で作る)
+bonus_mode,fixed,探索ではスコアボーナスを固定にする

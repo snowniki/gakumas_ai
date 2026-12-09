@@ -1,0 +1,189 @@
+﻿id,name,plan,source,rarity,type,cost_type,cost,no_duplicate,once_per_lesson,readable_base,readable_plus,switch_with,hif_ability,hif_status,in_pool,note
+free_001,テレビ出演,free,common,SSR,mental,normal,1,yes,yes,yes,yes,,,,yes,
+free_002,叶えたい夢,free,common,SSR,mental,hp,1,yes,yes,yes,yes,,,,yes,
+free_003,アイドル魂,free,common,SSR,mental,normal,2,yes,yes,yes,yes,,,,yes,
+free_004,仕切り直し,free,common,SSR,mental,normal,5,yes,yes,yes,yes,,,,yes,
+free_005,前途洋々,free,common,SR,active,normal,4,no,no,yes,yes,,,,yes,
+free_006,アイドル宣言,free,common,SR,mental,hp,1,yes,yes,yes,yes,,,,yes,
+free_007,ハイテンション,free,common,SR,mental,normal,0,no,yes,yes,yes,,,,yes,
+free_008,気合十分!,free,common,R,mental,normal,0,no,no,yes,yes,,,,yes,
+free_009,ファーストステップ,free,common,R,mental,normal,0,yes,yes,yes,yes,,,,yes,
+free_010,アピールの基本,free,common,N,active,normal,4,no,no,yes,yes,,,,yes,
+free_011,ポーズの基本,free,common,N,active,normal,3,no,no,yes,yes,,,,yes,
+free_012,表現の基本,free,common,N,mental,normal,0,no,yes,yes,yes,,,,yes,
+free_014,花萌ゆ季節,free,support,SSR,mental,normal,4,yes,yes,yes,yes,,,,yes,
+free_015,陽だまりの生徒会室,free,support,SSR,mental,normal,3,yes,yes,yes,yes,,,,yes,
+free_016,心のアルバム,free,support,SSR,active,normal,0,yes,yes,yes,yes,,,,yes,
+free_017,ティーパーティ,free,support,SSR,mental,normal,3,yes,yes,yes,yes,,,,yes,
+free_018,光のステージ,free,support,SSR,mental,normal,3,yes,yes,yes,yes,,,,yes,
+free_019,新生徒会爆誕!,free,support,SSR,mental,normal,5,yes,yes,yes,yes,,,,yes,
+free_020,薄れゆく壁,free,support,SSR,mental,normal,5,yes,yes,yes,yes,,,,yes,
+free_021,みずたまりスキップ,free,support,SSR,mental,hp,1,yes,yes,yes,yes,,,,yes,
+free_022,紅葉ランニング,free,support,SSR,mental,normal,1,yes,yes,yes,yes,,,,yes,
+free_023,勝負はこれから!,free,support,SSR,active,normal,4,yes,yes,yes,yes,,,,yes,
+free_024,夏夜に咲く思い出,free,support,SSR,mental,normal,7,yes,yes,yes,yes,,,,yes,
+free_025,月明かりに包まれて,free,support,SSR,mental,normal,5,yes,yes,yes,yes,,,,yes,
+free_026,勝利をつかめ!,free,support,SSR,mental,normal,4,yes,yes,yes,yes,,,,yes,
+free_027,執念キャッチャー,free,support,SSR,mental,hp,1,yes,yes,yes,yes,,,,yes,
+free_028,お姉ちゃんだもの!,free,support,SR,active,normal,3,yes,yes,yes,yes,,,,yes,
+free_029,おアツイ視線,free,support,SR,mental,normal,0,yes,yes,yes,yes,,,,yes,
+free_030,ご指導ご鞭撻,free,support,SR,active,normal,5,yes,yes,yes,yes,,,,yes,
+free_031,ストレッチ談義,free,support,SR,active,normal,3,yes,yes,yes,yes,,,,yes,
+free_032,全力サポート,free,support,SR,mental,normal,2,yes,yes,yes,yes,,,,yes,
+free_033,旬の味わい,free,support,SR,active,normal,5,yes,yes,yes,yes,,,,yes,
+sense_001,最高傑作,sense,common,LR,active,good_condition,5,yes,no,yes,none,,,,yes,+の効果が cards.csv に無い(強化できない、または未登録)
+sense_002,舞台の支配者,sense,common,LR,active,concentration,5,yes,no,yes,none,,,,yes,+の効果が cards.csv に無い(強化できない、または未登録)
+sense_003,天下無双,sense,common,LR,active,normal,4,yes,yes,yes,none,,,,yes,+の効果が cards.csv に無い(強化できない、または未登録)
+sense_004,完全無欠,sense,common,LR,active,normal,6,yes,no,yes,none,,,,yes,+の効果が cards.csv に無い(強化できない、または未登録)
+sense_005,王者の風格,sense,common,LR,active,normal,4,yes,no,yes,none,,,,yes,+の効果が cards.csv に無い(強化できない、または未登録)
+sense_006,コール&レスポンス,sense,common,SSR,active,normal,6,yes,yes,yes,yes,,,,yes,
+sense_007,バズワード,sense,common,SSR,active,normal,7,yes,no,yes,yes,,,,yes,
+sense_008,成就,sense,common,SSR,active,normal,10,yes,yes,yes,yes,,,,yes,
+sense_009,魅惑のパフォーマンス,sense,common,SSR,active,normal,8,yes,yes,yes,no,,,,yes,
+sense_010,至高のエンタメ,sense,common,SSR,active,concentration,3,yes,yes,yes,yes,,,,yes,
+sense_011,覚醒,sense,common,SSR,active,good_condition,1,yes,no,yes,yes,,,,yes,
+sense_012,脚光,sense,common,SSR,active,good_condition,2,yes,yes,yes,yes,,,,yes,
+sense_013,話題沸騰,sense,common,SSR,active,perfect_condition,1,yes,yes,yes,yes,,,,yes,
+sense_014,国民的アイドル,sense,common,SSR,mental,good_condition,1,yes,yes,yes,yes,,,,yes,
+sense_015,魅惑の視線,sense,common,SSR,mental,concentration,3,yes,yes,yes,yes,,,,yes,
+sense_016,鳴り止まない拍手,sense,common,SSR,mental,normal,5,yes,yes,yes,yes,,,,yes,
+sense_017,天真爛漫,sense,common,SSR,mental,normal,6,yes,yes,yes,yes,,,,yes,
+sense_018,天賦の才,sense,common,SSR,mental,hp,5,yes,yes,yes,yes,,,,yes,
+sense_019,決めポーズ,sense,common,SR,active,normal,3,no,yes,yes,yes,,uses_draw,推定,yes,
+sense_020,アドリブ,sense,common,SR,active,normal,4,no,no,yes,yes,,uses,推定,yes,
+sense_021,情熱ターン,sense,common,SR,active,normal,6,no,no,yes,yes,,uses,推定,yes,
+sense_022,飛躍,sense,common,SR,active,normal,5,no,yes,yes,yes,,uses_draw,推定,yes,
+sense_023,祝福,sense,common,SR,active,hp,4,no,yes,yes,yes,,uses_draw,推定,yes,
+sense_024,スタートダッシュ,sense,common,SR,active,normal,5,yes,no,yes,yes,大胆不敵,uses,推定,yes,
+sense_025,スタンドプレー,sense,common,SR,active,normal,5,yes,no,yes,yes,,uses,推定,yes,
+sense_026,シュプレヒコール,sense,common,SR,active,concentration,3,yes,no,yes,yes,,uses,推定,yes,
+sense_027,立ち位置チェック,sense,common,SR,active,concentration,3,no,yes,yes,yes,,uses_draw,推定,yes,
+sense_028,破竹の勢い,sense,common,SR,active,normal,2,yes,yes,yes,yes,,uses_draw,推定,yes,
+sense_029,再始動,sense,common,SR,active,normal,5,no,yes,yes,none,,uses_draw,不明,yes,+の効果が cards.csv に無い(強化できない、または未登録)
+sense_030,衝動,sense,common,SR,active,normal,5,no,yes,yes,none,,uses_draw,不明,yes,+の効果が cards.csv に無い(強化できない、または未登録)
+sense_031,眼力,sense,common,SR,mental,normal,3,no,yes,yes,yes,,uses_draw,推定,yes,
+sense_032,大声援,sense,common,SR,mental,normal,3,no,yes,yes,yes,,uses_draw,推定,yes,
+sense_033,演出計画,sense,common,SR,mental,normal,4,yes,yes,yes,yes,,uses_draw,推定,yes,
+sense_034,願いの力,sense,common,SR,mental,normal,4,yes,yes,yes,yes,,uses_draw,推定,yes,
+sense_035,静かな意志,sense,common,SR,mental,normal,4,no,yes,yes,yes,,uses_draw,推定,yes,
+sense_036,始まりの合図,sense,common,SR,mental,normal,3,no,yes,yes,yes,,uses_draw,推定,yes,
+sense_037,意地,sense,common,SR,mental,normal,2,no,yes,yes,yes,,uses_draw,推定,yes,
+sense_038,存在感,sense,common,SR,mental,good_condition,2,yes,no,yes,yes,,uses,推定,yes,
+sense_039,成功への道筋,sense,common,SR,mental,good_condition,1,no,yes,yes,yes,,uses_draw,推定,yes,
+sense_040,スポットライト,sense,common,SR,mental,hp,3,no,no,yes,yes,,uses,推定,yes,
+sense_041,一発勝負,sense,common,SR,mental,normal,5,yes,yes,yes,yes,,,,yes,
+sense_042,スリリング,sense,common,SR,mental,normal,2,yes,yes,yes,yes,,,,yes,
+sense_043,大胆不敵,sense,common,SR,mental,normal,6,yes,no,yes,yes,スタートダッシュ,,,yes,
+sense_044,精神統一,sense,common,SR,mental,hp,3,yes,no,yes,yes,,uses,推定,yes,
+sense_045,軽い足取り,sense,common,R,active,normal,4,no,no,yes,yes,,uses,確認済み,yes,
+sense_046,愛嬌,sense,common,R,active,normal,4,no,no,yes,yes,パンプアップ,uses,確認済み,yes,
+sense_047,準備運動,sense,common,R,active,normal,4,no,no,yes,yes,,uses,確認済み,yes,
+sense_048,ファンサ,sense,common,R,active,normal,2,no,no,yes,yes,,uses,確認済み,yes,
+sense_049,勢い任せ,sense,common,R,active,normal,4,no,no,yes,yes,,uses,確認済み,yes,
+sense_050,ハイタッチ,sense,common,R,active,normal,4,no,yes,yes,yes,,uses_draw,確認済み,yes,
+sense_051,トークタイム,sense,common,R,active,normal,6,no,yes,yes,yes,,uses_draw,確認済み,yes,
+sense_052,軌道修正,sense,common,R,active,normal,4,no,yes,yes,yes,,uses_draw,確認済み,yes,
+sense_053,パンプアップ,sense,common,R,active,normal,4,no,yes,yes,yes,愛嬌,uses_draw,確認済み,yes,
+sense_054,エキサイト,sense,common,R,active,normal,4,no,yes,yes,yes,,uses_draw,確認済み,yes,
+sense_055,ペース配分,sense,common,R,active,normal,4,yes,yes,yes,yes,,sleepy,確認済み,yes,
+sense_056,バランス感覚,sense,common,R,mental,normal,2,no,no,yes,yes,,uses,確認済み,yes,
+sense_057,楽観的,sense,common,R,mental,normal,2,no,no,yes,yes,,uses,確認済み,yes,
+sense_058,深呼吸,sense,common,R,mental,normal,3,no,no,yes,yes,,uses,確認済み,yes,
+sense_059,ひと呼吸,sense,common,R,mental,normal,7,yes,yes,yes,yes,,sleepy,確認済み,yes,
+sense_060,競争原理,sense,common,R,mental,normal,3,no,no,no,none,,uses,不明,no,+の効果が cards.csv に無い(強化できない、または未登録)・効果が未対応
+sense_061,安定感,sense,common,R,mental,normal,4,no,no,no,none,,uses,不明,no,+の効果が cards.csv に無い(強化できない、または未登録)・効果が未対応
+sense_062,ステージングの基本,sense,common,N,active,normal,2,no,yes,yes,yes,,,,yes,
+sense_063,ステップの基本,sense,common,N,active,normal,3,no,yes,yes,yes,,,,yes,
+sense_064,パフォーマンスの基本,sense,common,N,active,normal,3,no,yes,yes,yes,,,,yes,
+sense_065,リアクションの基本,sense,common,N,active,normal,2,no,yes,yes,yes,,,,yes,
+sense_066,挑戦,sense,common,N,active,normal,7,no,yes,yes,yes,,,,yes,
+sense_067,試行錯誤,sense,common,N,active,normal,7,no,yes,yes,yes,,,,yes,
+sense_068,視線の基本,sense,common,N,mental,normal,2,no,yes,yes,yes,,,,yes,
+sense_069,思考の基本,sense,common,N,mental,normal,4,no,yes,yes,yes,,,,yes,
+sense_070,落ち着きの基本,sense,common,N,mental,normal,2,no,yes,yes,yes,,,,yes,
+sense_071,タイミングの基本,sense,common,N,mental,normal,0,no,yes,yes,yes,,,,yes,
+sense_072,振る舞いの基本,sense,common,N,mental,normal,1,no,no,yes,yes,,,,yes,
+sense_073,表情の基本,sense,common,N,mental,normal,1,no,no,yes,yes,,,,yes,
+sense_074,喧嘩するほど仲がいい,sense,support,SSR,mental,normal,6,yes,yes,yes,yes,,,,yes,
+sense_075,はじける水しぶき,sense,support,SSR,active,hp,6,yes,yes,yes,yes,,,,yes,
+sense_076,交わる感情,sense,support,SSR,active,normal,5,yes,yes,yes,yes,,,,yes,
+sense_077,光の夜,sense,support,SSR,mental,normal,0,yes,yes,yes,yes,,,,yes,
+sense_078,練習再開!,sense,support,SSR,mental,normal,3,yes,yes,yes,yes,,,,yes,
+sense_079,ほぐれるひととき,sense,support,SSR,mental,good_condition,1,yes,yes,yes,yes,,,,yes,
+sense_080,奥義、受け流し!,sense,support,SSR,active,normal,0,yes,yes,yes,yes,,,,yes,
+sense_081,キメ顔で自撮り,sense,support,SR,mental,normal,4,yes,yes,yes,yes,,,,yes,
+sense_082,切れた鼻緒が結んだ絆,sense,support,SR,mental,normal,3,yes,yes,yes,yes,,,,yes,
+sense_083,気になる……,sense,support,SR,mental,normal,5,yes,yes,yes,yes,,,,yes,
+sense_084,のんびりすやすや,sense,support,SR,mental,normal,3,yes,yes,yes,yes,,,,yes,
+sense_085,新進気鋭,sense,idol,R,active,normal,5,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_086,一番は譲らない,sense,idol,SR,active,normal,6,yes,yes,yes,yes,,,,yes,固有: 【わたしが一番！】花海咲季
+sense_087,絶対に負けない,sense,idol,SSR,active,normal,6,yes,yes,yes,yes,,,,yes,固有: 【Fighting My Way】花海咲季
+sense_088,ちょちょいのちょい,sense,idol,SSR,active,normal,4,yes,yes,yes,yes,,,,yes,固有: 【古今東西ちょちょいのちょい】花海咲季
+sense_089,これまでもこれからも,sense,idol,SSR,active,normal,6,yes,yes,yes,yes,,,,yes,固有: 【Campus mode!!】花海咲季
+sense_090,伝説への挑戦,sense,idol,SSR,active,normal,5,yes,yes,yes,yes,,,,yes,固有: 【GO MY WAY!!】花海咲季
+sense_091,意地っ張り,sense,idol,R,active,normal,6,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_092,ローン・ウルフ,sense,idol,SR,active,normal,5,yes,yes,yes,yes,,,,yes,固有: 【一匹狼】月村手毬
+sense_093,それぞれの道,sense,idol,SSR,active,normal,7,yes,yes,yes,yes,,,,yes,固有: 【Luna say maybe】月村手毬
+sense_094,嫌いな自分にバイバイ,sense,idol,SSR,active,normal,4,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_095,希望が届くまで,sense,idol,SSR,mental,normal,8,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_096,初めてのご褒美,sense,idol,R,mental,normal,4,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_097,アドレナリン全開,sense,idol,SSR,mental,normal,4,yes,yes,yes,yes,,,,yes,固有: 【Yellow Big Bang！】藤田ことね
+sense_098,自己肯定感爆上げ↑↑,sense,idol,SSR,mental,hp,3,yes,yes,yes,yes,,,,yes,固有: 【自己肯定感爆上げ↑↑しゅきしゅきソング】藤田ことね
+sense_099,かましちゃえ♪,sense,idol,SSR,active,normal,3,yes,no,yes,yes,,,,yes,固有: 【がむしゃらに行こう！】藤田ことね
+sense_100,ダークヒーローの誕生,sense,idol,SSR,active,normal,2,yes,yes,yes,yes,,,,yes,固有: 【Campus mode!!】雨夜燕
+sense_101,リトル・プリンス,sense,idol,R,active,normal,3,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_102,らしさ,sense,idol,SR,active,normal,0,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_103,盛装の華形,sense,idol,SSR,active,normal,5,yes,yes,yes,yes,,,,yes,固有: 【Fluorite】有村麻央
+sense_104,ひんやり一休み,sense,idol,SSR,active,normal,8,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_105,見つけた世界で,sense,idol,SSR,mental,normal,4,yes,yes,yes,yes,,,,yes,固有: 【見て】有村麻央
+sense_106,奪われる心,sense,idol,SSR,active,normal,3,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_107,受け止める光,sense,idol,SSR,active,normal,9,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_108,初めての地平,sense,idol,R,active,normal,2,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_109,はじめてのラムネ,sense,idol,SSR,active,normal,4,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_110,いつか見た景色,sense,idol,SSR,active,normal,6,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_111,いつかあなたの隣で,sense,idol,SSR,active,normal,8,yes,no,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_112,初めての色,sense,idol,R,mental,normal,2,yes,yes,yes,yes,,,,yes,固有: 【初心】倉本千奈
+sense_113,お茶会へようこそ♪,sense,idol,SSR,mental,normal,4,yes,yes,yes,yes,,,,yes,固有: 【日々、発見的ステップ！】倉本千奈
+sense_114,こくりとひとくち,sense,idol,SSR,mental,normal,5,yes,yes,yes,yes,,,,yes,固有: 【ようこそ初星温泉】倉本千奈
+sense_115,悪戯しちゃいますわ!,sense,idol,SSR,active,normal,5,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_116,世界一の勇気,sense,idol,SSR,active,normal,3,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_117,どきどきはそのまま,sense,idol,SSR,active,good_condition,2,yes,no,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_118,フレンドリー,sense,idol,R,active,normal,6,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_119,勇気の一歩,sense,idol,SR,active,normal,3,yes,yes,yes,yes,,,,yes,固有: 【夢へのリスタート】紫雲清夏
+sense_120,ワンモアステップ,sense,idol,SSR,active,normal,4,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_121,ヒーローとの出会い,sense,idol,SSR,mental,normal,6,yes,yes,yes,yes,,,,yes,固有: 【桜フォトグラフ】紫雲清夏
+sense_122,もうためらわない,sense,idol,SSR,active,hp,6,yes,yes,yes,yes,,,,yes,固有: 【Love & Joy】紫雲清夏
+sense_123,応えたい気持ち,sense,idol,SSR,active,normal,4,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_124,初めてのたのしみ,sense,idol,R,active,normal,3,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_125,バスに揺られて,sense,idol,SSR,active,normal,2,yes,yes,yes,yes,,,,yes,固有: 【コントラスト】篠澤広
+sense_126,正確無比な看板づくり,sense,idol,SSR,mental,normal,6,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_127,わたしだけの思い出,sense,idol,SSR,mental,hp,5,yes,yes,yes,yes,,,,yes,固有: 【ガラクタロード】篠澤広
+sense_128,あなたがくれた夢,sense,idol,SSR,mental,hp,7,yes,no,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_129,夢はまだ続く,sense,idol,SSR,active,normal,4,yes,no,yes,yes,,,,yes,固有: 【Campus mode!!】十王星南
+sense_130,見惚れる横顔,sense,idol,SSR,active,normal,1,yes,yes,yes,yes,,,,yes,固有: 【「ねえ、言っちゃうよ。」】十王星南
+sense_131,獲物はあなた,sense,idol,SSR,active,normal,3,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_132,朝が満たすまで,sense,idol,SSR,mental,good_condition,2,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_133,波間に揺れる光,sense,idol,SSR,active,concentration,2,yes,no,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_134,初めての神降臨,sense,idol,R,mental,normal,2,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_135,おすそわけですっ!,sense,idol,SSR,mental,normal,7,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_136,狂い咲け!,sense,idol,SSR,active,normal,3,yes,no,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_137,包容力,sense,idol,R,active,normal,0,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_138,寄り添う気持ち,sense,idol,SR,mental,normal,6,yes,yes,yes,yes,,,,yes,固有: 【『私らしさ』のはじまり】姫崎莉波
+sense_139,距離感,sense,idol,SSR,mental,normal,4,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_140,入道雲と、きみ,sense,idol,SSR,active,normal,6,yes,yes,yes,yes,,,,yes,固有: 【キミとセミブルー】姫崎莉波
+sense_141,どんな世界でも,sense,idol,SSR,active,normal,4,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_142,お姉さんの感覚,sense,idol,SSR,mental,hp,6,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_143,自然体の魅力,sense,idol,SSR,active,concentration,5,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_144,一途な従者,sense,idol,R,active,normal,5,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_145,忠義を胸に,sense,idol,SR,mental,normal,4,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+sense_146,柔らかな光の中で,sense,idol,SSR,active,normal,5,yes,yes,yes,yes,,,,yes,固有(P アイドル未所持)
+logic_008,届いて!,logic,common,SSR,active,hp,1,yes,yes,yes,yes,,,,yes,
+logic_009,輝くキミへ,logic,common,SSR,active,motivation,4,yes,yes,yes,yes,,,,yes,
+logic_013,びしっとキメ顔,logic,common,SSR,active,normal,5,yes,yes,yes,yes,,,,yes,
+logic_015,星屑センセーション,logic,common,SSR,mental,motivation,3,yes,yes,yes,yes,,,,yes,
+logic_020,夢色リップ,logic,common,SSR,mental,normal,4,yes,yes,yes,yes,,,,yes,
+logic_030,ファンシーチャーム,logic,common,SR,mental,normal,4,yes,yes,yes,yes,,uses_draw,推定,yes,
+logic_031,ワクワクが止まらない,logic,common,SR,mental,normal,3,yes,yes,yes,yes,,uses_draw,推定,yes,
+logic_037,止められない想い,logic,common,SR,mental,hp,4,yes,yes,yes,yes,,uses_draw,推定,yes,
+logic_038,オトメゴコロ,logic,common,SR,mental,motivation,3,yes,no,yes,yes,,uses,推定,yes,
+logic_057,イメチェン,logic,common,R,mental,motivation,1,no,yes,yes,yes,,uses_draw,推定,yes,
