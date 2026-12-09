@@ -72,9 +72,9 @@ sense_037,意地,sense,common,,SR,mental,PLv29,yes,no,normal,2,元気+3・集中
 sense_038,存在感,sense,common,,SR,mental,PLv31,no,yes,good_condition,2,集中+4・スキルカード使用数追加+1,good_condition,1,集中+5・スキルカード使用数追加+1,no,no,
 sense_039,成功への道筋,sense,common,,SR,mental,PLv36,yes,no,good_condition,1,元気+2・集中+7,good_condition,1,元気+4・集中+9,no,no,game8 で更新(2026-12-09)
 sense_040,スポットライト,sense,common,,SR,mental,PLv49,no,no,hp,3,元気+7・好調4ターン,hp,3,元気+9・好調5ターン,no,no,game8 で更新(2026-12-09)
-sense_041,一発勝負,sense,common,,SR,active,PLv53,yes,yes,normal,5,集中+7・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,normal,4,元気+1・集中+8・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,no,no,game8 で更新(2026-12-09)
+sense_041,一発勝負,sense,common,,SR,active,PLv53,yes,yes,normal,5,集中+7・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,normal,4,集中+8・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,no,no,game8 で更新(2026-12-09)
 sense_042,スリリング,sense,common,,SR,active,PLv54,yes,yes,normal,2,好調5ターン・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,normal,2,好調7ターン・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,no,no,
-sense_043,大胆不敵,sense,common,,SR,active,PLv56,no,yes,normal,6,好調3ターン・集中+5・スキルカード使用数追加+1・眠気を山札のランダムな位置に生成,normal,3,元気+3・好調3ターン・集中+5・スキルカード使用数追加+1・眠気を山札のランダムな位置に生成,no,no,game8 で更新(2026-12-09)
+sense_043,大胆不敵,sense,common,,SR,active,PLv56,no,yes,normal,6,好調3ターン・集中+5・スキルカード使用数追加+1・眠気を山札のランダムな位置に生成,normal,3,好調3ターン・集中+5・スキルカード使用数追加+1・眠気を山札のランダムな位置に生成,no,no,game8 で更新(2026-12-09)
 sense_044,精神統一,sense,common,,SR,active,PLv74,no,yes,hp,3,元気+6・集中+5・以降3ターンの間ターン開始後スキルカードを引く・好調が15ターン以下の場合集中強化20%(3ターン),hp,3,元気+8・集中+6・以降3ターンの間ターン開始後スキルカードを引く・好調が15ターン以下の場合集中強化20%(3ターン),no,no,
 sense_045,軽い足取り,sense,common,,R,active,初期,no,no,normal,4,パラメータ+6・好調2ターン,normal,4,パラメータ+9・好調3ターン,no,no,
 sense_046,愛嬌,sense,common,,R,active,初期,no,no,normal,4,パラメータ+13,normal,4,パラメータ+21,no,no,+の効果は要確認
@@ -83,8 +83,8 @@ sense_048,ファンサ,sense,common,,R,active,PLv2,no,no,normal,2,パラメー�
 sense_049,勢い任せ,sense,common,,R,active,PLv9,no,no,normal,4,パラメータ+6・好調状態の場合集中+3,normal,4,パラメータ+9・好調状態の場合集中+4,no,no,
 sense_050,ハイタッチ,sense,common,,R,active,PLv13,yes,no,normal,4,パラメータ+17(集中効果を1.5倍適用),normal,4,パラメータ+23(集中効果を2倍適用),no,no,
 sense_051,トークタイム,sense,common,,R,active,PLv14,yes,no,normal,6,好調状態の場合使用可・パラメータ+27,normal,6,好調状態の場合使用可・パラメータ+38,no,no,
-sense_052,軌道修正,sense,common,,R,active,初期,yes,no,normal,4,パラメータ+6・集中+2・除外以外のトラブルカードが2枚以上の場合パラメータ+3,normal,3,元気+1・パラメータ+6・集中+3・除外以外のトラブルカードが2枚以上の場合パラメータ+3,no,no,game8 で更新(2026-12-09)
-sense_053,パンプアップ,sense,common,,R,active,初期,yes,no,normal,4,パラメータ+6・好調2ターン・除外以外のトラブルカードが2枚以上の場合パラメータ+4,normal,3,元気+1・好調3ターン・除外以外のトラブルカードが2枚以上の場合パラメータ+4,no,no,game8 で更新(2026-12-09)
+sense_052,軌道修正,sense,common,,R,active,初期,yes,no,normal,4,パラメータ+6・集中+2・除外以外のトラブルカードが2枚以上の場合パラメータ+3,normal,3,パラメータ+6・集中+3・除外以外のトラブルカードが2枚以上の場合パラメータ+3,no,no,game8 で更新(2026-12-09)
+sense_053,パンプアップ,sense,common,,R,active,初期,yes,no,normal,4,パラメータ+6・好調2ターン・除外以外のトラブルカードが2枚以上の場合パラメータ+4,normal,3,好調3ターン・除外以外のトラブルカードが2枚以上の場合パラメータ+4,no,no,game8 で更新(2026-12-09)
 sense_054,エキサイト,sense,common,,R,active,PLv56,yes,no,normal,4,パラメータ+6・絶好調3ターン,normal,4,パラメータ+10・絶好調4ターン,no,no,
 sense_055,ペース配分,sense,common,,R,active,PLv67,yes,yes,normal,4,絶好調状態の場合使用可・パラメータ+3・集中+3・好調3ターン,normal,4,絶好調状態の場合使用可・パラメータ+5・集中+4・好調4ターン,no,no,
 sense_056,バランス感覚,sense,common,,R,mental,初期,no,no,normal,2,集中+3,normal,2,元気+1・集中+4,no,no,
@@ -216,7 +216,7 @@ logic_035,やる気は満点,logic,common,,SR,mental,PLv29,yes,no,normal,1,元�
 logic_036,ゆめみごこち,logic,common,,SR,mental,PLv32,no,yes,good_impression,2,やる気+4・スキルカード使用数追加+1,good_impression,1,やる気+5・スキルカード使用数追加+1,no,no,
 logic_037,止められない想い,logic,common,,SR,mental,PLv48,yes,yes,hp,4,やる気+3・好印象+3・スキルカード使用数追加+1,hp,4,やる気+4・好印象+5・スキルカード使用数追加+2,no,no,game8 で更新(2026-12-09)
 logic_038,オトメゴコロ,logic,common,,SR,mental,PLv52,no,yes,motivation,3,好印象+4・スキルカード使用数追加+1,motivation,3,好印象+5・スキルカード使用数追加+1・好印象が10以上の場合好印象+2,no,no,
-logic_039,冒険心,logic,common,,R,active,PLv53,yes,no,normal,3,好印象+6・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,normal,2,元気+1・好印象+7・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,no,no,タイプは要確認(センスの同系統カードはメンタル) game8 で更新(2026-12-09)
+logic_039,冒険心,logic,common,,R,active,PLv53,yes,no,normal,3,好印象+6・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,normal,2,好印象+7・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,no,no,タイプは要確認(センスの同系統カードはメンタル) game8 で更新(2026-12-09)
 logic_040,きまぐれハート,logic,common,,R,active,PLv54,yes,no,normal,2,元気+3・やる気+5・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,normal,1,元気+4・やる気+6・スキルカード使用数追加+1・スキルカードを引く・眠気を山札のランダムな位置に生成,no,no,タイプは要確認(センスの同系統カードはメンタル) game8 で更新(2026-12-09)
 logic_041,成長痛,logic,common,,R,active,PLv57,yes,no,normal,5,元気+2・やる気+3・好印象+4・スキルカード使用数追加+1・眠気を山札のランダムな位置に生成,normal,5,元気+3・やる気+4・好印象+5・スキルカード使用数追加+1・眠気を山札のランダムな位置に生成,no,no,タイプは要確認(センスの同系統カードはメンタル)
 logic_042,今日もおはよう,logic,common,,R,active,初期,no,no,normal,4,パラメータ+7・好印象+3,normal,4,パラメータ+9・好印象+4,no,no,
@@ -358,7 +358,7 @@ anomaly_025,始まりの笑顔,anomaly,common,,SR,active,PLv34,no,yes,full_power
 anomaly_026,トレンドリーダー,anomaly,common,,SR,active,PLv36,yes,yes,full_power,2,自身を保留に移動・非全力状態の場合スキルカード使用数追加+1・全力の場合パラメータ+3(このレッスン中に増加した全力値の50%分パラメータ上昇量増加・2回)・[成長]自身使用後に全力の場合このスキルカードのパラメータ値増加+5・全力値コスト値増加+1(レッスン中4回),full_power,2,自身を保留に移動・非全力状態の場合スキルカード使用数追加+1・全力の場合パラメータ+10(このレッスン中に増加した全力値の100%分パラメータ上昇量増加・2回)・[成長]自身使用後に全力の場合このスキルカードのパラメータ値増加+5・全力値コスト値増加+1(レッスン中4回),no,no,
 anomaly_027,理想のテンポ,anomaly,common,,SR,active,PLv52,yes,no,normal,5,パラメータ+6(2回)・非温存状態の場合スキルカード使用数追加+1・[成長]直接効果で指針を変更するたびこのスキルカードのパラメータ値増加+5,normal,5,パラメータ+6(2回)・非温存状態の場合スキルカード使用数追加+1・[成長]直接効果で指針を変更するたびこのスキルカードのパラメータ値増加+7,no,no,game8 で更新(2026-12-09)
 anomaly_028,トレーニングの成果,anomaly,common,,SR,active,PLv58,yes,no,normal,5,全力値+3・パラメータ+28(累積全力値の100%分パラメータ上昇量増加)・以降1回まで全力を解除後非全力状態の場合温存2段階目に変更,normal,5,全力値+3・パラメータ+28(累積全力値の200%分パラメータ上昇量増加)・以降1回まで全力を解除後非全力状態の場合温存2段階目に変更,no,no,game8 で更新(2026-12-09)
-anomaly_029,オーバードライブ,anomaly,common,,SR,active,PLv58,yes,no,normal,5,強気に変更・パラメータ+4・全力値+2・スキルカード使用数追加+1・眠気を山札のランダムな位置に生成・次のターン温存に変更,normal,4,元気+1・強気に変更・パラメータ+4(2回)・全力値+2・スキルカード使用数追加+1・眠気を山札のランダムな位置に生成・次のターン温存に変更,no,no,game8 で更新(2026-12-09)
+anomaly_029,オーバードライブ,anomaly,common,,SR,active,PLv58,yes,no,normal,5,強気に変更・パラメータ+4・全力値+2・スキルカード使用数追加+1・眠気を山札のランダムな位置に生成・次のターン温存に変更,normal,4,強気に変更・パラメータ+4(2回)・全力値+2・スキルカード使用数追加+1・眠気を山札のランダムな位置に生成・次のターン温存に変更,no,no,game8 で更新(2026-12-09)
 anomaly_030,アンダンテ,anomaly,common,,SR,active,PLv73,yes,no,full_power,2,強気に変更・パラメータ+10・熱意増加+10%,full_power,2,強気に変更・パラメータ+18・熱意増加+10%,no,no,
 anomaly_031,潜在能力,anomaly,common,,SR,mental,初期,yes,no,normal,6,元気+10・全力値+3・手札を選択し保留に移動,normal,6,元気+15・全力値+4・手札を選択し保留に移動,no,no,
 anomaly_032,カウントダウン,anomaly,common,,SR,mental,初期,yes,no,normal,2,温存に変更・元気+8,normal,2,温存に変更・元気+13,no,no,
@@ -369,7 +369,7 @@ anomaly_036,インフルエンサー,anomaly,common,,SR,mental,PLv24,yes,yes,nor
 anomaly_037,忍耐力,anomaly,common,,SR,mental,PLv28,yes,no,normal,2,温存に変更・元気+5・全力値+2,normal,2,温存2段階目に変更・元気+5・全力値+3,no,no,
 anomaly_038,切磋琢磨,anomaly,common,,SR,mental,PLv32,no,yes,normal,1,全力値+2・山札か捨札にあるスキルカードを選択し保留に移動・スキルカード使用数追加+1・指針固定1ターン,normal,0,全力値+3・山札か捨札にあるスキルカードを選択し保留に移動・スキルカード使用数追加+1・指針固定1ターン,no,no,
 anomaly_039,フルスロットル,anomaly,common,,SR,mental,PLv54,yes,yes,normal,2,温存に変更・熱意増加+100%(3ターン)・スキルカード使用数追加+1・スキルカードを3枚引く・眠気を山札のランダムな位置に生成,normal,2,温存に変更・熱意増加+150%(3ターン)・スキルカード使用数追加+1・スキルカードを3枚引く・眠気を山札のランダムな位置に生成,no,no,
-anomaly_040,リスキーチャンス,anomaly,common,,SR,mental,PLv54,yes,yes,normal,4,全力値+3・全力値増加量増加+50%(3ターン)・スキルカード使用数追加+1・スキルカードを2枚引く・眠気を山札のランダムな位置に生成,normal,3,元気+1・全力値+3・全力値増加量増加+50%(4ターン)・スキルカード使用数追加+1・スキルカードを2枚引く・眠気を山札のランダムな位置に生成,no,no,game8 で更新(2026-12-09)
+anomaly_040,リスキーチャンス,anomaly,common,,SR,mental,PLv54,yes,yes,normal,4,全力値+3・全力値増加量増加+50%(3ターン)・スキルカード使用数追加+1・スキルカードを2枚引く・眠気を山札のランダムな位置に生成,normal,3,全力値+3・全力値増加量増加+50%(4ターン)・スキルカード使用数追加+1・スキルカードを2枚引く・眠気を山札のランダムな位置に生成,no,no,game8 で更新(2026-12-09)
 anomaly_041,タフネス,anomaly,common,,SR,mental,PLv63,yes,yes,normal,5,温存になった回数が2回以上の場合使用可・温存に変更・スキルカード使用数追加+1・アクティブスキルカードのパラメータ値増加+14・コスト値増加+1,normal,4,温存になった回数が2回以上の場合使用可・温存に変更・スキルカード使用数追加+1・アクティブスキルカードのパラメータ値増加+18・コスト値増加+1,no,no,
 anomaly_042,達成感,anomaly,common,,SR,mental,PLv68,yes,yes,normal,6,温存に変更・スキルカード使用数追加+1・以降3回まで全力を解除後非全力状態の場合温存に変更,normal,3,温存に変更・スキルカード使用数追加+1・以降3回まで全力を解除後非全力状態の場合温存に変更,no,no,game8 で更新(2026-12-09)
 anomaly_043,ジャストアピール,anomaly,common,,R,active,初期,yes,no,normal,7,パラメータ+15・全力値+2,normal,5,パラメータ+15・全力値+3,no,no,game8 で更新(2026-12-09)
@@ -378,7 +378,7 @@ anomaly_045,一歩,anomaly,common,,R,active,PLv2,yes,no,normal,4,パラメータ
 anomaly_046,ラッキー♪,anomaly,common,,R,active,PLv9,yes,no,normal,3,パラメータ+8・強気の場合全力値+3,normal,2,パラメータ+10・強気の場合全力値+4,no,no,game8 で更新(2026-12-09)
 anomaly_047,積み重ね,anomaly,common,,R,active,PLv13,no,no,normal,3,全力値+2・温存の場合自身を保留に移動・全力の場合パラメータ+20,normal,2,全力値+2・温存の場合自身を保留に移動・全力の場合パラメータ+35,no,no,game8 で更新(2026-12-09)
 anomaly_048,精一杯,anomaly,common,,R,active,PLv14,yes,no,normal,6,強気に変更・パラメータ+6(2回),normal,4,強気に変更・パラメータ+7(2回),no,no,game8 で更新(2026-12-09)
-anomaly_049,形勢逆転,anomaly,common,,R,active,PLv51,yes,no,normal,4,強気に変更・パラメータ+9・除外以外のトラブルカードが2枚以上の場合スキルカードを引く,normal,3,元気+1・強気に変更・パラメータ+13・除外以外のトラブルカードが2枚以上の場合スキルカードを2枚引く,no,no,game8 で更新(2026-12-09)
+anomaly_049,形勢逆転,anomaly,common,,R,active,PLv51,yes,no,normal,4,強気に変更・パラメータ+9・除外以外のトラブルカードが2枚以上の場合スキルカードを引く,normal,3,強気に変更・パラメータ+13・除外以外のトラブルカードが2枚以上の場合スキルカードを2枚引く,no,no,game8 で更新(2026-12-09)
 anomaly_050,ノンストップ,anomaly,common,,R,active,PLv52,yes,no,normal,3,全力値+2・以降1回までターン開始時全力の場合パラメータ+20・除外以外のトラブルカードが2枚以上の場合手札を選択し保留に移動,normal,2,全力値+3・以降1回までターン開始時に全力の場合パラメータ+20・除外以外のトラブルカードが2枚以上の場合手札を選択し保留に移動,no,no,game8 で更新(2026-12-09)
 anomaly_051,ハッスル,anomaly,common,,R,active,PLv71,yes,no,normal,4,強気に変更・全力値+2・アクティブスキルカードのパラメータ値増加+4,normal,4,強気に変更・全力値+3・アクティブスキルカードのパラメータ値増加+6,no,no,
 anomaly_052,ハッピー♪,anomaly,common,,R,mental,初期,yes,no,normal,3,温存に変更・元気+7,normal,2,温存に変更・元気+10,no,no,game8 で更新(2026-12-09)

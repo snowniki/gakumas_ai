@@ -166,7 +166,7 @@ const std::map<std::string, ActionKind> kActions = {
     {"hold_use_free", ActionKind::HoldUseFree}, {"use_random_r_free", ActionKind::UseRandomRFree},
     {"mod", ActionKind::Mod}, {"reuse_self", ActionKind::ReuseSelf}, {"hp_lose", ActionKind::HpLose},
     {"move_idol_hand", ActionKind::MoveIdolHand}, {"choose_to_hand", ActionKind::ChooseToHand},
-    {"copy_hand_bottom", ActionKind::CopyHandBottom},
+    {"copy_hand_bottom", ActionKind::CopyHandBottom}, {"upgrade_hand", ActionKind::UpgradeHand},
 };
 
 // "good_ge:1;stance_full" → 条件のリスト。hand_named_ge は "hand_named_ge:1" で、カード名は name 列から
@@ -271,6 +271,11 @@ void load_variants(const std::string& path, CardDb& db) {
         v.text = t.get(r, "effect");
         v.cost_type = parse_cost_type(t, r, "cost_type");
         v.cost = parse_int(t, r, "cost");
+        if (t.has("once_per_lesson")) {
+            const std::string& o = t.get(r, "once_per_lesson");
+            if (o == "yes") v.once_override = 1;
+            if (o == "no") v.once_override = 0;
+        }
         db.at(id).variants[t.get(r, "plus") + "|" + t.get(r, "variant")] = v;
     }
 }

@@ -141,6 +141,12 @@ def main():
         if "要確認" in r.get("checked", "") and r["note"].startswith("game8 から追加"):
             r["note"] = "game8 から追加。タイプ・制限・コストは wikiwiki"
             r["checked"] = "no"
+    # game8 は強化後のコストの下がり方を「元気+1」と書くことがある。元気コストの差と同じなら消す
+    for r in rows:
+        m = re.match(r"^元気\+(\d+)・", r["effect_plus"])
+        if (m and "元気+" not in r["effect"] and r["cost_type"] == r["cost_type_plus"] == "normal" and r["cost"]
+                and r["cost_plus"] and int(r["cost"]) - int(r["cost_plus"]) == int(m.group(1))):
+            r["effect_plus"] = r["effect_plus"][m.end():]
     for r in rows:
         r.setdefault("legend", "")
         if not r.get("legend"):

@@ -425,6 +425,8 @@ def parse_action(s, ctx):
         return A("hp_lose", int(m[1]))
     if s == "山札か捨札にあるアイドル固有スキルカード1枚を手札に移動":
         return A("move_idol_hand")
+    if s in ("手札を全てレッスン中強化", "手札をすべてレッスン中強化"):
+        return A("upgrade_hand")
     if s in ("手札を1枚まで選択し山札の一番下に複製", "手札を1枚まで選択し、山札の一番下に複製"):
         return A("copy_hand_bottom")
     if s == "山札か捨札にあるスキルカードを選択し手札に移動":
@@ -633,11 +635,19 @@ def variant_name(parsed):
     return ";".join(f"{k}:{n}" for k, n in parsed)
 
 
-def apply_customs(card, plus, parsed, customs):
-    """カスタマイズした版のコストと効果の文章を返す"""
+def apply_customs(card, plus, parsed, customs, with_once=False):
+    """カスタマイズした版のコストと効果の文章を返す(with_once=True なら「レッスン中1回」の上書きも返す)
+
+    customs.csv の op:
+      replace: find(文字そのまま)か find_re(正規表現)の最初の1か所を text に置き換える
+      append:  効果の最後に text を足す
+      cost:    コストを text にする
+      once:    「レッスン中1回」を text(yes/no)にする
+    """
     cost_type = card["cost_type_plus" if plus == "yes" else "cost_type"]
     cost = card["cost_plus" if plus == "yes" else "cost"]
     text = card["effect_plus" if plus == "yes" else "effect"]
+    once = ""
     wanted = dict(parsed)
     found = set()
     appends = []
@@ -646,21 +656,39 @@ def apply_customs(card, plus, parsed, customs):
             continue
         found.add(c["key"])
         if c["op"] == "replace":
-            if c["find"] not in text:
-                raise SystemExit(f"customs.csv: {card['name']} の効果に「{c['find']}」がありません")
-            text = text.replace(c["find"], c["text"], 1)
+            pat = c.get("find_re") or ""
+            if pat:
+                new, n = re.subn(pat, c["text"], text, count=1)
+                if n == 0:
+                    raise Unsupported(f"customs.csv: {card['name']} の効果に {pat} がありません")
+                text = new
+            else:
+                if c["find"] not in text:
+                    raise Unsupported(f"customs.csv: {card['name']} の効果に「{c['find']}」がありません")
+                text = text.replace(c["find"], c["text"], 1)
+        elif c["op"] == "set":
+            # find_re があれば置き換え、無ければ足す
+            new, n = re.subn(c["find_re"], c["text"], text, count=1)
+            if n:
+                text = new
+            else:
+                appends.append(c["text"])
         elif c["op"] == "append":
             appends.append(c["text"])
         elif c["op"] == "cost":
             cost = c["text"]
+        elif c["op"] == "once":
+            once = c["text"]
         else:
-            raise SystemExit(f"customs.csv: 知らない op です: {c['op']}")
+            raise Unsupported(f"customs.csv: 知らない op です: {c['op']}")
     missing = set(wanted) - found
     if missing:
         raise SystemExit(f"customs.csv に {card['name']} のカスタマイズ {', '.join(sorted(missing))} がありません")
     if appends:
         # 付け足した部品は、直前のトリガーの続きにしないよう印を付ける
         text = "・".join([text] + [APPEND_MARK + a for a in appends])
+    if with_once:
+        return cost_type, cost, text, once
     return cost_type, cost, text
 
 
@@ -805,16 +833,17 @@ def main():
     variant_rows = []
     for card_id, plus, variant in deck_variants(cards_by_id):
         card = cards_by_id[card_id]
-        cost_type, cost, text = apply_customs(card, plus, parse_custom(variant), customs)
         try:
+            cost_type, cost, text, once = apply_customs(card, plus, parse_custom(variant), customs, with_once=True)
             rows = compile_text(text)
         except Unsupported as e:
             raise SystemExit(f"カスタマイズした {card['name']} の効果を読み取れません: {e}")
         out_rows += to_rows(card, plus, variant, rows)
         variant_rows.append({"id": card_id, "name": card["name"], "plus": plus, "variant": variant,
-                             "cost_type": cost_type, "cost": cost, "effect": text.replace(APPEND_MARK, "")})
+                             "cost_type": cost_type, "cost": cost, "once_per_lesson": once,
+                             "effect": text.replace(APPEND_MARK, "")})
     with open(VARIANTS, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["id", "name", "plus", "variant", "cost_type", "cost", "effect"],
+        w = csv.DictWriter(f, fieldnames=["id", "name", "plus", "variant", "cost_type", "cost", "once_per_lesson", "effect"],
                            lineterminator="\n")
         w.writeheader()
         w.writerows(variant_rows)

@@ -15,6 +15,12 @@ void note(State& s, const std::string& text) {
     if (s.logging) s.log.push_back(text);
 }
 
+// 「レッスン中1回」か(カスタマイズで制限を消したカードは false)
+bool card_once(const DeckCard& c) {
+    int o = c.version().once_override;
+    return o < 0 ? c.def->once_per_lesson : o == 1;
+}
+
 const char* event_name(Event e) {
     switch (e) {
         case Event::TurnStart: return "ターン開始時";
@@ -430,7 +436,7 @@ void use_free(State& s, std::vector<int>& from, int uid, Rng& rng, int depth) {
     remove_from(from, uid);
     apply_card_effects(s, uid, rng, depth + 1, false);
     ++s.used_count;
-    if (s.cards[uid].def->once_per_lesson) {
+    if (card_once(s.cards[uid])) {
         s.exile.push_back(uid);
         fire(s, Event::Exile, rng, uid, 0, depth + 1);
     } else {
@@ -759,6 +765,17 @@ void do_action(State& s, const Action& a, const Ctx& ctx, Rng& rng) {
             if (found.empty() || static_cast<int>(s.hand.size()) >= kHandLimit) return;
             auto [zone, uid] = found[choose(s, names_of(s, found), rng)];
             move_to_hand(s, *zone, uid, rng, depth);
+            return;
+        }
+        case ActionKind::UpgradeHand: {
+            // 手札を全てレッスン中強化(+が無いカード・+のカスタマイズ版が無いカードはそのまま)
+            for (int uid : s.hand) {
+                DeckCard& c = s.cards[uid];
+                if (c.plus || !c.def->plus.exists || !c.def->plus.has_effects) continue;
+                if (!c.variant.empty() && !c.def->variants.count("yes|" + c.variant)) continue;
+                c.plus = true;
+                note(s, "  " + c.display_name() + " をレッスン中強化");
+            }
             return;
         }
         case ActionKind::CopyHandBottom: {
@@ -1262,7 +1279,7 @@ void use_card(State& s, int uid, Rng& rng) {
     if (to_hold) {
         s.hold.push_back(uid);
         fire(s, Event::SelfToHold, rng, uid, 0, 0);
-    } else if (s.cards[uid].def->once_per_lesson) {
+    } else if (card_once(s.cards[uid])) {
         s.exile.push_back(uid);
         fire(s, Event::Exile, rng, uid, 0, 0);
     } else {

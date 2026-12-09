@@ -164,10 +164,12 @@
 - uses: スキルカード使用数追加+1(2回)
 
 # カスタマイズ(data/customs.csv)
-- デッキ csv の custom 列に「キー:段階」を `;` 区切りで書く(例 `start_in_hand;motivation_up:1`)
-- 「〜追加」は効果の最後に付け足す。値が上がるものは文章の数字を置き換える
+- wikiwiki「カスタマイズ早見表」から `python tools/import_customs.py <保存したHTML>` で作る
+- 1行 = 1枚のカードの1つの強化枠(a / b / c)の1つの段階(1〜3)。デッキ csv の custom 列には「a:2;c:1」のように書く
+- 表の値は強化後の数値として、効果の文の数値を置き換える(無ければ足す)。op は replace / set(あれば置き換え・無ければ足す)/ append / cost / once(レッスン中1回の制限を消す)
+- status が ok でない行は、表の値を効果に当てはめられないか、シミュレーターがまだ読めない(探索では使わない)
+- max はそのカードの強化上限(段階の合計)。cost_pp はその段階にする P ポイント(今回のシミュレーションでは使わない)
 - `python tools/compile_effects.py` を実行すると、デッキで使っている組み合わせだけ effects.csv と variants.csv に作られる
-- 数値は攻略サイトの値。2026/3/31 の上方修正より前の情報もあるので、ゲームで確かめること
 
 # Pドリンク(data/drinks.csv)
 - 28種。攻略wiki(seesaawiki「Pドリンク一覧」、ゲームエイト)をもとに、読み取れる文章(effect 列)に書き直した

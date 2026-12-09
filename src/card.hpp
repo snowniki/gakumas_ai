@@ -65,6 +65,7 @@ enum class ActionKind {
     MoveIdolHand,     // 山札か捨札のアイドル固有カード1枚を手札に移動
     ChooseToHand,     // 山札か捨札のカードを選んで手札に移動(今は乱数で選ぶ)
     CopyHandBottom,   // 手札を1枚まで選び、山札の一番下に複製(今は乱数で選ぶ)
+    UpgradeHand,      // 手札を全てレッスン中強化
 };
 
 struct Action {
@@ -120,6 +121,7 @@ struct CardVersion {
     std::string text;          // 表示用の効果の文章
     bool has_effects = false;  // effects.csv に効果があるか(読み取れなかったカードは false)
     bool start_in_hand = false;
+    int once_override = -1;    // カスタマイズで「レッスン中1回」を変えたとき(0=制限なし、1=1回)。-1 はカードのまま
     std::vector<Cond> use_conditions;
     std::vector<Effect> effects;
     // 「元気効果のスキルカード」などの判定に使う印
