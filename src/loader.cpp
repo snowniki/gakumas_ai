@@ -643,11 +643,17 @@ RunConfig load_run(const std::string& path, const std::map<std::string, std::str
             const std::string& v = pidol[key];
             return v.empty() ? 0 : std::stoi(v);
         };
-        int training = num("training"), bloom = num("bloom"), affection = num("affection");
+        // 育成状況(特訓・才能開花・親愛度・True End)は挑戦の設定(run)に書く。p_idols.csv はデータベースだけ
+        auto run_num = [&](const std::string& key) {
+            if (run.count(key) && !run[key].empty()) return std::stoi(run[key]);
+            return num(key);
+        };
+        auto run_yes = [&](const std::string& key) { return (run.count(key) ? run[key] : pidol[key]) == "yes"; };
+        int training = run_num("training"), bloom = run_num("bloom"), affection = run_num("affection");
         // 体力 = 初期値 + True End・親愛度・特訓・才能開花のボーナス
         int hp = num("hp_base");
-        if (pidol["te_hajime"] == "yes") hp += num("hp_te_hajime");
-        if (pidol["te_nia"] == "yes") hp += num("hp_te_nia");
+        if (run_yes("te_hajime")) hp += num("hp_te_hajime");
+        if (run_yes("te_nia")) hp += num("hp_te_nia");
         if (affection >= 22) hp += num("hp_affection22");
         if (affection >= 25) hp += num("hp_affection25");
         if (training >= 1) hp += num("hp_training1");
@@ -820,7 +826,8 @@ void apply_run(RunConfig& rc, std::vector<DeckCard>& deck, Loadout& loadout, con
     // 固有スキルカード: 特訓の段階で+かどうかを決める(カスタマイズはそのまま)
     if (!rc.unique_card_id.empty()) {
         for (DeckCard& c : deck) {
-            if (c.card_id != rc.unique_card_id) continue;
+            // 固有カードが2枚あるときは ; でつないでいる
+            if ((";" + rc.unique_card_id + ";").find(";" + c.card_id + ";") == std::string::npos) continue;
             if (rc.unique_card_plus && !(c.def->plus.exists && c.def->plus.has_effects)) continue;
             c.plus = rc.unique_card_plus;
         }

@@ -1,91 +1,168 @@
-﻿id,name,character,rarity,plan,owned,unique_card,unique_card_name,unique_pitem,unique_pitem_name,hp_base,hp_te_hajime,hp_te_nia,hp_affection22,hp_affection25,hp_training1,hp_training5,hp_bloom4,training,bloom,affection,te_hajime,te_nia,checked,note
-hiro_koukei,【光景】篠澤広,hiro,SSR,logic,yes,logic_127,本気の趣味,,みちくさ研究ノート,36,,,,,,,,7,4,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓7・才能開花4時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-hiro_garakuta,【ガラクタロード】篠澤広,hiro,SSR,sense,yes,sense_127,わたしだけの思い出,,すべてを賭けた輝き,33,,,,,,,,6,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-hiro_me,【め】篠澤広,hiro,SSR,anomaly,yes,,わたしは、風！,,止まない嵐,33,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-hiro_sunfaded,【サンフェーデッド】篠澤広,hiro,SSR,anomaly,yes,anomaly_104,日が差す方へ,,原点へのチケット,33,,,,,,,,6,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-hiro_michinaru,【みちなるひろがる】篠澤広,hiro,SSR,logic,yes,,,,みちなるシグナル,33,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-hiro_miracle,【ミラクルナナウ(ﾟ∀ﾟ)!】篠澤広,hiro,SSR,anomaly,yes,anomaly_105,でこれーとまじっく,,たこやきテクノドッグ,33,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-hiro_happymille,【ハッピーミルフィーユ】篠澤広,hiro,SSR,anomaly,yes,anomaly_103,がんばった、よ,pitem_011,れんしゅーのしるし,33,,,,,,,,6,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-hiro_campus,【Campus mode!!】篠澤広,hiro,SSR,logic,yes,,エウレカ！,,選びとった熱,33,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-hiro_contrast,【コントラスト】篠澤広,hiro,SSR,sense,yes,sense_125,バスに揺られて,,まだ見ぬ世界へ,33,,,,,,,,6,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-hiro_ichiban,【一番向いてないこと】篠澤広,hiro,SR,logic,yes,logic_126,苦しいのが好き,,だれでもわかる入門書,33,,,,,,,,6,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_wonder,【Wonder Scale】倉本千奈,china,SSR,logic,yes,logic_117,お嬢様の晴れ舞台,,ひみつ特訓カーデ,37,,,,,,,,7,4,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓7・才能開花4時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_michinaru,【みちなるひろがる】倉本千奈,china,SSR,sense,yes,,ときどきはそのまま,,,34,,,,,,,,6,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_sora,【空と約束】倉本千奈,china,SSR,sense,yes,,,,,34,,,,,,,,6,3,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花3時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_garakuta,【ガラクタロード】倉本千奈,china,SSR,anomaly,yes,anomaly_100,わずかずつの歩み,,,34,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_howling,【Howling over the World】倉本千奈,china,SSR,anomaly,yes,,,,伝説のidol装備,34,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_yukidoke,【雪解けに】倉本千奈,china,SSR,logic,yes,,,,春のおとずれ,34,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_kasou,【仮装狂騒曲】倉本千奈,china,SSR,sense,yes,,悪戯しちゃいますわ！,,,34,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_onsen,【ようこそ初星温泉】倉本千奈,china,SSR,sense,yes,sense_114,こくりとひとくち,,温泉の後のお楽しみ,34,,,,,,,,6,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_hibi,【日々、発見的ステップ！】倉本千奈,china,SSR,sense,yes,sense_113,お茶会へようこそ♪,,ときめきのいっぱい,34,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_shoshin,【初心】倉本千奈,china,R,sense,yes,sense_112,初めての色,,初心の証・千奈,34,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_mune,【胸を張って一歩ずつ】倉本千奈,china,SR,logic,yes,logic_116,いっしょけんめい,,しょげないハンカチ,28,,,,,,,,0,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-saki_wildest,【Wildest Flower】花海咲季,saki,SSR,logic,yes,logic_089,鮮やかに咲く花,,すべてを超えた先へ,38,,,,,,,,6,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-saki_gamushara,【がむしゃらに行こう！】花海咲季,saki,SSR,anomaly,yes,,泥臭くあれ！,,ごちゃまぜパッション,41,,,,,,,,6,4,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花4時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-saki_campus,【Campus mode!!】花海咲季,saki,SSR,sense,yes,sense_089,これまでもこれからも,,向き合う覚悟,38,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-saki_kokon,【古今東西ちょちょいのちょい】花海咲季,saki,SSR,sense,yes,sense_088,ちょちょいのちょい,,,38,,,,,,,,6,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-saki_kangiku,【冠菊】花海咲季,saki,SSR,logic,yes,logic_087,金魚すくいで勝負,,敗れ知らずのポイ,35,,,,,,,,4,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-saki_boom,【Boom Boom Pow】花海咲季,saki,SSR,logic,yes,,POW！,,勝ちへのこだわり,35,,,,,,,,4,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-saki_fighting,【Fighting My Way】花海咲季,saki,SSR,sense,yes,sense_087,絶対に負けない,,共に戦うタオル,35,,,,,,,,4,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-saki_gomyway,【GO MY WAY!!】花海咲季,saki,SSR,sense,yes,sense_090,伝説への挑戦,,ふらいとライオン,35,,,,,,,,0,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-saki_ichiban,【わたしが一番！】花海咲季,saki,SR,sense,yes,sense_086,一番は譲らない,,咲季の完全食レシピ,35,,,,,,,,0,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-temari_garakuta,【ガラクタロード】月村手毬,temari,SSR,logic,yes,logic_095,クールすぎるアイドル,,太陽を超える輝き,37,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-temari_ittai,【一体いつから】月村手毬,temari,SSR,anomaly,yes,,,,憧れのはじまり,37,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-temari_gamushara,【がむしゃらに行こう！】月村手毬,temari,SSR,logic,yes,logic_094,空まで一直線,,,37,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-temari_yukidoke,【雪解けに】月村手毬,temari,SSR,anomaly,yes,,おてつき注意！,pitem_012,勝利の1枚,34,,,,,,,,3,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓3・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-temari_kasou,【仮装狂騒曲】月村手毬,temari,SSR,logic,yes,logic_093,悪戦苦闘ハンドメイド,,ぶきっちょコウモリ,34,,,,,,,,3,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓3・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-temari_ivy,【アイヴイ】月村手毬,temari,SSR,logic,yes,logic_092,絡まる想い,pitem_003,これが、私,34,,,,,,,,0,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-temari_luna,【Luna say maybe】月村手毬,temari,SSR,sense,yes,sense_093,それぞれの道,,自分を守るイヤホン,34,,,,,,,,0,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-temari_ippiki,【一匹狼】月村手毬,temari,SR,sense,yes,sense_092,ローン・ウルフ,,,34,,,,,,,,0,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-kotone_sekai,【世界一可愛い私】藤田ことね,kotone,SSR,logic,yes,logic_099,よそ見はダメ♪,,ビッグドリーム貯金箱,36,,,,,,,,7,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓7・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-kotone_jiko,【自己肯定感爆上げ↑↑しゅきしゅきソング】藤田ことね,kotone,SSR,sense,yes,sense_098,自己肯定感爆上げ↑↑,,,36,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-kotone_gamushara,【がむしゃらに行こう！】藤田ことね,kotone,SSR,sense,yes,sense_099,かましちゃえ♪,,フレフレあたし！,36,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-kotone_ameagari,【雨上がりのアイリス】藤田ことね,kotone,SSR,anomaly,yes,anomaly_089,あたらしい光,,雨上がりの虹,36,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-kotone_campus,【Campus mode!!】藤田ことね,kotone,SSR,logic,yes,logic_102,自慢のお姉ちゃんだぞ,,あたしだけの一番星,36,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-kotone_whitenight,【White Night! White Wish!】藤田ことね,kotone,SSR,logic,yes,logic_101,メリクリで～す♪,,費用0円愛情MAX,40,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-kotone_yellow,【Yellow Big Bang！】藤田ことね,kotone,SSR,sense,yes,sense_097,アドレナリン全開,,最高にハッピーの源,33,,,,,,,,4,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-kotone_kawaii,【カワイイ♡はじめました】藤田ことね,kotone,SR,logic,yes,logic_098,Colorful Cute!,,お気にのスニーカー,33,,,,,,,,2,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓2・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-tsubame_garakuta,【ガラクタロード】雨夜燕,tsubame,SSR,anomaly,yes,,結果としての今,,ヒーローの輝き,36,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-tsubame_campus,【Campus mode!!】雨夜燕,tsubame,SSR,sense,yes,sense_100,ダークヒーローの誕生,,あの頃憧れたヒーロー,36,,,,,,,,6,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-tsubame_riron,【理論武装して】雨夜燕,tsubame,SSR,logic,yes,logic_104,私は、決して,,ふさわしい、私,36,,,,,,,,6,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-tsubame_shoshi,【初志貫徹】雨夜燕,tsubame,SR,logic,yes,logic_103,紫電一閃,,一筆入魂,33,,,,,,,,0,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-mao_mite,【見て】有村麻央,mao,SSR,sense,yes,sense_105,見つけた世界で,,水も滴る王子様,36,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-mao_miracle,【ミラクルナナウ(ﾟ∀ﾟ)!】有村麻央,mao,SSR,logic,yes,logic_107,ドラマチックホリデー,,,36,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-mao_feeljewel,【Feel Jewel Dream】有村麻央,mao,SSR,logic,yes,logic_106,月夜のランウェイ,,,33,,,,,,,,4,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-mao_hajimari,【はじまりはカッコよく】有村麻央,mao,SR,sense,yes,,,,Dearリトルプリンス,33,,,,,,,,2,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓2・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-mao_fluorite,【Fluorite】有村麻央,mao,SSR,sense,yes,sense_103,盛装の華形,,,33,,,,,,,,0,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-lilja_sakura,【桜フォトグラフ】葛城リーリヤ,lilja,SSR,anomaly,yes,anomaly_096,放課後おしゃべり,,積み重ねた努力,33,,,,,,,,4,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-lilja_kyokkou,【極光】葛城リーリヤ,lilja,SSR,anomaly,yes,anomaly_095,きらきらプリズム,,小さな銀河,33,,,,,,,,4,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-lilja_hitotsu,【一つ踏み出した先に】葛城リーリヤ,lilja,SR,logic,yes,logic_109,純白の妖精,,,30,,,,,,,,0,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sumika_lovejoy,【Love & Joy】紫雲清夏,sumika,SSR,sense,yes,sense_122,もうためらわない,,,35,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sumika_sakura,【桜フォトグラフ】紫雲清夏,sumika,SSR,sense,yes,sense_121,ヒーローとの出会い,,,35,,,,,,,,6,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sumika_miracle,【ミラクルナナウ(ﾟ∀ﾟ)!】紫雲清夏,sumika,SSR,logic,yes,,,,,32,,,,,,,,4,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sumika_campus,【Campus mode!!】紫雲清夏,sumika,SSR,logic,yes,logic_123,また、飛べる,,,32,,,,,,,,4,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sumika_semiblue,【キミとセミブルー】紫雲清夏,sumika,SSR,logic,yes,,,,,32,,,,,,,,4,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sumika_tame,【Tame-Lie-One-Step】紫雲清夏,sumika,SSR,sense,yes,,,,,32,,,,,,,,4,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sumika_kakushita,【カクシタワタシ】紫雲清夏,sumika,SSR,anomaly,yes,anomaly_101,踏切の先に,,,32,,,,,,,,3,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓3・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sumika_restart,【夢へのリスタート】紫雲清夏,sumika,SR,sense,yes,sense_119,勇気の一歩,,放課後のらくがき,32,,,,,,,,0,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sena_garakuta,【ガラクタロード】十王星南,sena,SSR,logic,yes,logic_135,光り輝く道しるべ,,頂点の輝き,36,,,,,,,,6,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sena_sekirara,【赤裸々】十王星南,sena,SSR,logic,yes,logic_133,私を超えて,,最初の島,36,,,,,,,,6,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sena_starmine,【Star-mine】十王星南,sena,SSR,anomaly,yes,anomaly_110,待ち望んだ瞬間,,夢見る星,36,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sena_ourchant,【Our Chant】十王星南,sena,SSR,logic,yes,logic_132,湧き上がる気持ち,pitem_004,一番星の挑戦状,33,,,,,,,,4,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sena_happymille,【ハッピーミルフィーユ】十王星南,sena,SSR,logic,yes,logic_131,あなたにあげる,,相手への深い愛,33,,,,,,,,4,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sena_campus,【Campus mode!!】十王星南,sena,SSR,sense,yes,sense_129,夢はまだ続く,,いつかの小さな星,33,,,,,,,,4,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sena_nee,【「ねえ、言っちゃうよ。」】十王星南,sena,SSR,sense,yes,sense_130,見惚れる横顔,,溶けてゆく夏,33,,,,,,,,0,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-sena_yabou,【小さな野望】十王星南,sena,SSR,anomaly,yes,,,,,33,,,,,,,,0,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-misuzu_tsukinokame,【ツキノカメ】秦谷美鈴,misuzu,SSR,anomaly,yes,,,,いつもの持ち物,35,,,,,,,,6,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-misuzu_endless,【ENDLESS DANCE】秦谷美鈴,misuzu,SSR,logic,yes,,,,,32,,,,,,,,4,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-misuzu_yukkuri,【ゆっくり、一歩ずつ】秦谷美鈴,misuzu,SR,anomaly,yes,anomaly_113,休み休み、前へ,,そよ風に揺れる髪飾り,32,,,,,,,,4,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-ume_mashiro,【真っ白いページと水彩の主人公】花海佑芽,ume,SSR,logic,yes,logic_147,あたしがいるよ,pitem_001,夢を創るステッキ,35,,,,,,,,6,1,,,,yes,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花1時点)をhp_baseに入れた。
-ume_starmine,【Star-mine】花海佑芽,ume,SSR,logic,yes,logic_146,つかみ取った未来,,,32,,,,,,,,4,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-ume_riceball,【The Rolling Riceball】花海佑芽,ume,SSR,logic,yes,logic_145,おっきなおにぎり,,転がり続ける元気の源,32,,,,,,,,4,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-ume_agitato,【Agitato】花海佑芽,ume,SSR,anomaly,yes,,,,小悪魔の色気,32,,,,,,,,0,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-ume_hajimeh,【アイドル、はじめっ！】花海佑芽,ume,SR,logic,yes,logic_143,未完の大器,,,32,,,,,,,,0,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-rinami_happymille,【ハッピーミルフィーユ】姫崎莉波,rinami,SSR,anomaly,yes,,受け取ってくれる？,pitem_010,あまいくちどけ,35,,,,,,,,6,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-rinami_luv,【L.U.V】姫崎莉波,rinami,SSR,logic,yes,logic_151,また、明日,,これでばっちり,38,,,,,,,,6,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓6・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-rinami_semiblue,【キミとセミブルー】姫崎莉波,rinami,SSR,sense,yes,sense_140,入道雲と、きみ,,きみと分け合う夏,32,,,,,,,,4,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓4・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-rinami_onsen,【ようこそ初星温泉】姫崎莉波,rinami,SSR,logic,yes,,ほっとひといき,,ぱたぱたうちわ,32,,,,,,,,0,1,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花1時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-rinami_clumsy,【clumsy trick】姫崎莉波,rinami,SSR,sense,yes,,,,,32,,,,,,,,0,2,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花2時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-rinami_watashirashisa,【『私らしさ』のはじまり】姫崎莉波,rinami,SR,sense,yes,sense_138,寄り添う気持ち,,きみへの差し入れ,32,,,,,,,,0,0,,,,no,2026-12-08の所持アイドル録画: 画面の体力(特訓0・才能開花0時点)をhp_baseに入れた。固有カード・Pアイテム名は録画のポップアップを文字読み取りしたもので要確認
-china_campus,【Campus mode!!】倉本千奈,china,SSR,logic,no,,,,,23,2,1,1,1,3,3,3,0,0,0,no,no,no,体力は学マスwikiの表(最大37)。録画には無い(未所持)
-temari_campus,【Campus mode!!】月村手毬,temari,SSR,sense,no,,,,,30,2,,1,1,,3,3,0,0,0,no,no,no,体力は学マスwikiの表(最大40)。録画には無い(未所持)
+﻿id,name,character,rarity,plan,sub_plan,obtain,unique_card,unique_card_name,unique_pitem,unique_pitem_name,hp_base,hp_te_hajime,hp_te_nia,hp_affection22,hp_affection25,hp_training1,hp_training5,hp_bloom4,unique_source,note
+hiro_koukei,【光景】篠澤広,hiro,SSR,logic,motivation,恒常,logic_127,本気の趣味,pitem_048,みちくさ研究ノート,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+hiro_garakuta,【ガラクタロード】篠澤広,hiro,SSR,sense,concentration,フェス限定,sense_127,わたしだけの思い出,,すべてを賭けた輝き,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+hiro_me,【め】篠澤広,hiro,SSR,anomaly,full_power,恒常,anomaly_106,わたしは、風!,,止まない嵐,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+hiro_sunfaded,【サンフェーデッド】篠澤広,hiro,SSR,anomaly,strong,恒常,anomaly_104,日が差す方へ,pitem_035,原点へのチケット,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+hiro_michinaru,【みちなるひろがる】篠澤広,hiro,SSR,logic,good_impression,ユニット限定,logic_129,心が跳ねるままに,,みちなるシグナル,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+hiro_miracle,【ミラクルナナウ(ﾟ∀ﾟ)!】篠澤広,hiro,SSR,anomaly,full_power,ライブツアー限定,anomaly_105,でこれーとまじっく,pitem_039,たこやきテクノドッグ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+hiro_happymille,【ハッピーミルフィーユ】篠澤広,hiro,SSR,anomaly,full_power,配布,anomaly_103,がんばった、よ,pitem_011,れんしゅーのしるし,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+hiro_campus,【Campus mode!!】篠澤広,hiro,SSR,logic,motivation,フェス限定,logic_128,エウレカ!,pitem_089,選びとった熱,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+hiro_contrast,【コントラスト】篠澤広,hiro,SSR,sense,concentration,恒常,sense_125,バスに揺られて,pitem_131,まだ見ぬ世界へ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+hiro_ichiban,【一番向いてないこと】篠澤広,hiro,SR,logic,motivation,恒常,logic_126,苦しいのが好き,pitem_054,だれでもわかる入門書,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+china_wonder,【Wonder Scale】倉本千奈,china,SSR,logic,motivation,恒常,logic_117,お嬢様の晴れ舞台,pitem_046,ひみつ特訓カーデ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+china_michinaru,【みちなるひろがる】倉本千奈,china,SSR,sense,concentration,ユニット限定,sense_117,どきどきはそのまま,,,,,,,,,,,固有カード: cards.csv の source_detail,
+china_sora,【空と約束】倉本千奈,china,SSR,sense,good_condition,恒常,sense_116,世界一の勇気,,,,,,,,,,,固有カード: cards.csv の source_detail,
+china_garakuta,【ガラクタロード】倉本千奈,china,SSR,anomaly,full_power,フェス限定,anomaly_100,わずかずつの歩み,,,,,,,,,,,固有カード: cards.csv の source_detail,
+china_howling,【Howling over the World】倉本千奈,china,SSR,anomaly,strong,ライブツアー限定,anomaly_098,次こそは、必ず,pitem_031,伝説のidol装備,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+china_yukidoke,【雪解けに】倉本千奈,china,SSR,logic,good_impression,シーズン限定,logic_119,ちいさなおひさま,pitem_093,春のおとずれ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+china_kasou,【仮装狂騒曲】倉本千奈,china,SSR,sense,concentration,配布,sense_115,悪戯しちゃいますわ!,,,,,,,,,,,固有カード: cards.csv の source_detail,
+china_onsen,【ようこそ初星温泉】倉本千奈,china,SSR,sense,concentration,恒常,sense_114,こくりとひとくち,pitem_140,温泉の後のお楽しみ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+china_hibi,【日々、発見的ステップ！】倉本千奈,china,SSR,sense,good_condition,恒常,sense_113,お茶会へようこそ♪,pitem_135,ときめきのいっぱい,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+china_shoshin,【初心】倉本千奈,china,R,sense,good_condition,恒常,sense_112,初めての色,pitem_139,初心の証・千奈,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+china_mune,【胸を張って一歩ずつ】倉本千奈,china,SR,logic,motivation,恒常,logic_116,いっしょけんめい,pitem_052,しょげないハンカチ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+saki_wildest,【Wildest Flower】花海咲季,saki,SSR,logic,good_impression,恒常,logic_089,鮮やかに咲く花,,すべてを超えた先へ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+saki_gamushara,【がむしゃらに行こう！】花海咲季,saki,SSR,anomaly,strong,配布,anomaly_083,泥臭くあれ!,pitem_042,ごちゃまぜパッション,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+saki_campus,【Campus mode!!】花海咲季,saki,SSR,sense,good_condition,フェス限定,sense_089,これまでもこれからも,pitem_148,向き合う覚悟,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+saki_kokon,【古今東西ちょちょいのちょい】花海咲季,saki,SSR,sense,concentration,恒常,sense_088,ちょちょいのちょい,,,,,,,,,,,固有カード: cards.csv の source_detail,
+saki_kangiku,【冠菊】花海咲季,saki,SSR,logic,good_impression,配布,logic_087,金魚すくいで勝負,pitem_067,敗れ知らずのポイ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+saki_boom,【Boom Boom Pow】花海咲季,saki,SSR,logic,good_impression,恒常,logic_086,POW!,pitem_063,勝ちへのこだわり,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+saki_fighting,【Fighting My Way】花海咲季,saki,SSR,sense,good_condition,恒常,sense_087,絶対に負けない,pitem_115,共に戦うタオル,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+saki_gomyway,【GO MY WAY!!】花海咲季,saki,SSR,sense,good_condition,配布,sense_090,伝説への挑戦,,ふらいとライオン,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+saki_ichiban,【わたしが一番！】花海咲季,saki,SR,sense,good_condition,恒常,sense_086,一番は譲らない,pitem_122,咲季の完全食レシピ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+temari_garakuta,【ガラクタロード】月村手毬,temari,SSR,logic,motivation,フェス限定,logic_095,クールすぎるアイドル,,太陽を超える輝き,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+temari_ittai,【一体いつから】月村手毬,temari,SSR,anomaly,full_power,恒常,anomaly_087,置き去りな自分,,憧れのはじまり,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+temari_gamushara,【がむしゃらに行こう！】月村手毬,temari,SSR,logic,good_impression,ライブツアー限定,logic_094,空まで一直線,,,,,,,,,,,固有カード: cards.csv の source_detail,
+temari_yukidoke,【雪解けに】月村手毬,temari,SSR,anomaly,strong,配布,anomaly_086,おてつき注意!,pitem_012,勝利の1枚,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+temari_kasou,【仮装狂騒曲】月村手毬,temari,SSR,logic,motivation,シーズン限定,logic_093,悪戦苦闘ハンドメイド,pitem_077,ぶきっちょコウモリ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+temari_ivy,【アイヴイ】月村手毬,temari,SSR,logic,good_impression,恒常,logic_092,絡まる想い,pitem_003,これが、私,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+temari_luna,【Luna say maybe】月村手毬,temari,SSR,sense,concentration,恒常,sense_093,それぞれの道,pitem_114,自分を守るイヤホン,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+temari_ippiki,【一匹狼】月村手毬,temari,SR,sense,concentration,恒常,sense_092,ローン・ウルフ,,,,,,,,,,,固有カード: cards.csv の source_detail,
+kotone_sekai,【世界一可愛い私】藤田ことね,kotone,SSR,logic,good_impression,恒常,logic_099,よそ見はダメ♪,,ビッグドリーム貯金箱,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+kotone_jiko,【自己肯定感爆上げ↑↑しゅきしゅきソング】藤田ことね,kotone,SSR,sense,concentration,恒常,sense_098,自己肯定感爆上げ↑↑,,,,,,,,,,,固有カード: cards.csv の source_detail,
+kotone_gamushara,【がむしゃらに行こう！】藤田ことね,kotone,SSR,sense,good_condition,ライブツアー限定,sense_099,かましちゃえ♪,pitem_166,フレフレあたし！,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+kotone_ameagari,【雨上がりのアイリス】藤田ことね,kotone,SSR,anomaly,strong,ユニット限定,anomaly_089,あたらしい光,pitem_025,雨上がりの虹,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+kotone_campus,【Campus mode!!】藤田ことね,kotone,SSR,logic,good_impression,フェス限定,logic_102,自慢のお姉ちゃんだぞ,pitem_087,あたしだけの一番星,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+kotone_whitenight,【White Night! White Wish!】藤田ことね,kotone,SSR,logic,motivation,配布,logic_101,メリクリで～す♪,pitem_083,費用0円愛情MAX,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+kotone_yellow,【Yellow Big Bang！】藤田ことね,kotone,SSR,sense,good_condition,恒常,sense_097,アドレナリン全開,pitem_127,最高にハッピーの源,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+kotone_kawaii,【カワイイ♡はじめました】藤田ことね,kotone,SR,logic,good_impression,恒常,logic_098,Colorful Cute!,pitem_055,お気にのスニーカー,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+tsubame_garakuta,【ガラクタロード】雨夜燕,tsubame,SSR,anomaly,strong,フェス限定,,結果としての今,,ヒーローの輝き,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+tsubame_campus,【Campus mode!!】雨夜燕,tsubame,SSR,sense,good_condition,フェス限定,sense_100,ダークヒーローの誕生,,あの頃憧れたヒーロー,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+tsubame_riron,【理論武装して】雨夜燕,tsubame,SSR,logic,motivation,恒常,logic_104,私は、決して,,ふさわしい、私,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+tsubame_shoshi,【初志貫徹】雨夜燕,tsubame,SR,logic,good_impression,恒常,logic_103,紫電一閃,,一筆入魂,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+mao_mite,【見て】有村麻央,mao,SSR,sense,concentration,恒常,sense_105,見つけた世界で,pitem_171,水も滴る王子様,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+mao_miracle,【ミラクルナナウ(ﾟ∀ﾟ)!】有村麻央,mao,SSR,logic,motivation,ライブツアー限定,logic_107,ドラマチックホリデー,,,,,,,,,,,固有カード: cards.csv の source_detail,
+mao_feeljewel,【Feel Jewel Dream】有村麻央,mao,SSR,logic,good_impression,恒常,logic_106,月夜のランウェイ,,,,,,,,,,,固有カード: cards.csv の source_detail,
+mao_hajimari,【はじまりはカッコよく】有村麻央,mao,SR,sense,good_condition,恒常,sense_102,らしさ,pitem_120,Dearリトルプリンス,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+mao_fluorite,【Fluorite】有村麻央,mao,SSR,sense,good_condition,恒常,sense_103,盛装の華形,,,,,,,,,,,固有カード: cards.csv の source_detail,
+lilja_sakura,【桜フォトグラフ】葛城リーリヤ,lilja,SSR,anomaly,full_power,配布,anomaly_096,放課後おしゃべり,pitem_022,積み重ねた努力,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+lilja_kyokkou,【極光】葛城リーリヤ,lilja,SSR,anomaly,strong,恒常,anomaly_095,きらきらプリズム,pitem_021,小さな銀河,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+lilja_hitotsu,【一つ踏み出した先に】葛城リーリヤ,lilja,SR,logic,good_impression,恒常,logic_109,純白の妖精,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_lovejoy,【Love & Joy】紫雲清夏,sumika,SSR,sense,concentration,恒常,sense_122,もうためらわない,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_sakura,【桜フォトグラフ】紫雲清夏,sumika,SSR,sense,good_condition,シーズン限定,sense_121,ヒーローとの出会い,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_miracle,【ミラクルナナウ(ﾟ∀ﾟ)!】紫雲清夏,sumika,SSR,logic,good_impression,配布,logic_124,爆盛れ最強ルック♪,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_campus,【Campus mode!!】紫雲清夏,sumika,SSR,logic,good_impression,フェス限定,logic_123,また、飛べる,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_semiblue,【キミとセミブルー】紫雲清夏,sumika,SSR,logic,motivation,シーズン限定,logic_122,昼下がりのそよ風,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_tame,【Tame-Lie-One-Step】紫雲清夏,sumika,SSR,sense,concentration,恒常,sense_120,ワンモアステップ,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_kakushita,【カクシタワタシ】紫雲清夏,sumika,SSR,anomaly,full_power,恒常,anomaly_101,踏切の先に,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_restart,【夢へのリスタート】紫雲清夏,sumika,SR,sense,concentration,恒常,sense_119,勇気の一歩,pitem_118,放課後のらくがき,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+sena_garakuta,【ガラクタロード】十王星南,sena,SSR,logic,good_impression,フェス限定,logic_135,光り輝く道しるべ,,頂点の輝き,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+sena_sekirara,【赤裸々】十王星南,sena,SSR,logic,motivation,恒常,logic_133,私を超えて,,最初の島,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+sena_starmine,【Star-mine】十王星南,sena,SSR,anomaly,full_power,ユニット限定,anomaly_110,待ち望んだ瞬間,pitem_038,夢見る星,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+sena_ourchant,【Our Chant】十王星南,sena,SSR,logic,good_impression,恒常,logic_132,湧き上がる気持ち,pitem_004,一番星の挑戦状,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+sena_happymille,【ハッピーミルフィーユ】十王星南,sena,SSR,logic,motivation,シーズン限定,logic_131,あなたにあげる,pitem_091,相手への深い愛,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+sena_campus,【Campus mode!!】十王星南,sena,SSR,sense,good_condition,フェス限定,sense_129,夢はまだ続く,pitem_150,いつかの小さな星,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+sena_nee,【「ねえ、言っちゃうよ。」】十王星南,sena,SSR,sense,concentration,配布,sense_130,見惚れる横顔,,溶けてゆく夏,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+sena_yabou,【小さな野望】十王星南,sena,SSR,anomaly,strong,恒常,anomaly_109,一番高い星,,,,,,,,,,,固有カード: cards.csv の source_detail,
+misuzu_tsukinokame,【ツキノカメ】秦谷美鈴,misuzu,SSR,anomaly,conserve,恒常,anomaly_114,屋上からの景色,pitem_026,いつもの持ち物,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+misuzu_endless,【ENDLESS DANCE】秦谷美鈴,misuzu,SSR,logic,good_impression,配布,logic_140,虜になあれ,,,,,,,,,,,固有カード: cards.csv の source_detail,
+misuzu_yukkuri,【ゆっくり、一歩ずつ】秦谷美鈴,misuzu,SR,anomaly,conserve,恒常,anomaly_113,休み休み、前へ,,そよ風に揺れる髪飾り,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+ume_mashiro,【真っ白いページと水彩の主人公】花海佑芽,ume,SSR,logic,motivation,恒常,logic_147,あたしがいるよ,pitem_001,夢を創るステッキ,,,,,,,,,確認済み,
+ume_starmine,【Star-mine】花海佑芽,ume,SSR,logic,good_impression,ユニット限定,logic_146,つかみ取った未来,,,,,,,,,,,固有カード: cards.csv の source_detail,
+ume_riceball,【The Rolling Riceball】花海佑芽,ume,SSR,logic,motivation,恒常,logic_145,おっきなおにぎり,pitem_060,転がり続ける元気の源,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+ume_agitato,【Agitato】花海佑芽,ume,SSR,anomaly,full_power,配布,,,,小悪魔の色気,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+ume_hajimeh,【アイドル、はじめっ！】花海佑芽,ume,SR,logic,motivation,恒常,logic_143,未完の大器,,,,,,,,,,,固有カード: cards.csv の source_detail,
+rinami_happymille,【ハッピーミルフィーユ】姫崎莉波,rinami,SSR,anomaly,strong,シーズン限定,anomaly_119,受け取ってくれる?,pitem_010,あまいくちどけ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+rinami_luv,【L.U.V】姫崎莉波,rinami,SSR,logic,good_impression,恒常,logic_151,また、明日,pitem_080,これでばっちり,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+rinami_semiblue,【キミとセミブルー】姫崎莉波,rinami,SSR,sense,good_condition,シーズン限定,sense_140,入道雲と、きみ,pitem_130,きみと分け合う夏,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+rinami_onsen,【ようこそ初星温泉】姫崎莉波,rinami,SSR,logic,motivation,恒常,logic_150,さっぱりひといき,pitem_072,ぱたぱたうちわ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+rinami_clumsy,【clumsy trick】姫崎莉波,rinami,SSR,sense,concentration,恒常,sense_139,距離感,,,,,,,,,,,固有カード: cards.csv の source_detail,
+rinami_watashirashisa,【『私らしさ』のはじまり】姫崎莉波,rinami,SR,sense,concentration,恒常,sense_138,寄り添う気持ち,pitem_119,きみへの差し入れ,,,,,,,,,固有カード: cards.csv の source_detail。固有Pアイテム名: 2026-12-08の録画の文字読み取り(要確認),
+china_campus,【Campus mode!!】倉本千奈,china,SSR,logic,motivation,フェス限定,logic_118,広がり続ける世界,,,23,2,1,1,1,3,3,3,固有カード: cards.csv の source_detail,体力は学マスwikiの表(最大37)。録画には無い(未所持)
+temari_campus,【Campus mode!!】月村手毬,temari,SSR,sense,concentration,フェス限定,sense_094,嫌いな自分にバイバイ,,,30,2,,1,1,,3,3,固有カード: cards.csv の source_detail,体力は学マスwikiの表(最大40)。録画には無い(未所持)
+temari_p,【標】月村手毬,temari,SSR,sense,concentration,恒常,,,,,,,,,,,,,,
+rinami_p,【標】姫崎莉波,rinami,SSR,sense,concentration,恒常,,,,,,,,,,,,,,
+kanae_p,【学園生活】氷渡香名江,kanae,R,sense,concentration,恒常,sense_144,一途な従者,,,,,,,,,,,固有カード: cards.csv の source_detail,
+kanae_p2,【憧れを抱いて一歩ずつ】氷渡香名江,kanae,SR,sense,good_condition,恒常,sense_145,忠義を胸に,,,,,,,,,,,固有カード: cards.csv の source_detail,
+tsubame_p,【アンバランス】雨夜燕,tsubame,SSR,sense,concentration,ユニット限定,,,,,,,,,,,,,,
+mao_p,【アンバランス】有村麻央,mao,SSR,anomaly,strong,ユニット限定,,,,,,,,,,,,,,
+kanae_p3,【メタモルフォーゼ】氷渡香名江,kanae,SSR,sense,concentration,恒常,sense_146,柔らかな光の中で,,,,,,,,,,,固有カード: cards.csv の source_detail,
+misuzu_p,【ガラクタロード】秦谷美鈴,misuzu,SSR,logic,good_impression,フェス限定,logic_141;logic_142,ありのままのわたし;認めてくれるひと,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sena_roar,【Roar】十王星南,sena,SSR,sense,concentration,恒常,sense_131,獲物はあなた,,,,,,,,,,,固有カード: cards.csv の source_detail,
+lilja_agitato,【Agitato】葛城リーリヤ,lilja,SSR,sense,good_condition,グラビア限定,,,,,,,,,,,,,,
+saki_agitato,【Agitato】花海咲季,saki,SSR,logic,motivation,グラビア限定,logic_090,スイートトラップ♡,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_p,【標】紫雲清夏,sumika,SSR,sense,concentration,恒常,sense_123,応えたい気持ち,,,,,,,,,,,固有カード: cards.csv の source_detail,
+mao_p2,【標】有村麻央,mao,SSR,sense,good_condition,恒常,sense_107,受け止める光,,,,,,,,,,,固有カード: cards.csv の source_detail,
+china_p,【標】倉本千奈,china,SSR,logic,motivation,恒常,logic_120,出発進行ですわ～♪,,,,,,,,,,,固有カード: cards.csv の source_detail,
+misuzu_p2,【「ねえ、言っちゃうよ。」】秦谷美鈴,misuzu,SSR,sense,concentration,グラビア限定,sense_133,波間に揺れる光,,,,,,,,,,,固有カード: cards.csv の source_detail,
+temari_p2,【「ねえ、言っちゃうよ。」】月村手毬,temari,SSR,anomaly,strong,グラビア限定,anomaly_088,夏風の通り道,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_p2,【初恋】紫雲清夏,sumika,R,logic,motivation,恒常,logic_121,初めての想い,,,,,,,,,,,固有カード: cards.csv の source_detail,
+mao_p3,【初恋】有村麻央,mao,R,logic,good_impression,恒常,logic_105,初めての結晶,,,,,,,,,,,固有カード: cards.csv の source_detail,
+hiro_p,【初恋】篠澤広,hiro,R,sense,concentration,恒常,sense_124,初めてのたのしみ,,,,,,,,,,,固有カード: cards.csv の source_detail,
+tsubame_p2,【クライアイ】雨夜燕,tsubame,SSR,anomaly,full_power,恒常,anomaly_092,星を散らせ,,,,,,,,,,,固有カード: cards.csv の source_detail,
+saki_p,【ガラクタロード】花海咲季,saki,SSR,anomaly,strong,フェス限定,anomaly_084;anomaly_085,手を伸ばした先に;わたしの人生を込めて,,,,,,,,,,,固有カード: cards.csv の source_detail,
+ume_gomyway,【GO MY WAY!!】花海佑芽,ume,SSR,logic,good_impression,ライブツアー限定,logic_148,これぞアイドル!,,,,,,,,,,,固有カード: cards.csv の source_detail,
+kotone_gomyway,【GO MY WAY!!】藤田ことね,kotone,SSR,anomaly,full_power,ライブツアー限定,anomaly_090,弱気じゃいられない!,,,,,,,,,,,固有カード: cards.csv の source_detail,
+rinami_sugarflavor,【SUGAR FLAVOR】姫崎莉波,rinami,SSR,anomaly,strong,ユニット限定,anomaly_120,甘く溶ける心,,,,,,,,,,,固有カード: cards.csv の source_detail,
+mao_sugarflavor,【SUGAR FLAVOR】有村麻央,mao,SSR,sense,good_condition,ユニット限定,sense_106,奪われる心,,,,,,,,,,,固有カード: cards.csv の source_detail,
+lilja_p,【ガラクタロード】葛城リーリヤ,lilja,SSR,logic,motivation,フェス限定,logic_113;logic_114,私を支える言葉;理想に手が届く日まで,,,,,,,,,,,固有カード: cards.csv の source_detail,
+rinami_p2,【ガラクタロード】姫崎莉波,rinami,SSR,sense,good_condition,フェス限定,sense_142;sense_143,お姉さんの感覚;自然体の魅力,,,,,,,,,,,固有カード: cards.csv の source_detail,
+misuzu_veil,【VEIL】秦谷美鈴,misuzu,SSR,anomaly,strong,恒常,anomaly_115,教えてあげる,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_p3,【ときめきエモーション】紫雲清夏,sumika,SSR,anomaly,strong,ユニット限定,anomaly_102,いつもあなたの隣で,,,,,,,,,,,固有カード: cards.csv の source_detail,
+lilja_p2,【ときめきエモーション】葛城リーリヤ,lilja,SSR,sense,good_condition,ユニット限定,sense_111,いつかあなたの隣で,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sena_endlessdance,【ENDLESS DANCE】十王星南,sena,SSR,anomaly,strong,ライブツアー限定,anomaly_111,踊り狂え!,,,,,,,,,,,固有カード: cards.csv の source_detail,
+ume_endlessdance,【ENDLESS DANCE】花海佑芽,ume,SSR,sense,concentration,ライブツアー限定,sense_136,狂い咲け!,,,,,,,,,,,固有カード: cards.csv の source_detail,
+misuzu_superlative,【Superlative】秦谷美鈴,misuzu,SSR,logic,good_impression,恒常,logic_139,夢と現の境界線,,,,,,,,,,,固有カード: cards.csv の source_detail,
+lilja_atmosphere,【Atmosphere】葛城リーリヤ,lilja,SSR,anomaly,full_power,恒常,anomaly_097,あふれ出る想い,,,,,,,,,,,固有カード: cards.csv の source_detail,
+ume_p,【グースーピー】花海佑芽,ume,SSR,anomaly,strong,恒常,anomaly_117,グーチョキパーデポン,,,,,,,,,,,固有カード: cards.csv の source_detail,
+tsubame_p3,【学園生活】雨夜燕,tsubame,R,anomaly,strong,恒常,anomaly_091,プライドの塊,,,,,,,,,,,固有カード: cards.csv の source_detail,
+misuzu_p3,【学園生活】秦谷美鈴,misuzu,R,anomaly,conserve,恒常,anomaly_112,のんびり屋さん,,,,,,,,,,,固有カード: cards.csv の source_detail,
+ume_p2,【初陣】花海佑芽,ume,R,sense,good_condition,恒常,sense_134,初めての神降臨,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sena_p,【初陣】十王星南,sena,R,logic,motivation,恒常,logic_130,初めての野望,,,,,,,,,,,固有カード: cards.csv の source_detail,
+misuzu_p4,【初陣】秦谷美鈴,misuzu,R,logic,motivation,恒常,logic_137,初めての息,,,,,,,,,,,固有カード: cards.csv の source_detail,
+rinami_36cubu,【36℃U・B・U】姫崎莉波,rinami,SSR,logic,good_impression,恒常,logic_152,微熱ノスタルジー,,,,,,,,,,,固有カード: cards.csv の source_detail,
+misuzu_starmine,【Star-mine】秦谷美鈴,misuzu,SSR,sense,good_condition,ユニット限定,sense_132,朝が満たすまで,,,,,,,,,,,固有カード: cards.csv の source_detail,
+misuzu_campusmode,【Campus mode!!】秦谷美鈴,misuzu,SSR,logic,motivation,フェス限定,logic_138,憧れのアイドル,,,,,,,,,,,固有カード: cards.csv の source_detail,
+lilja_howlingovert,【Howling over the World】葛城リーリヤ,lilja,SSR,logic,good_impression,ライブツアー限定,logic_112,戦う理由,,,,,,,,,,,固有カード: cards.csv の source_detail,
+rinami_howlingovert,【Howling over the World】姫崎莉波,rinami,SSR,sense,concentration,配布,sense_141,どんな世界でも,,,,,,,,,,,固有カード: cards.csv の source_detail,
+temari_p3,【雨上がりのアイリス】月村手毬,temari,SSR,sense,good_condition,ユニット限定,sense_095,希望が届くまで,,,,,,,,,,,固有カード: cards.csv の source_detail,
+saki_p2,【雨上がりのアイリス】花海咲季,saki,SSR,logic,motivation,ユニット限定,logic_088,わたしらしい色,,,,,,,,,,,固有カード: cards.csv の source_detail,
+saki_p3,【桜フォトグラフ】花海咲季,saki,SSR,anomaly,full_power,シーズン限定,anomaly_082,あの日、この場所で,,,,,,,,,,,固有カード: cards.csv の source_detail,
+mao_p4,【雪解けに】有村麻央,mao,SSR,anomaly,full_power,シーズン限定,anomaly_094,頬張る3色,,,,,,,,,,,固有カード: cards.csv の source_detail,
+lilja_campusmode,【Campus mode!!】葛城リーリヤ,lilja,SSR,sense,concentration,フェス限定,sense_110,いつか見た景色,,,,,,,,,,,固有カード: cards.csv の source_detail,
+ume_campusmode,【Campus mode!!】花海佑芽,ume,SSR,anomaly,full_power,フェス限定,anomaly_116,新たなステージ,,,,,,,,,,,固有カード: cards.csv の source_detail,
+rinami_campusmode,【Campus mode!!】姫崎莉波,rinami,SSR,anomaly,full_power,フェス限定,anomaly_118,アイドルにしてくれた,,,,,,,,,,,固有カード: cards.csv の source_detail,
+mao_campusmode,【Campus mode!!】有村麻央,mao,SSR,anomaly,strong,フェス限定,anomaly_093,手にした答え,,,,,,,,,,,固有カード: cards.csv の source_detail,
+lilja_whitenightwh,【White Night! White Wish!】葛城リーリヤ,lilja,SSR,logic,motivation,シーズン限定,logic_111,愛を込めて,,,,,,,,,,,固有カード: cards.csv の source_detail,
+ume_whitenightwh,【White Night! White Wish!】花海佑芽,ume,SSR,sense,good_condition,シーズン限定,sense_135,おすそわけですっ!,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sena_p2,【学園生活】十王星南,sena,R,anomaly,strong,恒常,anomaly_107,学園一のアイドル,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sena_p3,【一番星】十王星南,sena,SR,anomaly,full_power,恒常,anomaly_108,王者の御出まし,,,,,,,,,,,固有カード: cards.csv の source_detail,
+hiro_p2,【仮装狂騒曲】篠澤広,hiro,SSR,sense,good_condition,シーズン限定,sense_126,正確無比な看板づくり,,,,,,,,,,,固有カード: cards.csv の source_detail,
+rinami_p3,【初心】姫崎莉波,rinami,R,logic,motivation,恒常,,,,,,,,,,,,,,
+lilja_p3,【初心】葛城リーリヤ,lilja,R,sense,good_condition,恒常,sense_108,初めての地平,,,,,,,,,,,固有カード: cards.csv の source_detail,
+saki_p4,【初声】花海咲季,saki,R,logic,good_impression,恒常,logic_085,初めての未来,,,,,,,,,,,固有カード: cards.csv の source_detail,
+temari_p4,【初声】月村手毬,temari,R,logic,good_impression,恒常,logic_091,初めての場所,,,,,,,,,,,固有カード: cards.csv の source_detail,
+kotone_p,【初声】藤田ことね,kotone,R,sense,good_condition,恒常,sense_096,初めてのご褒美,,,,,,,,,,,固有カード: cards.csv の source_detail,
+kotone_p2,【冠菊】藤田ことね,kotone,SSR,logic,motivation,シーズン限定,logic_100,夏の宵の線香花火,,,,,,,,,,,固有カード: cards.csv の source_detail,
+lilja_p4,【冠菊】葛城リーリヤ,lilja,SSR,sense,good_condition,シーズン限定,sense_109,はじめてのラムネ,,,,,,,,,,,固有カード: cards.csv の source_detail,
+mao_p5,【キミとセミブルー】有村麻央,mao,SSR,sense,concentration,配布,sense_104,ひんやり一休み,,,,,,,,,,,固有カード: cards.csv の source_detail,
+ume_p3,【学園生活】花海佑芽,ume,R,logic,motivation,恒常,logic_143,未完の大器,,,,,,,,,,,固有カード: cards.csv の source_detail,
+lilja_p5,【白線】葛城リーリヤ,lilja,SSR,logic,good_impression,恒常,logic_110,もう怖くないから,,,,,,,,,,,固有カード: cards.csv の source_detail,
+saki_p5,【学園生活】花海咲季,saki,R,sense,good_condition,恒常,sense_085,新進気鋭,,,,,,,,,,,固有カード: cards.csv の source_detail,
+temari_p5,【学園生活】月村手毬,temari,R,sense,concentration,恒常,sense_091,意地っ張り,,,,,,,,,,,固有カード: cards.csv の source_detail,
+kotone_p3,【学園生活】藤田ことね,kotone,R,logic,good_impression,恒常,logic_097,アルバイター,,,,,,,,,,,固有カード: cards.csv の source_detail,
+mao_p6,【学園生活】有村麻央,mao,R,sense,good_condition,恒常,sense_101,リトル・プリンス,,,,,,,,,,,固有カード: cards.csv の source_detail,
+lilja_p6,【学園生活】葛城リーリヤ,lilja,R,logic,good_impression,恒常,logic_108,内気系少女,,,,,,,,,,,固有カード: cards.csv の source_detail,
+china_p2,【学園生活】倉本千奈,china,R,logic,motivation,恒常,logic_115,元気いっぱい,,,,,,,,,,,固有カード: cards.csv の source_detail,
+sumika_p4,【学園生活】紫雲清夏,sumika,R,sense,concentration,恒常,sense_118,フレンドリー,,,,,,,,,,,固有カード: cards.csv の source_detail,
+hiro_p3,【学園生活】篠澤広,hiro,R,logic,motivation,恒常,logic_125,超高学歴アイドル,,,,,,,,,,,固有カード: cards.csv の source_detail,
+rinami_p4,【学園生活】姫崎莉波,rinami,R,sense,concentration,恒常,sense_137,包容力,,,,,,,,,,,固有カード: cards.csv の source_detail,

@@ -5,3 +5,5 @@ p_idol,ume_mashiro,
 deck,data/deck_logic_motivation_sample.csv,仮(本当はメモリーから作るデッキ)
 items,data/loadout_road_sample.csv,Pアイテムだけ(ドリンクなし)
 score_bonus_percent,100,スコアボーナス%(仮)
+training,6,特訓の段階(固有スキルカードが+になるか)。p_idols.csv ではなくここに書く
+bloom,1,才能開花の段階(固有Pアイテムが+になるか)

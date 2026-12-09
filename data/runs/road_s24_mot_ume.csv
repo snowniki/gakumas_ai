@@ -11,3 +11,5 @@ bonus_3,423,fixed のときの流行3
 bonus_range_1,1000-3000,random のときの流行1の幅
 bonus_range_2,1000-3000,random のときの流行2の幅
 bonus_range_3,200-2000,random のときの流行3の幅
+training,6,特訓の段階(固有スキルカードが+になるか)。p_idols.csv ではなくここに書く
+bloom,1,才能開花の段階(固有Pアイテムが+になるか)

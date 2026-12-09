@@ -170,6 +170,7 @@ EVENTS = [
     (r"全力を解除後に?", "full_release", "any"),
     (r"全力になった時", "full_enter", "any"),
     (r"ターンスキップ時に?", "rest", "any"),
+    (r"レッスン開始時に?", "turn_start", "any"),  # P アイテム。1ターン目の開始時として扱う(回数1回)
 ]
 EVERY_EVENTS = [
     (N + r"ターンごとのターン終了時に?", "turn_end", "any"),
@@ -198,7 +199,7 @@ def parse_trigger(s):
         trig["turns"] = int(m[1])
         s = s[m.end():]
     # 残りNターン以内のターン終了時
-    m = re.match(r"残り" + N + r"ターン以内の(?=ターン終了時)", s)
+    m = re.match(r"残り" + N + r"ターン以内の(?=ターン(?:終了|開始)[時後])", s)
     if m:
         trig["conds"].append(f"remaining_le:{m[1]}")
         s = s[m.end():]
@@ -231,7 +232,13 @@ def parse_trigger(s):
                         s = s[m.end():]
                         break
                 else:
-                    raise Unsupported("トリガー: 以降" + s)
+                    # 「〇〇使用後」「〇〇使用時」(カード名の指定。P アイテムに多い)
+                    m = re.match(r"(.+?)(?:の)?使用(後|時)に?", s)
+                    if m and len(m[1]) <= 20 and not re.search(r"スキルカード$", m[1]):
+                        trig.update(event="use_post" if m[2] == "後" else "use_pre", filter="named", name=m[1])
+                        s = s[m.end():]
+                    else:
+                        raise Unsupported("トリガー: 以降" + s)
     post, s = peel_conds(s)
     trig["conds"] += post
     return trig, s
@@ -734,6 +741,8 @@ def compile_items():
         except Unsupported as e:
             failures.append((d["id"], d["name"], "", str(e)))
     for it in pitems:
+        if it.get("exam", "yes") == "no":
+            continue  # プロデュース中だけの効果(試験では使わない)
         try:
             out += to_rows(it, it["plus"], "", compile_pitem(it))
         except Unsupported as e:

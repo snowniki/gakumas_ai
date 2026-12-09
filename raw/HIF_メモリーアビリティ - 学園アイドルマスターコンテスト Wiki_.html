@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head prefix="og: https://ogp.me/ns# fb: https://ogp.me/ns/fb# article: https://ogp.me/ns/article#">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
+    <script>
+    (function () {
+        var m = /(Android|iPhone|iPad)/.exec(navigator.userAgent)
+        if (m && m[1] !== 'iPhone') return
+        var meta = document.querySelector('meta[name="viewport"]')
+        if (!meta) return
+        meta.setAttribute('content', m
+            ? 'width=device-width,minimum-scale=1,initial-scale=1,user-scalable=no'
+            : 'width=980')
+    })()
+</script>
+
+    <meta name="description" content="ゲームアプリ学園「アイドルマスター」のコンテストをメインとした攻略wikiです。">
+        <meta property="og:url" content="https://wikiwiki.jp/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="HIF/メモリーアビリティ - 学園アイドルマスターコンテスト Wiki*" />
+    <meta property="og:description" content="ゲームアプリ学園「アイドルマスター」のコンテストをメインとした攻略wikiです。" />
+    <meta property="og:site_name" content="学園アイドルマスターコンテスト Wiki*" />
+    <meta property="og:image" content="https://icon.wikiwiki.jp/symbolicon/gakumas/ogCustomImage/6b989dcdef38.png" />
+    <title>HIF/メモリーアビリティ - 学園アイドルマスターコンテスト Wiki*</title>
+
+    <link rel="alternate" href="/gakumas/::cmd/mixirss" type="application/rss+xml" title="RSS" />
+        <link rel="icon" href="https://icon.wikiwiki.jp/symbolicon/gakumas/smallIcon/7e8391fb989a.png" />
+    <link rel="apple-touch-icon" href="https://icon.wikiwiki.jp/symbolicon/gakumas/appleTouchIcon/8c98310cee16.png" />
+    <link rel="manifest" href="https://icon.wikiwiki.jp/symbolicon/gakumas/manifest.webmanifest">
+    <link rel="stylesheet" href="https://cdn.wikiwiki.jp/to/w/common/assets/dist/wikiwiki-16321c025388d0bf60cf.min.css" type="text/css">
+<link rel="stylesheet" href="https://cdn.wikiwiki.jp/to/w/common/assets/dist/skin-default_orange-b8b9dcf3e4466ab92101.min.css" type="text/css">
+    
+    <script type="text/javascript" src="https://cdn.wikiwiki.jp/to/w/common/assets/dist/ad-1bf004520fc167abbea6.min.js"></script>
+    <script>
+    var wi_stay = (function () {
+        var wi_data_raw = localStorage.getItem('browsingStatistics');
+        var wi_data = wi_data_raw ? (JSON.parse(wi_data_raw) || {}) : {};
+        var stay = Number(wi_data.stay);
+        if (isNaN(stay)) {
+            stay = 0;
+        }
+        return stay;
+    })();
+    var wi_data_raw = localStorage.getItem('usageStatistics');
+    var wi_data =     wi_data_raw ? (JSON.parse(wi_data_raw) || {}) : {};
+    var wi_edit =     String(wi_data.edit || 0);
+    var wi_freeze =   String(wi_data.freeze || 0);
+    var wi_comment =  String(wi_data.comment || 0);
+    var wi_group = String(wi_data.group || "N");
+    var wi_smsAuth = wi_data.smsAuth || false;
+    var wi_hasPosted = wi_data.hasPosted || false;
+    var wi_agreement = String(wi_data.agreementStatus || "false");
+    if (document.referrer.length !== 0) {
+        var wi_uri = new URL(document.referrer);
+        var wi_referer = wi_uri.hostname;
+    } else {
+        var wi_referer = "unknown";
+    }
+
+    // Chromium系判定
+    function isChromium() {
+        var ua = navigator.userAgent;
+        // Edge, Opera, Chrome, Chromium, Brave など
+        return /\b(Chrome|Chromium|Edg|OPR|Brave)\b/.test(ua) && !/Silk|UCBrowser|SamsungBrowser|CriOS|FxiOS|OPiOS|EdgiOS/.test(ua);
+    }
+
+    var wi_ismobile;
+    var wi_device;
+    if (isChromium() && navigator.userAgentData) {
+        wi_ismobile = navigator.userAgentData.mobile;
+        if (wi_ismobile) {
+            if (navigator.userAgentData.platform === "Android") {
+                wi_device = "and";
+            } else {
+                wi_device = "ios";
+            }
+        } else {
+            wi_device = "pc";
+        }
+    } else {
+        wi_ismobile = !!navigator.userAgent.match(/iPhone|Android.+Mobile/);
+        if (navigator.userAgent.match(/Android.+Mobile/)) {
+            wi_device = "and";
+        } else if (navigator.userAgent.match(/iPhone/)) {
+            wi_device = "ios";
+        } else {
+            wi_device = "pc";
+        }
+    }
+
+    var wi_isportrait = window.matchMedia("(orientation: portrait)").matches;
+    var wi_isinbound = wi_referer.includes(window.location.hostname) ? false : true;
+    var wi_random100 = Math.floor(Math.random() * (100 - 1) + 1);
+    var wi_random110 = Math.floor(Math.random() * 10) + 1;
+    var wi_isread_yet = true;
+    var wi_location_hash = location.hash || false;
+</script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3Y8FN9EFS7"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-3Y8FN9EFS7', {
+        'content_group': 'gakumas',
+        'user_properties': {
+            'user_group':     wi_group,
+            'user_agreement': wi_agreement,
+            'edit_count':     wi_edit,
+            'comment_count':  wi_comment,
+            'sms_auth':       String(wi_smsAuth)
+        }
+    });
+    
+</script>
+
+<script>
+    window.wikiFq = createWikiFq();
+</script>
+<script>
+    var wi_recref = recordReferrerDomain();
+</script>
+
+<script>
+const visitData_20241117 = (() => {
+const RESET_INTERVAL_MINUTES = 30;
+const now = Date.now();
+const resetIntervalMs = RESET_INTERVAL_MINUTES * 60 * 1000;
+const storageKey = "internalVisitData";
+let data = JSON.parse(localStorage.getItem(storageKey)) || { count: 0, lastVisit: now };
+if (now - data.lastVisit > resetIntervalMs) data = { count: 0, lastVisit: now };
+if (document.referrer && new URL(document.referrer).hostname === window.location.hostname) {
+data = { count: data.count + 1, lastVisit: now };
+localStorage.setItem(storageKey, JSON.stringify(data));
+}
+return data;
+})();
+
+const int_conditions = [
+wi_ismobile,
+wi_group === 'N',
+wi_agreement === 'false',
+!wi_isinbound,
+visitData_20241117.count === 1,
+];
+
+const int_conditions_pc = [
+    !wi_ismobile,
+    wi_group === 'N',
+    wi_agreement === 'false',
+    !wi_isinbound,
+    visitData_20241117.count === 1,
+];
+</script>
+<script>
+(function () {
+  const FLAG = "iminst_pc";
+  const url = new URL(location.href);
+
+  if (url.searchParams.get(FLAG) === "1") {
+    url.searchParams.delete(FLAG);
+    history.replaceState(null, "", url.toString());
+    return;
+  }
+
+  if (Array.isArray(int_conditions_pc) && int_conditions_pc.every(Boolean)) {
+    url.searchParams.set(FLAG, "1");
+    location.href = url.toString();
+  }
+})();
+</script>
+<script>
+(function(){
+  const url=new URL(location.href);
+  const f=wi_device==="ios"?"iminst_ios":wi_device==="and"?"iminst_and":null;
+  if(!f)return;
+  if(url.searchParams.get(f)==="1"){
+    url.searchParams.delete(f);
+    history.replaceState(null,"",url.toString());
+    return;
+  }
+  if(Array.isArray(int_conditions)&&int_conditions.every(Boolean)){
+    url.searchParams.set(f,"1");
+    location.href=url.toString();
+  }
+})();
+</script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KQ52VZ3');</script>
+<!-- End Google Tag Manager -->
+
+
+<script type="text/javascript">
+    window.pbjs = window.pbjs || {};
+    window.pbjs.que = window.pbjs.que || [];
+</script>
+<script async="async" src="https://flux-cdn.com/client/ukiuki/flux_wikiwiki_AS_TM_AT.min.js"></script>
+<script>
+window.googletag = window.googletag || {};
+window.googletag.cmd = window.googletag.cmd || [];
+</script>
+<script async src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"></script>
+<script>
+
+var wi_adslot_rectangle = [[300,250],[1,1]];
+var wi_adslot = [[300,250],[1,1]];
+if (document.documentElement.clientWidth > 406) {
+  wi_adslot_rectangle = [[300,250],[336,280],[1,1]];
+  wi_adslot = [[468,60],[300,250],[1,1]];
+}
+
+window.defineSlotFlux = [];
+if (wi_ismobile && wi_isportrait) {
+  defineSlotFlux.push({"slotID": "div-gpt-ad-1563441919648-0", "sizes": [[320, 100], [320, 50]], "slotName":"WIKIWIKI_SP_OVERLAY"});
+}
+    if (wi_isinbound && wi_ismobile && wi_group == "N" && wi_agreement === "false") {
+      defineSlotFlux.push({"slotID": "div-gpt-ad-1563430750445-0", "sizes": [[300,250]], "slotName":"WIKIWIKI_SP_INBOUND"});
+    } else if (wi_isinbound && wi_group == "N" && wi_agreement === "false") {
+      defineSlotFlux.push({"slotID": "div-gpt-ad-1567409776345-0", "sizes": [[300,250]], "slotName":"WIKIWIKI_PC_INBOUND"});
+      defineSlotFlux.push({"slotID": "div-gpt-ad-1658802281376-0", "sizes": [[300,250]], "slotName":"WIKIWIKI_PC_INBOUND_RIGHT"});
+    }
+  if (wi_ismobile) {
+    defineSlotFlux.push({"slotID": "div-gpt-ad-1567408559923-0", "sizes": [[300,250]], "slotName":"WIKIWIKI_SP_SECOND"});
+  } else {
+    defineSlotFlux.push({"slotID": "div-gpt-ad-1567408559923-0", "sizes": [[300,250]], "slotName":"WIKIWIKI_PC_BOTTOM_LEFT"});
+    defineSlotFlux.push({"slotID": "div-gpt-ad-1658912377789-0", "sizes": [[300,250]], "slotName":"WIKIWIKI_PC_BOTTOM_RIGHT"});
+  }
+</script>
+<script type="text/javascript">
+if (defineSlotFlux.length) {
+    window.fluxtag = {
+        readyBids: { prebid: false, google: false },
+        failSafeTimeout: 3e3, // 3秒でフェイルセーフ発動
+        isFn: function isFn(object) {
+            var _t = 'Function';
+            var toString = Object.prototype.toString;
+            return toString.call(object) === '[object ' + _t + ']';
+        },
+        launchAdServer: function () {
+            if (!fluxtag.readyBids.prebid) {
+                return;
+            }
+            fluxtag.requestAdServer();
+        },
+        requestAdServer: function () {
+            if (!fluxtag.readyBids.google) {
+                fluxtag.readyBids.google = true;
+                googletag.cmd.push(function () {
+                    var pbjsLoaded = !!(window.pbjs && pbjs.que &&
+                        fluxtag.isFn(pbjs.que.push) &&
+                        (pbjs.libLoaded || (pbjs.setTargetingForGPTAsync &&
+                            fluxtag.isFn(pbjs.setTargetingForGPTAsync))));
+                    if (pbjsLoaded) {
+                        pbjs.que.push(function () {
+                            if (pbjs.setTargetingForGPTAsync && fluxtag.isFn(pbjs.setTargetingForGPTAsync)) {
+                                try {
+                                    Promise.resolve(pbjs.setTargetingForGPTAsync())
+                                        .catch(function () {})
+                                        .then(function () {
+                                            googletag.pubads().refresh();
+                                        });
+                                } catch (e) {
+                                    googletag.pubads().refresh();
+                                }
+                            } else {
+                                googletag.pubads().refresh();
+                            }
+                        });
+                    } else {
+                        googletag.pubads().refresh();
+                    }
+                });
+            }
+        }
+    };
+
+    setTimeout(function () {
+        fluxtag.requestAdServer();
+    }, fluxtag.failSafeTimeout);
+}
+</script>
+<script>
+googletag.cmd.push(function() {
+    if (wi_ismobile && wi_isportrait) {
+        googletag.setConfig({ targeting: { wi_overlay: 'own' } });
+        var overlaySlot = googletag.defineSlot('/19033742/WIKIWIKI_SP_OVERLAY',[[320,100],[320,50],[1,1]],'div-gpt-ad-1563441919648-0');
+        if (overlaySlot) {
+            overlaySlot.addService(googletag.pubads());
+            var overlayRenderHandler = function(event) {
+                if (event.slot !== overlaySlot) return;
+                overlaySlot.setConfig({ targeting: { wi_refresh: '1' } });
+                googletag.pubads().removeEventListener('slotRenderEnded', overlayRenderHandler);
+            };
+            googletag.pubads().addEventListener('slotRenderEnded', overlayRenderHandler);
+        }
+    }
+    if (wi_isinbound && wi_ismobile && wi_group == "N" && wi_agreement === "false") {
+      googletag.defineSlot('/19033742/WIKIWIKI_SP_INBOUND',[[300,250]],
+        'div-gpt-ad-1563430750445-0').addService(googletag.pubads());
+    } else if (wi_isinbound && wi_group == "N" && wi_agreement === "false") {
+      googletag.defineSlot('/19033742/WIKIWIKI_PC_INBOUND',[[336,280],[300,250]],
+        'div-gpt-ad-1567409776345-0').addService(googletag.pubads());
+      googletag.defineSlot('/19033742/WIKIWIKI_PC_INBOUND_RIGHT',[[336,280],[300,250]],
+        'div-gpt-ad-1658802281376-0').addService(googletag.pubads());
+    }
+    if (wi_ismobile) {
+        googletag.defineSlot('/19033742/WIKIWIKI_SP_SECOND',[[300,250]],
+        'div-gpt-ad-1567408559923-0').addService(googletag.pubads());
+    } else {
+        googletag.defineSlot('/19033742/WIKIWIKI_PC_BOTTOM_LEFT',[[336,280],[300,250]],
+        'div-gpt-ad-1567408559923-0').addService(googletag.pubads());
+        googletag.defineSlot('/19033742/WIKIWIKI_PC_BOTTOM_RIGHT',[[336,280],[300,250]],
+        'div-gpt-ad-1658912377789-0').addService(googletag.pubads());
+    }
+    googletag.setConfig({ targeting: {
+        "gpolicy": "sunny",
+        "site": "gakumas"
+    } });
+    googletag.setConfig({ collapseDiv: 'ON_NO_FILL' });
+    googletag.setConfig({ singleRequest: true });
+    googletag.pubads().addEventListener('slotRenderEnded', function(event) {
+        var slot = event.slot;
+        if (document.getElementById(slot.getSlotElementId()) != null){
+            var slotElm = document.getElementById(slot.getSlotElementId());
+            if (slotElm && slotElm.className === 'overlay-ad-wrapper') {
+                var overlayRenderedEvent = document.createEvent('Event');
+                overlayRenderedEvent.initEvent('overlay-ad-rendered', true, true);
+                slotElm.dispatchEvent(overlayRenderedEvent);
+            }
+        }
+    });
+    googletag.setConfig({
+        lazyLoad: {
+            fetchMarginPercent: 50,   // 0.5画面分まできたらリクエスト
+            renderMarginPercent: 50,  // 0.5画面分まできたら描画
+            mobileScaling: 2.0        // モバイルはスクロールが早いため2倍（1.0画面分）にする
+        }
+    });
+    if (defineSlotFlux.length) {googletag.setConfig({ disableInitialLoad: true });};
+    googletag.enableServices();
+    if (defineSlotFlux.length) {
+        pbjs.que.push(function () {
+            window.pbFlux.prebidBidder();
+        });
+    }
+});
+</script>
+
+<script>
+googletag.cmd.push(function() {
+  googletag.setConfig({ targeting: {
+    "wi_agreement": String(wi_data.agreementStatus || "false"),
+    "wi_group": String(wi_data.group || "N"),
+    "wi_comment": wi_comment.length.toString(),
+    "wi_edit": wi_edit.length.toString(),
+    "wi_freeze": wi_freeze.length.toString(),
+    "wi_smsAuth": String(wi_data.smsAuth || false),
+    "wi_hasPosted": String(wi_data.hasPosted || false),
+    "wi_referer": String(wi_referer || "unknown"),
+    "wi_random110": String(wi_random110 || "0"),
+    "wi_hour": ('0' + new Date().getHours()).slice(-2)
+  } });
+});
+</script>
+
+<style>
+.pc-caption-ad-default {
+    margin-top:20px;
+    display:flex;
+    justify-content:flex-start;
+    gap: 10px 5px;
+    min-height:280px;
+    position: sticky;
+    z-index: 3;
+    top: 45px;
+}
+
+.pc-caption-ad-center{
+    margin-top:20px;
+    display:flex;
+    justify-content:center;
+    gap: 10px 5px;
+    min-height:280px;
+    position: sticky;
+    z-index: 3;
+    top: 45px;
+}
+.pc-caption-ad-mobile{
+    margin-top:20px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:center;
+    min-height:331px;
+    position: sticky;
+    z-index: 3;
+    top: 45px;
+}
+.pc-caption-ad-mobile-300x600{
+    margin-top:20px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:center;
+    min-height:331px;
+}
+.default-advertisement {
+    background-color: transparent;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3C!--!Font Awesome Pro 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2024 Fonticons, Inc.--%3E%3Cpath d='M16 48l0 416 544 0 0-416L16 48zM0 32l16 0 544 0 16 0 0 16 0 416 0 16-16 0L16 480 0 480l0-16L0 48 0 32zM320 280a56 56 0 1 0 112 0 56 56 0 1 0 -112 0zm56-72c22.6 0 42.8 10.4 56 26.7l0-66.7 0-8 16 0 0 8 0 112 0 64 0 8-16 0 0-8 0-18.7c-13.2 16.3-33.4 26.7-56 26.7c-39.8 0-72-32.2-72-72s32.2-72 72-72zM183.1 160l5.2 0 7.3 0 5.2 0 2.1 4.8L284.2 352l-17.4 0-20.8-48-107.8 0-20.8 48-17.4 0L181 164.8l2.1-4.8zM145 288l94 0L192 179.7 145 288z' fill='%23BBB'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 25px 25px;
+}
+
+@media (max-width: 500px) {
+  .caption-flybox:has(iframe[id^="google_ads_iframe_"]) {
+    position: relative;
+    min-height: 450px;
+  }
+}
+</style>
+
+
+<script>
+googletag.cmd.push(function() {
+    const pcCaptionPaths = [
+        '/19033742/WIKIWIKI_PC_CAPTION',
+        '/19033742/WIKIWIKI_PC_CAPTION_SIDE_BY',
+        '/19033742/WIKIWIKI_PC_CAPTION_20TH',
+        '/19033742/WIKIWIKI_CAPTION_B'
+    ];
+
+    const spCaptionPaths = [
+        '/19033742/WIKIWIKI_SP_CAPTION',
+        '/19033742/WIKIWIKI_SP_CAPTION_300x600'
+    ];
+
+    googletag.pubads().addEventListener('slotRenderEnded', function(event) {
+        const slotElement = document.getElementById(event.slot.getSlotElementId());
+        const parent = slotElement?.parentNode;
+
+        if (parent && !event.isEmpty) {
+            if (pcCaptionPaths.includes(event.slot.getAdUnitPath())) {
+                parent.classList.add(parent.clientWidth < 769 ? "pc-caption-ad-center" : "pc-caption-ad-default");
+            } else if (spCaptionPaths.includes(event.slot.getAdUnitPath())) {
+                if (event.slot.getAdUnitPath() === '/19033742/WIKIWIKI_SP_CAPTION_300x600') {
+                    parent.classList.add("pc-caption-ad-mobile-300x600");
+                } else {
+                    parent.classList.add("pc-caption-ad-mobile");
+                }
+            }
+        }
+    });
+
+    googletag.pubads().addEventListener('slotOnload', function(event) {
+        const slotElement = document.getElementById(event.slot.getSlotElementId());
+        slotElement?.parentNode?.classList.remove("default-advertisement");
+    });
+});
+</script>
+
+<link rel="preload" as="script" href="https://pdn.adingo.jp/p.js">
+<link rel="preconnect" href="https://sh.adingo.jp" crossorigin="use-credentials">
+    <link rel="canonical" href="https://wikiwiki.jp/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3">
+    <style>
+@media screen and (min-width: 820px) {
+  .container-wrapper {
+    min-width: 1366px;
+    max-width: 1366px;
+  }
+}
+</style>
+<style>
+  body {
+      font-family: Verdana, Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      font-size: 12px;
+  }
+</style>
+<style>
+  @media screen and (max-width: 819px), print and (max-width: 180mm) {
+    body {
+        font-size: 13px;
+    }
+  }
+</style>
+        <script>
+        window.globalParamsContainer = {"smsAuthParams":{"actionTrollingDefenceCheck":"\/gakumas\/::cmd\/trolling_defence_pass","actionSubmitNumber":"\/p\/sms-auth\/code\/request","actionSubmitCode":"\/p\/sms-auth\/code\/activate","cookieName":"authkey"},"editAssistantImgSrc":{"face_smile":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/smile.png?v=4","face_bigsmile":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/bigsmile.png?v=4","face_huh":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/huh.png?v=4","face_oh":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/oh.png?v=4","face_wink":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/wink.png?v=4","face_sad":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/sad.png?v=4","face_worried":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/worried.png?v=4","face_tear":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/tear.png?v=4","face_tere":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/tere.png?v=4","face_shock":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/shock.png?v=4","face_heart":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/heart.png?v=4","face_star":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/star.gif?v=4","face_hatena":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/hatena.gif?v=4","face_tip":"https:\/\/cdn.wikiwiki.jp\/to\/w\/common\/image\/face\/tip.gif?v=4"},"experimentalFeature":false};
+    </script>
+</head>
+<body class="">
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KQ52VZ3"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<style>
+/* 1 */
+@media (max-width: 500px) {
+    body {
+        margin-bottom: 129px !important;
+        transition: margin-bottom 0.4s ease-in-out;
+    }
+    body:has(#div-gpt-ad-1563441919648-0 iframe[height="50"]) {
+        margin-bottom: 79px !important;
+    }
+}
+
+/* 2 */
+#overlay-anchor-wrapper {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    width: 100%;
+    z-index: 99998;
+    pointer-events: none;
+    transform: translateY(100%);
+    transition: transform 0.4s ease-in-out 10s;
+}
+
+body:has(#div-gpt-ad-1563441919648-0 iframe) #overlay-anchor-wrapper {
+    transform: translateY(0);
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.6s;
+}
+
+/* 3 */
+#pc-overlay-ad-parent-container {
+    contain: layout style;
+    content-visibility: auto;
+
+    width: 100%;
+    background-color: var(--h2-background-color, #ffffff) !important;
+    padding-top: 5px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.1);
+    pointer-events: auto;
+
+    max-height: 105px;
+    height: auto;
+    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: visible !important;
+}
+
+#pc-overlay-ad-parent-container:has(iframe[height="50"]) {
+    max-height: 60px;
+}
+
+/* 4 */
+#pc-overlay-ad-close-button {
+    position: absolute;
+    top: -24px;
+    right: 12px;
+    width: 38px; height: 24px;
+    background-color: var(--h2-background-color, #ffffff) !important;
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    cursor: pointer;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(5px);
+    transition: opacity 0.6s ease-out 10s, transform 0.6s ease-out 10s;
+}
+
+body:has(#div-gpt-ad-1563441919648-0 iframe) #pc-overlay-ad-close-button {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.6s ease-out 1.8s, transform 0.6s ease-out 1.8s;
+}
+
+#pc-overlay-ad-close-button svg {
+    width: 14px; height: 14px;
+    fill: var(--h2-text-color, #666666) !important;
+}
+
+/* 5 */
+#ad-close-trigger { display: none; }
+
+#ad-close-trigger:checked ~ #overlay-anchor-wrapper {
+    transform: translateY(100%) !important;
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 1, 1), opacity 0.4s cubic-bezier(0.4, 0, 1, 1) !important;
+    pointer-events: none;
+}
+
+body:has(#ad-close-trigger:checked) {
+    margin-bottom: 0 !important;
+}
+
+/* 6 */
+.overlay-ad-container { 
+    display: flex; justify-content: center; align-items: center; 
+    min-height: 50px; position: relative; 
+}
+.overlay-ad-container::before { 
+    content: ""; position: absolute; width: 320px; height: 100%; 
+    border-radius: 4px; z-index: 0;
+    animation: quietPulse 3s infinite; 
+}
+@keyframes quietPulse { 0%, 100% { background-color: transparent; } 50% { background-color: rgba(0, 0, 0, 0.04); } }
+
+#div-gpt-ad-1563441919648-0 { position: relative; z-index: 1; display: flex; justify-content: center; width: 100%; }
+#div-gpt-ad-1563441919648-0 iframe {
+    animation: fadeInQuick 0.5s ease-in-out 0.2s both !important;
+    background: var(--h2-background-color, #ffffff);
+}
+@keyframes fadeInQuick { from { opacity: 0; } to { opacity: 1; } }
+</style>
+
+<input type="checkbox" id="ad-close-trigger">
+<div id="overlay-anchor-wrapper" class="hidden-switch-class">
+    <label for="ad-close-trigger" id="pc-overlay-ad-close-button">
+        <svg viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg>
+    </label>
+<div id="pc-overlay-ad-parent-container" class="hidden-switch-class">
+    <div id="pc-overlay-ad-container-hidden" class="overlay-ad-container">
+        <div id="pc-overlay-ad-container">
+            <div id='div-gpt-ad-1563441919648-0' class="overlay-ad-wrapper"></div>
+        </div>
+    </div>
+</div>
+</div>
+<noscript>
+    <div class="noscript-alert">
+        <i class="fa-solid fa-exclamation-triangle"></i>
+        ブラウザの JavaScript がオフ（ブロックまたは許可しない）に設定されているため、このページは正常に機能しません。
+    </div>
+</noscript>
+<div class="container-wrapper">
+
+    <div class="container clearfix">
+                    <div id="header" class="default-header">
+                <a href="/gakumas/" title="学園アイドルマスターコンテスト Wiki*">
+                    <span class="title2">学園アイドルマスターコンテスト Wiki*</span>
+                </a>
+            </div>
+                <div class="toolbox-container system-ui clearfix" id="naviframe">
+            <div class="toolbox toolbox-desktop navibar-container">
+                <div id="navigator">[ <a href="/gakumas/">ホーム</a> | <a href="/gakumas/::cmd/newpage?refer=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" rel="nofollow">新規</a> | <a href="/gakumas/::cmd/edit?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" rel="nofollow">編集</a> | <a href="/gakumas/::cmd/attach?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" rel="nofollow">添付</a> ]</div>            </div>
+            <div class="toolbox toolbox-desktop toolbar-container">
+                <div class="toolbar"><a href="/gakumas/::cmd/list" title="一覧" rel="nofollow"><span class="system-icon toolbar list"></span></a>
+<a href="/gakumas/RecentChanges" title="最終更新" rel="nofollow"><span class="system-icon toolbar recent"></span></a>
+<a href="/gakumas/::cmd/diff?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" title="差分" rel="nofollow"><span class="system-icon toolbar diff"></span></a>
+<a href="/gakumas/::cmd/backup?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" title="バックアップ" rel="nofollow"><span class="system-icon toolbar backup"></span></a>
+<a href="/gakumas/::cmd/freeze?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" title="凍結" rel="nofollow"><span class="system-icon toolbar freeze"></span></a>
+<a href="/gakumas/::cmd/template?refer=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" title="複製" rel="nofollow"><span class="system-icon toolbar copy"></span></a>
+<a href="/gakumas/::cmd/rename?refer=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" title="名前変更" rel="nofollow"><span class="system-icon toolbar rename"></span></a>
+<a href="/gakumas/::cmd/help" title="ヘルプ" rel="nofollow"><span class="system-icon toolbar help"></span></a></div>            </div>
+            <div class="toolbox toolbox-mobile toolbar-container">
+                <div class="toolbar"><a href="/gakumas/" title="ホーム"><span class="system-icon toolbar top"></span></a>
+<a href="/gakumas/RecentChanges" title="最終更新" rel="nofollow"><span class="system-icon toolbar recent"></span></a>
+<a id="menu-in-nav" href="#menubar" class="menu-in-nav">Menu<i class="fa-solid fa-arrow-alt-down"></i></a></div>            </div>
+            <div class="toolbox toolbox-searchbar">
+                <form action="/gakumas/::cmd/search" method="get">
+                    <input type="search" name="word" value="" size="16" aria-label="サイト内検索" placeholder="サイト内検索">
+                    <input type="hidden" name="type" value="AND">
+                    <input type="submit" value="検索">
+                </form>
+            </div>
+        </div>
+            <div id="responsive-navigation"></div>
+    <div style="display: none;">
+        <div id="edit-menu" class="system-ui">
+            <div id="edit-menu-items">
+                <ul><li><a href="/gakumas/::cmd/newpage?refer=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" rel="nofollow"><span class='system-icon toolbar new'></span> 新規</a></li><li><a href="/gakumas/::cmd/edit?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" rel="nofollow"><span class='system-icon toolbar edit'></span> 編集</a></li><li><a href="/gakumas/::cmd/attach?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" rel="nofollow"><span class='system-icon toolbar upload'></span> 添付</a></li></ul>
+<ul><li><a href="/gakumas/::cmd/list" rel="nofollow"><span class='system-icon toolbar list'></span> 一覧</a></li><li><a href="/gakumas/RecentChanges" rel="nofollow"><span class='system-icon toolbar recent'></span> 最終更新</a></li><li><a href="/gakumas/::cmd/diff?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" rel="nofollow"><span class='system-icon toolbar diff'></span> 差分</a></li><li><a href="/gakumas/::cmd/backup?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" rel="nofollow"><span class='system-icon toolbar backup'></span> バックアップ</a></li></ul>
+<ul><li><a href="/gakumas/::cmd/freeze?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" rel="nofollow"><span class='system-icon toolbar freeze'></span> 凍結</a></li><li><a href="/gakumas/::cmd/template?refer=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" rel="nofollow"><span class='system-icon toolbar copy'></span> 複製</a></li><li><a href="/gakumas/::cmd/rename?refer=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" rel="nofollow"><span class='system-icon toolbar rename'></span> 名前変更</a></li></ul>
+<ul><li><a href="/gakumas/::cmd/help" rel="nofollow"><span class='system-icon toolbar help'></span> ヘルプ</a></li></ul>
+
+            </div>
+        </div>
+    </div>    </div>
+
+    <div class="container">
+        <div class="clearfix">
+            <div id="breadcrumbs" class="system-ui">
+                <div id="topicpath"><a href="/gakumas/" title="FrontPage"><i class="fa-solid fa-home" style="margin-left: 6px; display: inline-block; min-width: 1.2em;"></i></a> &gt; HIF &gt; メモリーアビリティ</div>
+            </div>
+            <div id="system-icon-container" class="system-ui">
+                                <span id="share-button-root"></span>                <span id="admin-contact-root" class="single-system-icon"></span>
+                <div id="load-panel-root"></div>
+                <span id="admin-login" class="single-system-icon">
+                    
+<a class="admin-login-status" href="/gakumas/::cmd/admin_login?return_to=%2Fgakumas%2FHIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" title="未ログイン">
+    <i class="fa-solid fa-cog"></i>
+</a>
+                </span>
+            </div>
+        </div>
+        <hr />
+    </div>
+
+    <div id="contents" class="columns-container three-columns-container container clearfix has-left-column">
+
+        <div class="column-center clearfix">
+            <div id="body">
+                                                <div id="title">
+                                            <h1 class="title">HIF/メモリーアビリティ</h1>
+                                                                <div id="lastmodified">
+                            Last-modified: 2026-10-20 (火) 22:17:54                                                    </div>
+                                    </div>
+
+                
+<div id="inbound-ad-container">
+  <!-- /19033742/WIKIWIKI_PC_INBOUND -->
+  <div id='div-gpt-ad-1567409776345-0'></div>
+  <!-- /19033742/WIKIWIKI_PC_INBOUND_RIGHT -->
+  <div id='div-gpt-ad-1658802281376-0'></div>
+  <!-- /19033742/WIKIWIKI_SP_INBOUND -->
+  <div id='div-gpt-ad-1563430750445-0' class="hidden-switch-class"></div>
+</div>
+
+<style>
+.pc-inbound-ad-default {
+    margin-top:40px;
+    margin-bottom:40px;
+    display:flex;
+    justify-content:flex-start;
+    gap: 10px 5px;
+    min-height:280px;
+}
+.pc-inbound-ad-center{
+    margin-top:40px;
+    margin-bottom:40px;
+    display:flex;
+    justify-content:center;
+    gap: 10px 5px;
+    min-height:280px;
+    position: relative;
+}
+.pc-inbound-ad-mobile{
+    margin-top:20px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:center;
+    min-height:280px;
+}
+.pc-inbound-ad-close-button {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 20px;
+    background: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"%3E%3C!--! Font Awesome Pro 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2024 Fonticons, Inc. --%3E%3Cpath class="fa-secondary" opacity=".4" d="M281.4 390.6L304 413.3 349.3 368l-22.6-22.6L237.3 256l89.4-89.4L349.3 144 304 98.7l-22.6 22.6L192 210.7l-89.4-89.4L80 98.7 34.7 144l22.6 22.6L146.7 256 57.4 345.4 34.7 368 80 413.3l22.6-22.6L192 301.3l89.4 89.4z" fill="%23888"/%3E%3C/svg%3E') no-repeat center;
+    background-size: contain;
+    cursor: pointer;
+}
+</style>
+
+<script>
+(function () {
+    const co = document.getElementById('inbound-ad-container');
+    const inboundPaths = [
+        '/19033742/WIKIWIKI_PC_INBOUND',
+        '/19033742/WIKIWIKI_PC_INBOUND_RIGHT'
+    ];
+
+    if (wi_isinbound && wi_group === "N" && wi_agreement === "false") {
+        if (wi_ismobile) {
+            co.classList.add("pc-inbound-ad-mobile","default-advertisement");
+        } else {
+            const width = co.clientWidth;
+            const adClass = width < 683 || (width >= 683 && width < 900) ? ["pc-inbound-ad-center","default-advertisement"] : ["pc-inbound-ad-default"];
+            co.classList.add(...adClass);
+
+            if (adClass.includes("pc-inbound-ad-center")) {
+                googletag.cmd.push(function() {
+                    googletag.pubads().addEventListener('slotOnload', function(event) {
+                        if (inboundPaths.includes(event.slot.getAdUnitPath())) {
+                            let closeButton = co.querySelector(".pc-inbound-ad-close-button");
+                            if (!closeButton) {
+                                closeButton = document.createElement("div");
+                                closeButton.classList.add("pc-inbound-ad-close-button");
+                                closeButton.onclick = () => co.style.display = "none";
+                                co.appendChild(closeButton);
+                            }
+                        }
+                    });
+                });
+            }
+        }
+    }
+})();
+</script>
+
+                <div class="search-words small" style="display: none;">
+    <div class="small">これらのキーワードがハイライトされています：<ul class="search-words-words"></ul></div>
+    <hr class="full_hr">
+</div>
+                <div id="content">
+                                        <p>HIF本戦で獲得できるメモリーは、それまでのアビリティが３つに減る代わりに、特定のスキルに対して追加効果を付与するHIF専用アビリティが付く。<br />
+選ばれるスキルはプロデュースのプランごとにランダムだが、スキルに付与される追加効果は以下のように３種類のいずれか固定。</p>
+<h4 id="h4_content_1_0" >センス（計３６）2026.10.15追加されたスイッチスキル未反映 <a class="anchor_super" name="j95c9976"></a> <a class="anchor_super" href="/gakumas/::cmd/edit?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3&amp;id=j95c9976" rel="nofollow"><span class="system-icon paraedit" title="Edit"></span></a></h4>
+<ul class="list1"><li><strong>試験ごとに、以降1回まで、[指定スキル]使用後、ランダムな山札か捨札の眠気を除外に移動</strong>
+<ul class="list2"><li>（計２）ひと呼吸・ペース配分<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%B2%E3%81%A8%E5%91%BC%E5%90%B8.png.webp?rev=e00ca706065c6513d11a7eabc8781005&amp;t=20260722084201" alt="ひと呼吸.png" title="ひと呼吸.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%9A%E3%83%BC%E3%82%B9%E9%85%8D%E5%88%86.png.webp?rev=760892b052949bc25a04c8ca07de61f6&amp;t=20260722084210" alt="ペース配分.png" title="ペース配分.png" width="43" height="43"  loading="lazy"></li>
+<li>（計１０）スタートダッシュ・スタンドプレー・シュプレヒコール・破竹の勢い・演出計画・願いの力・静かな意志・存在感・スポットライト・精神統一<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%88%E3%83%80%E3%83%83%E3%82%B7%E3%83%A5.png.webp?rev=d43c3bc86d7602cdfc5c4275ec859f4a&amp;t=20260722221225" alt="スタートダッシュ.png" title="スタートダッシュ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%E3%83%97%E3%83%AC%E3%83%BC.png.webp?rev=22cd07212675e58826f86118f7577248&amp;t=20260722221230" alt="スタンドプレー.png" title="スタンドプレー.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%B7%E3%83%A5%E3%83%97%E3%83%AC%E3%83%92%E3%82%B3%E3%83%BC%E3%83%AB.png.webp?rev=719b649e85c862a97b104c1146ef8559&amp;t=20260722221221" alt="シュプレヒコール.png" title="シュプレヒコール.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E7%A0%B4%E7%AB%B9%E3%81%AE%E5%8B%A2%E3%81%84.png.webp?rev=65a4b713600961081732ed50c6e8ac72&amp;t=20260722221322" alt="破竹の勢い.png" title="破竹の勢い.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%BC%94%E5%87%BA%E8%A8%88%E7%94%BB.png.webp?rev=52c54de892edb4861ce22fe662aa4adc&amp;t=20260722221252" alt="演出計画.png" title="演出計画.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E9%A1%98%E3%81%84%E3%81%AE%E5%8A%9B.png.webp?rev=23139b716209395f3e6468b232d4e26d&amp;t=20260722221304" alt="願いの力.png" title="願いの力.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E9%9D%99%E3%81%8B%E3%81%AA%E6%84%8F%E5%BF%97.png.webp?rev=d6f5592a068a9a0a05c2dcf20221ade4&amp;t=20260722221946" alt="静かな意志.png" title="静かな意志.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%AD%98%E5%9C%A8%E6%84%9F.png.webp?rev=4ffdddc9a75b1c99d141738cf7610118&amp;t=20260722221300" alt="存在感.png" title="存在感.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%B9%E3%83%9D%E3%83%83%E3%83%88%E3%83%A9%E3%82%A4%E3%83%88.png.webp?rev=a3c29f39c36e871b246911aab036171e&amp;t=20260722221234" alt="スポットライト.png" title="スポットライト.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E7%B2%BE%E7%A5%9E%E7%B5%B1%E4%B8%80.png.webp?rev=f0925766b3ac665122a105ef5b0d8933&amp;t=20260722221357" alt="精神統一.png" title="精神統一.png" width="43" height="43"  loading="lazy"></li></ul></li></ul>
+<ul class="list1"><li><strong>試験ごとに、以降1回まで、[指定スキル]使用後、スキルカード使用数追加+1・スキルカードを引く</strong>
+<ul class="list2"><li>（計５）ハイタッチ・トークタイム・軌道修正・パンプアップ・エキサイト<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%8F%E3%82%A4%E3%82%BF%E3%83%83%E3%83%81.png.webp?rev=51063f98fea7a521782f0436b78cd74d&amp;t=20260722090956" alt="ハイタッチ.png" title="ハイタッチ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%88%E3%83%BC%E3%82%AF%E3%82%BF%E3%82%A4%E3%83%A0.png.webp?rev=3ff4c026f380209536e1cb2d4605fc88&amp;t=20260722091004" alt="トークタイム.png" title="トークタイム.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E8%BB%8C%E9%81%93%E4%BF%AE%E6%AD%A3.png.webp?rev=4b5f12ad0c0671ceb7c5ee035626873d&amp;t=20260722091013" alt="軌道修正.png" title="軌道修正.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%91%E3%83%B3%E3%83%97%E3%82%A2%E3%83%83%E3%83%97.png.webp?rev=7b045f03bae18410bb99ddae2e761baf&amp;t=20260722091018" alt="パンプアップ.png" title="パンプアップ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%A8%E3%82%AD%E3%82%B5%E3%82%A4%E3%83%88.png.webp?rev=404b52f0f3ea7e7f7d0f76b5a6bbe2dd&amp;t=20260722091025" alt="エキサイト.png" title="エキサイト.png" width="43" height="43"  loading="lazy"></li>
+<li>（計９）決めポーズ・飛躍・祝福・立ち位置チェック・眼力・大声援・始まりの合図・意地・成功への道筋・再始動・衝動<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%B1%BA%E3%82%81%E3%83%9D%E3%83%BC%E3%82%BA.png.webp?rev=b9fe979be179bb7b594004058dd50d17&amp;t=20260722221310" alt="決めポーズ.png" title="決めポーズ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E9%A3%9B%E8%BA%8D.png.webp?rev=c3dfd7dcb78ecb93ff16ae1d353ea7ff&amp;t=20260722221329" alt="飛躍.png" title="飛躍.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E7%A5%9D%E7%A6%8F.png.webp?rev=dc7825c699a2c6607a539af6957c3afe&amp;t=20260722221326" alt="祝福.png" title="祝福.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E7%AB%8B%E3%81%A1%E4%BD%8D%E7%BD%AE%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF.png.webp?rev=65ccd70dce1889a52221b9014596a4df&amp;t=20260722221348" alt="立ち位置チェック.png" title="立ち位置チェック.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E7%9C%BC%E5%8A%9B.png.webp?rev=b2df01b7c0267389c77914848c669677&amp;t=20260722221255" alt="眼力.png" title="眼力.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%A4%A7%E5%A3%B0%E6%8F%B4.png.webp?rev=ef4f33ca73ce25d9b3a83bf068a9b866&amp;t=20260722221307" alt="大声援.png" title="大声援.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%A7%8B%E3%81%BE%E3%82%8A%E3%81%AE%E5%90%88%E5%9B%B3.png.webp?rev=fd3817d498715ca23aadfcb89907049a&amp;t=20260722221317" alt="始まりの合図.png" title="始まりの合図.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%84%8F%E5%9C%B0.png.webp?rev=9807c00f5c9dec38d8979c4b79ff3e20&amp;t=20260722221244" alt="意地.png" title="意地.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%88%90%E5%8A%9F%E3%81%B8%E3%81%AE%E9%81%93%E7%AD%8B.png.webp?rev=0d18f250b334de451dfcae8592414de0&amp;t=20260722221353" alt="成功への道筋.png" title="成功への道筋.png" width="43" height="43"  loading="lazy"></li></ul></li></ul>
+<ul class="list1"><li><strong>試験ごとに、以降2回まで、[指定スキル]使用後、スキルカード使用数追加+1</strong>
+<ul class="list2"><li>（計８）軽い足取り・愛嬌・準備運動・ファンサ・勢い任せ・バランス感覚・楽観的・深呼吸<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E8%BB%BD%E3%81%84%E8%B6%B3%E5%8F%96%E3%82%8A.png.webp?rev=d0e799f91cb21f15ff57e390e70f7102&amp;t=20260722112430" alt="軽い足取り.png" title="軽い足取り.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%84%9B%E5%AC%8C.png.webp?rev=54aa592a9d9749d60f9bd997da4d9c38&amp;t=20260722112438" alt="愛嬌.png" title="愛嬌.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%BA%96%E5%82%99%E9%81%8B%E5%8B%95.png.webp?rev=dbaeb860fe33c97a5a4a74d5c1999429&amp;t=20260722112444" alt="準備運動.png" title="準備運動.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%95%E3%82%A1%E3%83%B3%E3%82%B5.png.webp?rev=bf126f9ebf6794b4cfc49bacdd1d9791&amp;t=20260722112454" alt="ファンサ.png" title="ファンサ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%8B%A2%E3%81%84%E4%BB%BB%E3%81%9B.png.webp?rev=d7985f78fcacf43bdad524b5dea7e7e8&amp;t=20260722112501" alt="勢い任せ.png" title="勢い任せ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%90%E3%83%A9%E3%83%B3%E3%82%B9%E6%84%9F%E8%A6%9A.png.webp?rev=49d19693637f216c232495e5bc4c485a&amp;t=20260722112510" alt="バランス感覚.png" title="バランス感覚.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%A5%BD%E8%A6%B3%E7%9A%84.png.webp?rev=3e23fcf696282aff42d9bc1b9560f9b5&amp;t=20260722112539" alt="楽観的.png" title="楽観的.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%B7%B1%E5%91%BC%E5%90%B8.png.webp?rev=0deecd2b91c665144589dffc91dac8ff&amp;t=20260722112542" alt="深呼吸.png" title="深呼吸.png" width="43" height="43"  loading="lazy"></li>
+<li>（計２）アドリブ・情熱ターン<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%A2%E3%83%89%E3%83%AA%E3%83%96.png.webp?rev=e761bd84e2e2c77e98d44f74fa3161a0&amp;t=20260722221216" alt="アドリブ.png" title="アドリブ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%83%85%E7%86%B1%E3%82%BF%E3%83%BC%E3%83%B3.png.webp?rev=15184643892852f3c88cc622fb99a9c6&amp;t=20260722221332" alt="情熱ターン.png" title="情熱ターン.png" width="43" height="43"  loading="lazy"></li></ul></li></ul>
+<h4 id="h4_content_1_1" class="heading-after-first">ロジック（計３８）2026.10.15追加されたスイッチスキル未反映 <a class="anchor_super" name="j397c46b"></a> <a class="anchor_super" href="/gakumas/::cmd/edit?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3&amp;id=j397c46b" rel="nofollow"><span class="system-icon paraedit" title="Edit"></span></a></h4>
+<ul class="list1"><li><strong>試験ごとに、以降1回まで、[指定スキル]使用後、ランダムな山札か捨札の眠気を除外に移動</strong>
+<ul class="list2"><li>（計１）デイドリーミング・<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%87%E3%82%A4%E3%83%89%E3%83%AA%E3%83%BC%E3%83%9F%E3%83%B3%E3%82%B0.png.webp?rev=49a01c45787e28ee185cf7ff80559421&amp;t=20260723090530" alt="デイドリーミング.png" title="デイドリーミング.png" width="43" height="43"  loading="lazy"></li>
+<li>（計９）キラメキ・みんな大好き・ファンシーチャーム・ワクワクが止まらない・本番前夜・ひなたぼっこ・ゆめみごこち・止められない想い・オトメゴコロ<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%AD%E3%83%A9%E3%83%A1%E3%82%AD.png.webp?rev=979b4c42bfc561cec4889fbeb9005c28&amp;t=20260723105208" alt="キラメキ.png" title="キラメキ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%BF%E3%82%93%E3%81%AA%E5%A4%A7%E5%A5%BD%E3%81%8D.png.webp?rev=bc0ade97a5c25cbc9e63986323464898&amp;t=20260723105229" alt="みんな大好き.png" title="みんな大好き.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%95%E3%82%A1%E3%83%B3%E3%82%B7%E3%83%BC%E3%83%81%E3%83%A3%E3%83%BC%E3%83%A0.png.webp?rev=34131fa2906f4f119fb55067ed272e92&amp;t=20260723105221" alt="ファンシーチャーム.png" title="ファンシーチャーム.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%AF%E3%82%AF%E3%83%AF%E3%82%AF%E3%81%8C%E6%AD%A2%E3%81%BE%E3%82%89%E3%81%AA%E3%81%84.png.webp?rev=bd0f76807b927b21c49c478d87f9fb2b&amp;t=20260723105254" alt="ワクワクが止まらない.png" title="ワクワクが止まらない.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%9C%AC%E7%95%AA%E5%89%8D%E5%A4%9C.png.webp?rev=26438c92ba09a86263cff025a4ad8eda&amp;t=20260723105326" alt="本番前夜.png" title="本番前夜.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%B2%E3%81%AA%E3%81%9F%E3%81%BC%E3%81%A3%E3%81%93.png.webp?rev=c3cee313eeff9c7c12adedda58eb7bba&amp;t=20260723105218" alt="ひなたぼっこ.png" title="ひなたぼっこ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%86%E3%82%81%E3%81%BF%E3%81%94%E3%81%93%E3%81%A1.png.webp?rev=a06f1420e328f029a5f8dc6ec312f799&amp;t=20260723105248" alt="ゆめみごこち.png" title="ゆめみごこち.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%AD%A2%E3%82%81%E3%82%89%E3%82%8C%E3%81%AA%E3%81%84%E6%83%B3%E3%81%84.png.webp?rev=1b5b10665d97ad7e6634221366329b14&amp;t=20260723105313" alt="止められない想い.png" title="止められない想い.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%AA%E3%83%88%E3%83%A1%E3%82%B4%E3%82%B3%E3%83%AD.png.webp?rev=723d23fd22d115a16c4cffd260ee4bbd&amp;t=20260723105150" alt="オトメゴコロ.png" title="オトメゴコロ.png" width="43" height="43"  loading="lazy"></li></ul></li></ul>
+<ul class="list1"><li><strong>試験ごとに、以降1回まで、[指定スキル]使用後、スキルカード使用数追加+1・スキルカードを引く</strong>
+<ul class="list2"><li>（計１０）ゆるふわおしゃべり・手拍子・元気な挨拶・おまもりミラクル・がむしゃら・リズミカル・幸せのおまじない・イメチェン・メイクアップ・ロマンチック<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%86%E3%82%8B%E3%81%B5%E3%82%8F%E3%81%8A%E3%81%97%E3%82%83%E3%81%B9%E3%82%8A.png.webp?rev=66283f84dbb128566f74ca00c69f8fe1&amp;t=20260723105714" alt="ゆるふわおしゃべり.png" title="ゆるふわおしゃべり.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%89%8B%E6%8B%8D%E5%AD%90.png.webp?rev=7f768164b7c7dbf436254c6b624d38c2&amp;t=20260723105743" alt="手拍子.png" title="手拍子.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%85%83%E6%B0%97%E3%81%AA%E6%8C%A8%E6%8B%B6.png.webp?rev=49e3a2d5fd70a6827cae976430dda03d&amp;t=20260723105726" alt="元気な挨拶.png" title="元気な挨拶.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%8A%E3%81%BE%E3%82%82%E3%82%8A%E3%83%9F%E3%83%A9%E3%82%AF%E3%83%AB.png.webp?rev=815b5fbc71e31b9393b9ddb643d0ddb0&amp;t=20260723105659" alt="おまもりミラクル.png" title="おまもりミラクル.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%8C%E3%82%80%E3%81%97%E3%82%83%E3%82%89.png.webp?rev=d8bd8fbe3a2a8bea92c07f8101396628&amp;t=20260723105703" alt="がむしゃら.png" title="がむしゃら.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%AA%E3%82%BA%E3%83%9F%E3%82%AB%E3%83%AB.png.webp?rev=20cb77ea9ee91fc54ad4d0f0ab035db7&amp;t=20260723105723" alt="リズミカル.png" title="リズミカル.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%B9%B8%E3%81%9B%E3%81%AE%E3%81%8A%E3%81%BE%E3%81%98%E3%81%AA%E3%81%84.png.webp?rev=ac2b81e8dc603994cb31641b44aec32e&amp;t=20260723105730" alt="幸せのおまじない.png" title="幸せのおまじない.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%A4%E3%83%A1%E3%83%81%E3%82%A7%E3%83%B3.png.webp?rev=4962503d97e600b2dea6e0ce3ed21892&amp;t=20260723105650" alt="イメチェン.png" title="イメチェン.png" width="43" height="43"  loading="lazy"></li>
+<li>（計５）ありがとうの言葉・ハートの合図・イメトレ・やる気は満点・天使の微笑み<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%82%E3%82%8A%E3%81%8C%E3%81%A8%E3%81%86%E3%81%AE%E8%A8%80%E8%91%89.png.webp?rev=7317b443c99a3ab1f9310ff3ba004f9d&amp;t=20260723105142" alt="ありがとうの言葉.png" title="ありがとうの言葉.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%8F%E3%83%BC%E3%83%88%E3%81%AE%E5%90%88%E5%9B%B3.png.webp?rev=1fcbdca63d0e6352a83cc9715c93ac6b&amp;t=20260723105212" alt="ハートの合図.png" title="ハートの合図.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%A4%E3%83%A1%E3%83%88%E3%83%AC.png.webp?rev=5f8df9d2d998a68f3bf745d7bf33bc08&amp;t=20260723105146" alt="イメトレ.png" title="イメトレ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%84%E3%82%8B%E6%B0%97%E3%81%AF%E6%BA%80%E7%82%B9.png.webp?rev=7faf87697d27837fc6a74c95da6a5576&amp;t=20260723105233" alt="やる気は満点.png" title="やる気は満点.png" width="43" height="43"  loading="lazy"></li></ul></li></ul>
+<ul class="list1"><li><strong>試験ごとに、以降2回まで、[指定スキル]使用後、スキルカード使用数追加+1</strong>
+<ul class="list2"><li>（計７）今日もおはよう・もう少しだけ・リスタート・えいえいおー・思い出し笑い・パステル気分・励まし<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E4%BB%8A%E6%97%A5%E3%82%82%E3%81%8A%E3%81%AF%E3%82%88%E3%81%86.png.webp?rev=c52cb68259051dc8d74f40fdde223b04&amp;t=20260723105734" alt="今日もおはよう.png" title="今日もおはよう.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%82%E3%81%86%E5%B0%91%E3%81%97%E3%81%A0%E3%81%91.png.webp?rev=7745a9eec6e15ed8a7f70aba1e81da3d&amp;t=20260723105710" alt="もう少しだけ.png" title="もう少しだけ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%AA%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%88.png.webp?rev=d97287a5fe7a33fd1bc297d8a99d9d8e&amp;t=20260723105720" alt="リスタート.png" title="リスタート.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%88%E3%81%84%E3%81%88%E3%81%84%E3%81%8A%E3%83%BC.png.webp?rev=48b93493a60aad76797a8ac0e00537ad&amp;t=20260723105655" alt="えいえいおー.png" title="えいえいおー.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%80%9D%E3%81%84%E5%87%BA%E3%81%97%E7%AC%91%E3%81%84.png.webp?rev=9651153ec93ec956c1dad6293b607f19&amp;t=20260723105739" alt="思い出し笑い.png" title="思い出し笑い.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%91%E3%82%B9%E3%83%86%E3%83%AB%E6%B0%97%E5%88%86.png.webp?rev=c118741de9c87167428ae25095fd18b8&amp;t=20260723105707" alt="パステル気分.png" title="パステル気分.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%8A%B1%E3%81%BE%E3%81%97.png.webp?rev=bedf364c7fbdd41be6e9760b43377ef1&amp;t=20260723105746" alt="励まし.png" title="励まし.png" width="43" height="43"  loading="lazy"></li>
+<li>（計５）ラブリーウインク・きらきら紙吹雪・あふれる思い出・ふれあい・幸せな時間・<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%A9%E3%83%96%E3%83%AA%E3%83%BC%E3%82%A6%E3%82%A4%E3%83%B3%E3%82%AF.png.webp?rev=cb024b10133a9375192afd3910d21a8d&amp;t=20260723105251" alt="ラブリーウインク.png" title="ラブリーウインク.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%8D%E3%82%89%E3%81%8D%E3%82%89%E7%B4%99%E5%90%B9%E9%9B%AA.png.webp?rev=80b279814aad6349ae1ff3afea4e7426&amp;t=20260723105153" alt="きらきら紙吹雪.png" title="きらきら紙吹雪.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%82%E3%81%B5%E3%82%8C%E3%82%8B%E6%80%9D%E3%81%84%E5%87%BA.png.webp?rev=ea0e64bb9ca41dc24c63bf0020007aa8&amp;t=20260723105133" alt="あふれる思い出.png" title="あふれる思い出.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%B5%E3%82%8C%E3%81%82%E3%81%84.png.webp?rev=41e8d6fe94552961024904b2a37f01dd&amp;t=20260723105226" alt="ふれあい.png" title="ふれあい.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%B9%B8%E3%81%9B%E3%81%AA%E6%99%82%E9%96%93.png.webp?rev=b2729430d548863d4448f01a30c56ff0&amp;t=20260723105302" alt="幸せな時間.png" title="幸せな時間.png" width="43" height="43"  loading="lazy"></li></ul></li></ul>
+<h4 id="h4_content_1_2" class="heading-after-first">アノマリー（計３５）2026.10.15追加されたスイッチスキル未反映 <a class="anchor_super" name="l7bb80d5"></a> <a class="anchor_super" href="/gakumas/::cmd/edit?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3&amp;id=l7bb80d5" rel="nofollow"><span class="system-icon paraedit" title="Edit"></span></a></h4>
+<ul class="list1"><li><strong>試験ごとに、以降1回まで、[指定スキル]使用後、ランダムな山札か捨札の眠気を除外に移動</strong>
+<ul class="list2"><li>（計２）形勢逆転・セッティング<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%BD%A2%E5%8B%A2%E9%80%86%E8%BB%A2.png.webp?rev=65a1cf9b9a5fd7a4333d541280f5b046&amp;t=20260724174016" alt="形勢逆転.png" title="形勢逆転.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%BB%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0.png.webp?rev=0fb80479a2e5f8e1317462616e1dfd78&amp;t=20260724173945" alt="セッティング.png" title="セッティング.png" width="43" height="43"  loading="lazy"></li>
+<li>（計１０）第一印象・始まりの笑顔・トレンドリーダー・モチベ・プライド・盛り上げ上手・インフルエンサー・切磋琢磨・タフネス・達成感<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E7%AC%AC%E4%B8%80%E5%8D%B0%E8%B1%A1.png.webp?rev=22453cde5ea198b607fa29b273b24a35&amp;t=20260724174234" alt="第一印象.png" title="第一印象.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%A7%8B%E3%81%BE%E3%82%8A%E3%81%AE%E7%AC%91%E9%A1%94.png.webp?rev=346c8345c3459ae5477266a5493a227b&amp;t=20260724174218" alt="始まりの笑顔.png" title="始まりの笑顔.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%88%E3%83%AC%E3%83%B3%E3%83%89%E3%83%AA%E3%83%BC%E3%83%80%E3%83%BC.png.webp?rev=b0d6be1fc5ab5931aebd3777b300c7a4&amp;t=20260724174154" alt="トレンドリーダー.png" title="トレンドリーダー.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%A2%E3%83%81%E3%83%99.png.webp?rev=e7ede775d957bc33124518d1fc3df1c8&amp;t=20260724174207" alt="モチベ.png" title="モチベ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%97%E3%83%A9%E3%82%A4%E3%83%89.png.webp?rev=5bb96dff3c6b0a0b120f566c20068446&amp;t=20260724174201" alt="プライド.png" title="プライド.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E7%9B%9B%E3%82%8A%E4%B8%8A%E3%81%92%E4%B8%8A%E6%89%8B.png.webp?rev=51cbebcc3b6d7270e8e58f41fdf28c02&amp;t=20260724174221" alt="盛り上げ上手.png" title="盛り上げ上手.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%A4%E3%83%B3%E3%83%95%E3%83%AB%E3%82%A8%E3%83%B3%E3%82%B5%E3%83%BC.png.webp?rev=a4b197118d76c7c01c704cb2955543ad&amp;t=20260724174124" alt="インフルエンサー.png" title="インフルエンサー.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%88%87%E7%A3%8B%E7%90%A2%E7%A3%A8.png.webp?rev=f54ffc87138c9ff955ab718c639c6209&amp;t=20260724174225" alt="切磋琢磨.png" title="切磋琢磨.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%BF%E3%83%95%E3%83%8D%E3%82%B9.png.webp?rev=c4d3751e28dfc3fcb3f22fe65219e0e5&amp;t=20260724174145" alt="タフネス.png" title="タフネス.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E9%81%94%E6%88%90%E6%84%9F.png.webp?rev=a82b2b8de4f644ac0dba96c18517de59&amp;t=20260724174237" alt="達成感.png" title="達成感.png" width="43" height="43"  loading="lazy"></li></ul></li></ul>
+<ul class="list1"><li><strong>試験ごとに、以降1回まで、[指定スキル]使用後、スキルカード使用数追加+1・スキルカードを引く</strong>
+<ul class="list2"><li>（計１０）ジャストアピール・一歩・ラッキー♪・精一杯・ノンストップ・ハッスル・ハッピー♪・嬉しい誤算・涙の思い出・巻き返し<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%B8%E3%83%A3%E3%82%B9%E3%83%88%E3%82%A2%E3%83%94%E3%83%BC%E3%83%AB.png.webp?rev=2f5fa59e83cd4741899ee10c3b8b6cfe&amp;t=20260724173936" alt="ジャストアピール.png" title="ジャストアピール.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E4%B8%80%E6%AD%A9.png.webp?rev=e5b337c925ce6c12e802b475012bb099&amp;t=20260724174006" alt="一歩.png" title="一歩.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%A9%E3%83%83%E3%82%AD%E3%83%BC%E2%99%AA.png.webp?rev=498290469630855cc3a61d0680dda691&amp;t=20260724184753" alt="ラッキー♪.png" title="ラッキー♪.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E7%B2%BE%E4%B8%80%E6%9D%AF.png.webp?rev=21535502da86a37062d4119cf3bd03c1&amp;t=20260724174021" alt="精一杯.png" title="精一杯.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%8E%E3%83%B3%E3%82%B9%E3%83%88%E3%83%83%E3%83%97.png.webp?rev=31cd35fa5f236a1718567ecb5c1009b8&amp;t=20260724173950" alt="ノンストップ.png" title="ノンストップ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%8F%E3%83%83%E3%82%B9%E3%83%AB.png.webp?rev=7f5e009309ae875f1b3bb4189b3e0540&amp;t=20260724173953" alt="ハッスル.png" title="ハッスル.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%8F%E3%83%83%E3%83%94%E3%83%BC%E2%99%AA.png.webp?rev=fb8ac303acbdf7ad55d93a8fbc0a1d00&amp;t=20260724173959" alt="ハッピー♪.png" title="ハッピー♪.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%AC%89%E3%81%97%E3%81%84%E8%AA%A4%E7%AE%97.png.webp?rev=841b9ce7c25435338a0291a712e35f2c&amp;t=20260724174013" alt="嬉しい誤算.png" title="嬉しい誤算.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%B6%99%E3%81%AE%E6%80%9D%E3%81%84%E5%87%BA.png.webp?rev=d35d08f1130d93b8d74de318910c0200&amp;t=20260724174027" alt="涙の思い出.png" title="涙の思い出.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%B7%BB%E3%81%8D%E8%BF%94%E3%81%97.png.webp?rev=aa00dbaca70785aa64f5cd2e91ead281&amp;t=20260724174010" alt="巻き返し.png" title="巻き返し.png" width="43" height="43"  loading="lazy"></li>
+<li>（計９）はじけるパッション・汗と成長・オープニングアクト・理想のテンポ・トレーニングの成果・アンダンテ・潜在能力・カウントダウン・忍耐力<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%AF%E3%81%98%E3%81%91%E3%82%8B%E3%83%91%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3.png.webp?rev=0ee396db80757ffdf8140f6836870528&amp;t=20260724174157" alt="はじけるパッション.png" title="はじけるパッション.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%B1%97%E3%81%A8%E6%88%90%E9%95%B7.png.webp?rev=51d1c2d6061dae06d6f12c50b9a1d4c3&amp;t=20260724174215" alt="汗と成長.png" title="汗と成長.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%AA%E3%83%BC%E3%83%97%E3%83%8B%E3%83%B3%E3%82%B0%E3%82%A2%E3%82%AF%E3%83%88.png.webp?rev=34c5286b4f1a32b4c37bc96e2479f61d&amp;t=20260724174133" alt="オープニングアクト.png" title="オープニングアクト.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E7%90%86%E6%83%B3%E3%81%AE%E3%83%86%E3%83%B3%E3%83%9D.png.webp?rev=b8be4c0557bdd6ccba6ef64b8633ee10&amp;t=20260724174244" alt="理想のテンポ.png" title="理想のテンポ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%88%E3%83%AC%E3%83%BC%E3%83%8B%E3%83%B3%E3%82%B0%E3%81%AE%E6%88%90%E6%9E%9C.png.webp?rev=7760f75bfe45caf756fff7bfdc86f78c&amp;t=20260724174148" alt="トレーニングの成果.png" title="トレーニングの成果.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%A2%E3%83%B3%E3%83%80%E3%83%B3%E3%83%86.png.webp?rev=999ec9b29f7e36986211074f86f299a8&amp;t=20260724174120" alt="アンダンテ.png" title="アンダンテ.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%BD%9C%E5%9C%A8%E8%83%BD%E5%8A%9B.png.webp?rev=91456862fece24d0af9182bb19afe859&amp;t=20260724174229" alt="潜在能力.png" title="潜在能力.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E3%83%80%E3%82%A6%E3%83%B3.png.webp?rev=808cfc138bc2b12e0cc9172d25bf841d&amp;t=20260724174137" alt="カウントダウン.png" title="カウントダウン.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%BF%8D%E8%80%90%E5%8A%9B.png.webp?rev=11d1c68cd00a901dd86efafccd8732e0&amp;t=20260724174241" alt="忍耐力.png" title="忍耐力.png" width="43" height="43"  loading="lazy"></li></ul></li></ul>
+<ul class="list1"><li><strong>試験ごとに、以降2回まで、[指定スキル]使用後、スキルカード使用数追加+1</strong>
+<ul class="list2"><li>（計２）スターライト・積み重ね<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%A9%E3%82%A4%E3%83%88.png.webp?rev=4a4a4f7c117937fc3d4291040cad8310&amp;t=20260724173941" alt="スターライト.png" title="スターライト.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E7%A9%8D%E3%81%BF%E9%87%8D%E3%81%AD.png.webp?rev=fe3de42905472c537715429d878aa5ae&amp;t=20260724174024" alt="積み重ね.png" title="積み重ね.png" width="43" height="43"  loading="lazy"></li>
+<li>（計２）せーのっ！・アッチェレランド<br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%81%9B%E3%83%BC%E3%81%AE%E3%81%A3%EF%BC%81.png.webp?rev=639742b3924ba86b2bc77633c6735657&amp;t=20260724174141" alt="せーのっ！.png" title="せーのっ！.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%A2%E3%83%83%E3%83%81%E3%82%A7%E3%83%AC%E3%83%A9%E3%83%B3%E3%83%89.png.webp?rev=5c08dd31c6d1816e6a2ac736e36c7579&amp;t=20260725091648" alt="アッチェレランド.png" title="アッチェレランド.png" width="43" height="43"  loading="lazy"></li></ul></li></ul>
+<hr class="full_hr" />
+<h4 id="h4_content_1_3" class="heading-after-first">HIFアビリティ未実装スキル（センス/ロジック/アノマリー） <a class="anchor_super" name="bdda6989"></a> <a class="anchor_super" href="/gakumas/::cmd/edit?page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3&amp;id=bdda6989" rel="nofollow"><span class="system-icon paraedit" title="Edit"></span></a></h4>
+<p>全てのSSR(虹)スキルと、一部のSR(金)スキル（スイッチ後のスキルで眠気を発生させるもの）はHIFアビリティが存在しない。<br />
+ゼミでいくら抽選しても付かないので、あさりシールの無駄遣いに注意。<br />
+以下スキルのメモリーには虹スキルのメモリーの場合と同様に、使い勝手がよく拾い易い何か別のスキルを付けるとよい。</p>
+<ul class="list1"><li><strong>センス</strong><br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E4%B8%80%E7%99%BA%E5%8B%9D%E8%B2%A0.png.webp?rev=7063cf0f50cda6f9eaa83436adf4ce26&amp;t=20260722221248" alt="一発勝負.png" title="一発勝負.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%B9%E3%83%AA%E3%83%AA%E3%83%B3%E3%82%B0.png.webp?rev=204b10b4909cb6f035b90ae53e588f8d&amp;t=20260722221240" alt="スリリング.png" title="スリリング.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%A4%A7%E8%83%86%E4%B8%8D%E6%95%B5.png.webp?rev=43ebbb8743f1e40fd1a8fc2b1627917d&amp;t=20260722221314" alt="大胆不敵.png" title="大胆不敵.png" width="43" height="43"  loading="lazy"></li></ul>
+<ul class="list1"><li><strong>ロジック</strong><br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E5%86%92%E9%99%BA%E5%BF%83.png.webp?rev=fdfcabbe6364d712f0255b38d8d9a71e&amp;t=20260723105322" alt="冒険心.png" title="冒険心.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%B0%97%E3%81%BE%E3%81%90%E3%82%8C%E3%83%8F%E3%83%BC%E3%83%88.png.webp?rev=bf3b6506373735ddaaad4af02dced9b3&amp;t=20260723105257" alt="気まぐれハート.png" title="気まぐれハート.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E6%88%90%E9%95%B7%E7%97%9B.png.webp?rev=3bde9d358896cfb45ac7cbdc70c850c8&amp;t=20260723105317" alt="成長痛.png" title="成長痛.png" width="43" height="43"  loading="lazy"></li></ul>
+<ul class="list1"><li><strong>アノマリー</strong><br />
+<img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%95%E3%83%AB%E3%82%B9%E3%83%AD%E3%83%83%E3%83%88%E3%83%AB.png.webp?rev=0325ae494ff5402a20894ef4ca4e139c&amp;t=20260724174204" alt="フルスロットル.png" title="フルスロットル.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%83%AA%E3%82%B9%E3%82%AD%E3%83%BC%E3%83%81%E3%83%A3%E3%83%B3%E3%82%B9.png.webp?rev=109a18423eef7072142d93d121c07dd7&amp;t=20260724174210" alt="リスキーチャンス.png" title="リスキーチャンス.png" width="43" height="43"  loading="lazy"><img src="https://cdn.wikiwiki.jp/to/w/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3/::ref/%E3%82%AA%E3%83%BC%E3%83%90%E3%83%BC%E3%83%89%E3%83%A9%E3%82%A4%E3%83%96.png.webp?rev=bf293f3db518a3791d7f04db4a9edf6e&amp;t=20260724174128" alt="オーバードライブ.png" title="オーバードライブ.png" width="43" height="43"  loading="lazy"></li></ul>
+                </div>
+                <div id="main-contents-bottom">
+                    <div class="caption-flybox" >
+<div id="pc-bottom-parent-ad-container" style="min-height:250px;">
+<div id="pc-bottom-left-ad-container">
+    <!-- /19033742/WIKIWIKI_PC_BOTTOM_LEFT or /19033742/WIKIWIKI_SP_SECOND -->
+    <div id='div-gpt-ad-1567408559923-0' class="hidden-switch-class"></div>
+</div>
+<div id="pc-bottom-right-ad-container">
+    <!-- /19033742/WIKIWIKI_PC_BOTTOM_RIGHT -->
+    <div id='div-gpt-ad-1658912377789-0'></div>
+</div>
+</div>
+</div>
+
+<style>
+.pc-bottom-ad-default {
+    margin-top:120px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:flex-start;
+    gap: 10px 5px;
+}
+.pc-bottom-ad-center{
+    margin-top:120px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap: 10px 5px;
+}
+.pc-bottom-ad-mobile{
+    margin-top:20px;
+    margin-bottom:20px;
+    display:flex;
+    align-items: center;
+    flex-direction:column;
+    position:sticky;
+    z-index: 3;
+    top:45px;
+}
+</style>
+
+<script>
+(function() {
+    var body = document.getElementById('body');
+    var co = document.getElementById("pc-bottom-parent-ad-container");
+    var fh = 50;
+    if (!wi_ismobile && body.clientHeight < 620) {
+        co.style.marginTop = '200px';
+    }
+    if (wi_ismobile && body.clientWidth < 400){
+        co.classList.add("pc-bottom-ad-mobile");
+    } else if (co.clientWidth < 769) {
+        co.classList.add("pc-bottom-ad-center");
+    } else {
+        co.classList.add("pc-bottom-ad-default");
+    }
+}());
+</script>
+                </div>
+
+            </div>
+        </div>
+
+        
+                    <div class="column-left">
+                <div id="menubar">
+                                        <h2 id="h2_content_7_0" >基本メニュー</h2>
+<ul class="list1"><li><a href="/gakumas/" title="FrontPage" class="rel-wiki-page">Top</a></li>
+<li><a href="/gakumas/%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E8%B3%AA%E5%95%8F" title="よくある質問" class="rel-wiki-page">よくある質問</a></li>
+<li><a href="/gakumas/%E5%90%84%E7%A8%AE%E4%BE%BF%E5%88%A9%E3%83%AA%E3%83%B3%E3%82%AF" title="各種便利リンク" class="rel-wiki-page">各種便利リンク</a></li></ul>
+<h2 id="h2_content_7_1" class="heading-after-first">コンテスト</h2>
+<h3 id="h3_content_7_2" class="heading-after-first"><i class="plugin-fa-loader" data-fa-class="fa-solid fa-landmark"></i> コンテスト</h3>
+<ul class="list1"><li><a href="/gakumas/%E7%AC%AC52%E5%9B%9E%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88" title="第52回コンテスト" class="rel-wiki-page">第52回コンテスト</a>
+<div class="fold-container fold-open clearfix">
+    <button class="fold-toggle-button hidden-on-open"><i class="fal fa-plus-square"></i></button>
+    <button class="fold-toggle-button visible-on-open"><i class="fal fa-minus-square"></i></button>
+    <div class="fold-summary hidden-on-open">コンテスト履歴</div>
+    <div class="fold-content visible-on-open"><p>コンテスト履歴<br />
+├<a href="/gakumas/%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88%E5%B1%A5%E6%AD%B4/2026%E5%B9%B4" title="コンテスト履歴/2026年" class="rel-wiki-page">2026年～</a><br />
+└<a href="/gakumas/%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88%E5%B1%A5%E6%AD%B4/%EF%BD%9E2025%E5%B9%B4" title="コンテスト履歴/～2025年" class="rel-wiki-page">～2025年</a></p>
+</div>
+</div></li></ul>
+<h3 id="h3_content_7_3" class="heading-after-first">リンクコンテスト</h3>
+<ul class="list1"><li><a href="/gakumas/%E7%AC%AC0%E5%9B%9E%E3%83%AA%E3%83%B3%E3%82%AF%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88" title="第0回リンクコンテスト" class="rel-wiki-page">第0回リンクコンテスト</a></li>
+<li><a href="/gakumas/%E3%83%AA%E3%83%B3%E3%82%AF%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88%E5%A0%B1%E9%85%AC" title="リンクコンテスト報酬" class="rel-wiki-page">リンクコンテスト報酬</a></li></ul>
+<h3 id="h3_content_7_4" class="heading-after-first">コンテスト情報</h3>
+<ul class="list1"><li><a href="/gakumas/%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E9%96%A2%E9%80%A3" title="システム関連" class="rel-wiki-page">システム関連</a></li>
+<li><a href="/gakumas/%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88/%E3%82%BF%E3%83%BC%E3%83%B3%E5%89%B2" title="コンテスト/ターン割" class="rel-wiki-page">ターン割</a></li>
+<li><a href="/gakumas/%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88%E5%A0%B1%E9%85%AC" title="コンテスト報酬" class="rel-wiki-page">コンテスト報酬</a></li>
+<li>&#128304;<a href="/gakumas/%E5%88%9D%E5%BF%83%E8%80%85%E6%8C%87%E5%8D%97-%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88%E7%B7%A8" title="初心者指南-コンテスト編" class="rel-wiki-page">初心者指南-コンテ編</a></li></ul>
+<h2 id="h2_content_7_5" class="heading-after-first">育成関連情報</h2>
+<ul class="list1"><li>&#128304;<a href="/gakumas/%E5%88%9D%E5%BF%83%E8%80%85%E6%8C%87%E5%8D%97-%E3%82%B3%E3%82%B9%E3%83%88%E7%B7%A8" title="初心者指南-コスト編" class="rel-wiki-page">初心者指南-コスト編</a></li>
+<li><a href="/gakumas/%E5%BC%B7%E5%8C%96/%E4%BD%8E%E4%B8%8B%E7%8A%B6%E6%85%8B%E4%B8%80%E8%A6%A7" title="強化/低下状態一覧" class="rel-wiki-page">強化/低下状態一覧</a></li>
+<li><a href="/gakumas/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E8%BB%A2%E5%86%99" title="メモリー転写" class="rel-wiki-page">メモリー転写</a></li>
+<li><a href="/gakumas/%E3%82%AB%E3%83%BC%E3%83%89%E3%81%AE%E5%BC%B7%E5%8C%96%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6" title="カードの強化について" class="rel-wiki-page">カードの強化について</a></li>
+<li><a href="/gakumas/%E3%82%AB%E3%82%B9%E3%82%BF%E3%83%9E%E3%82%A4%E3%82%BA%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6" title="カスタマイズについて" class="rel-wiki-page">カスタマイズについて</a></li>
+<li><a href="/gakumas/%E3%83%A1%E3%83%A2%E3%83%AA%E5%90%88%E6%88%90" title="メモリ合成" class="rel-wiki-page">メモリ合成</a></li>
+<li><a href="/gakumas/SS%E3%83%A9%E3%83%B3%E3%82%AF%E6%8A%BD%E9%81%B8%E7%A2%BA%E5%AE%9A%E8%A1%A8" title="SSランク抽選確定表" class="rel-wiki-page">SSランク抽選確定表</a></li>
+<li><a href="/gakumas/SSS%E3%83%A9%E3%83%B3%E3%82%AF%E6%8A%BD%E9%81%B8%E7%A2%BA%E5%AE%9A%E8%A1%A8" title="SSSランク抽選確定表" class="rel-wiki-page">SSSランク抽選確定表</a></li></ul>
+<h2 id="h2_content_7_6" class="heading-after-first">プロデュースモード攻略</h2>
+<h3 id="h3_content_7_7" class="heading-after-first">定期公演「初」編</h3>
+<div class="fold-container  clearfix">
+    <button class="fold-toggle-button hidden-on-open"><i class="fal fa-plus-square"></i></button>
+    <button class="fold-toggle-button visible-on-open"><i class="fal fa-minus-square"></i></button>
+    <div class="fold-summary hidden-on-open">プロ・マスター</div>
+    <div class="fold-content visible-on-open"><p>プロ・マスター<br />
+├<a href="/gakumas/%E8%82%B2%E6%88%90%E6%96%B9%E6%B3%95%E8%80%83%E5%AF%9F" title="育成方法考察" class="rel-wiki-page">育成方法考察</a><br />
+├<a href="/gakumas/%E3%80%8C%E5%88%9D%E3%80%8D%E7%B7%A8%20%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E3%81%AE%E9%81%B8%E3%81%B3%E6%96%B9" title="「初」編 サポートカードの選び方" class="rel-wiki-page">サポカの選び方</a><br />
+├<a href="/gakumas/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%81%AE%E9%81%B8%E3%81%B3%E6%96%B9" title="メモリーの選び方" class="rel-wiki-page">メモリーの選び方</a><br />
+├<a href="/gakumas/%E3%83%86%E3%83%B3%E3%83%97%E3%83%AC%E7%B7%A8%E6%88%90" title="テンプレ編成" class="rel-wiki-page">テンプレ編成</a><br />
+├<a href="/gakumas/%E3%83%81%E3%83%A3%E3%83%AC%E3%83%B3%E3%82%B8P%E3%82%A2%E3%82%A4%E3%83%86%E3%83%A0%E3%81%AE%E9%81%B8%E3%81%B3%E6%96%B9" title="チャレンジPアイテムの選び方" class="rel-wiki-page">チャレンジPアイテム</a><br />
+├<a href="/gakumas/%E5%88%9D_%E3%83%9E%E3%82%B9%E3%82%BF%E3%83%BC%E8%82%B2%E6%88%90" title="初_マスター育成" class="rel-wiki-page">マスター育成</a><br />
+└<a href="/gakumas/Bad%E8%82%B2%E6%88%90" title="Bad育成" class="rel-wiki-page">Bad育成</a></p>
+</div>
+</div>
+<div class="fold-container fold-open clearfix">
+    <button class="fold-toggle-button hidden-on-open"><i class="fal fa-plus-square"></i></button>
+    <button class="fold-toggle-button visible-on-open"><i class="fal fa-minus-square"></i></button>
+    <div class="fold-summary hidden-on-open">レジェンド</div>
+    <div class="fold-content visible-on-open"><p>レジェンド<br />
+├<a href="/gakumas/%E5%88%9DLEGEND" title="初LEGEND" class="rel-wiki-page">基本情報</a><br />
+├<a href="/gakumas/%E5%88%9DLEGEND/%E3%83%81%E3%83%A3%E3%83%AC%E3%83%B3%E3%82%B8P%E3%82%A2%E3%82%A4%E3%83%86%E3%83%A0" title="初LEGEND/チャレンジPアイテム" class="rel-wiki-page">チャレンジPアイテム</a><br />
+└<a href="/gakumas/%E5%88%9DLEGEND/%E3%82%B3%E3%83%B3%E3%83%86%E8%82%B2%E6%88%90" title="初LEGEND/コンテ育成" class="rel-wiki-page">コンテ育成考察</a></p>
+</div>
+</div>
+<h3 id="h3_content_7_8" class="heading-after-first">N.I.A編</h3>
+<div class="fold-container  clearfix">
+    <button class="fold-toggle-button hidden-on-open"><i class="fal fa-plus-square"></i></button>
+    <button class="fold-toggle-button visible-on-open"><i class="fal fa-minus-square"></i></button>
+    <div class="fold-summary hidden-on-open">プロ</div>
+    <div class="fold-content visible-on-open"><p>プロ<br />
+├<a href="/gakumas/N.I.A%E7%AB%8B%E3%81%A1%E5%9B%9E%E3%82%8A" title="N.I.A立ち回り" class="rel-wiki-page">N.I.A 立ち回り</a><br />
+└<a href="/gakumas/N.I.A%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E3%81%AE%E9%81%B8%E3%81%B3%E6%96%B9" title="N.I.Aサポートカードの選び方" class="rel-wiki-page">N.I.A サポカの選び方</a></p>
+</div>
+</div>
+<div class="fold-container  clearfix">
+    <button class="fold-toggle-button hidden-on-open"><i class="fal fa-plus-square"></i></button>
+    <button class="fold-toggle-button visible-on-open"><i class="fal fa-minus-square"></i></button>
+    <div class="fold-summary hidden-on-open">マスター</div>
+    <div class="fold-content visible-on-open"><p>マスター<br />
+├<a href="/gakumas/N.I.A%E3%83%9E%E3%82%B9%E3%82%BF%E3%83%BC/%E5%9F%BA%E6%9C%AC" title="N.I.Aマスター/基本" class="rel-wiki-page">基本情報</a><br />
+├<a href="/gakumas/N.I.A%E3%83%9E%E3%82%B9%E3%82%BF%E3%83%BC/%E3%83%81%E3%83%A3%E3%83%AC%E3%83%B3%E3%82%B8P%E3%82%A2%E3%82%A4%E3%83%86%E3%83%A0" title="N.I.Aマスター/チャレンジPアイテム" class="rel-wiki-page">チャレンジPアイテム</a><br />
+├<a href="/gakumas/N.I.A%E3%83%9E%E3%82%B9%E3%82%BF%E3%83%BC/SS%E8%82%B2%E6%88%90" title="N.I.Aマスター/SS育成" class="rel-wiki-page">SS厳選</a><br />
+├<a href="/gakumas/N.I.A%E3%83%9E%E3%82%B9%E3%82%BF%E3%83%BC/SSS%E8%82%B2%E6%88%90" title="N.I.Aマスター/SSS育成" class="rel-wiki-page">SSS厳選</a><br />
+└<a href="/gakumas/SS%E3%83%A9%E3%83%B3%E3%82%AF%E6%8A%BD%E9%81%B8%E7%A2%BA%E5%AE%9A%E8%A1%A8" title="SSランク抽選確定表" class="rel-wiki-page">SSランク抽選確定表</a></p>
+</div>
+</div>
+<h3 id="h3_content_7_9" class="heading-after-first">H.I.F編</h3>
+<div class="fold-container fold-open clearfix">
+    <button class="fold-toggle-button hidden-on-open"><i class="fal fa-plus-square"></i></button>
+    <button class="fold-toggle-button visible-on-open"><i class="fal fa-minus-square"></i></button>
+    <div class="fold-summary hidden-on-open">H.I.F</div>
+    <div class="fold-content visible-on-open"><p>H.I.F<br />
+├<a href="/gakumas/HIF/%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1" title="HIF/基本情報" class="rel-wiki-page">基本情報</a><br />
+├<a href="/gakumas/HIF/%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88%E8%82%B2%E6%88%90" title="HIF/コンテスト育成" class="rel-wiki-page">コンテ育成</a><br />
+└<a href="/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" title="HIF/メモリーアビリティ" class="rel-wiki-page">HIFアビリティ</a></p>
+</div>
+</div>
+<h2 id="h2_content_7_10" class="heading-after-first">計算式他</h2>
+<ul class="list1"><li><a href="/gakumas/%E3%82%B9%E3%83%86%E3%83%BC%E3%82%B8%E7%B7%8F%E5%90%88%E5%8A%9B%E7%AE%97%E5%87%BA" title="ステージ総合力算出" class="rel-wiki-page">ステージ総合力算出</a></li>
+<li><a href="/gakumas/%E3%82%B3%E3%82%B9%E3%83%88%E8%A8%88%E7%AE%97%E6%96%B9%E6%B3%95" title="コスト計算方法" class="rel-wiki-page">コスト計算方法</a></li>
+<li><a href="/gakumas/AI%E6%8C%99%E5%8B%95%E3%81%BE%E3%81%A8%E3%82%81" title="AI挙動まとめ" class="rel-wiki-page">AI挙動まとめ</a></li></ul>
+<h2 id="h2_content_7_11" class="heading-after-first">データベース</h2>
+<div class="fold-container fold-open clearfix">
+    <button class="fold-toggle-button hidden-on-open"><i class="fal fa-plus-square"></i></button>
+    <button class="fold-toggle-button visible-on-open"><i class="fal fa-minus-square"></i></button>
+    <div class="fold-summary hidden-on-open"><a href="/gakumas/%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%E4%B8%80%E8%A6%A7" title="キャラクター一覧" class="rel-wiki-page">キャラクター</a></div>
+    <div class="fold-content visible-on-open"><p><a href="/gakumas/%E3%82%AD%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%BF%E3%83%BC%E4%B8%80%E8%A6%A7" title="キャラクター一覧" class="rel-wiki-page">キャラクター</a><br />
+<span class="wikicolor" style="color:#e30f25">&#9612;</span><a href="/gakumas/%E8%8A%B1%E6%B5%B7%E5%92%B2%E5%AD%A3" title="花海咲季" class="rel-wiki-page">花海咲季</a><br />
+<span class="wikicolor" style="color:#0c7bbb">&#9612;</span><a href="/gakumas/%E6%9C%88%E6%9D%91%E6%89%8B%E6%AF%AC" title="月村手毬" class="rel-wiki-page">月村手毬</a><br />
+<span class="wikicolor" style="color:#f8c112">&#9612;</span><a href="/gakumas/%E8%97%A4%E7%94%B0%E3%81%93%E3%81%A8%E3%81%AD" title="藤田ことね" class="rel-wiki-page">藤田ことね</a><br />
+<span class="wikicolor" style="color:#7b68ee">&#9612;</span><a href="/gakumas/%E9%9B%A8%E5%A4%9C%E7%87%95" title="雨夜燕" class="rel-wiki-page">雨夜燕</a><br />
+<span class="wikicolor" style="color:#7f1184">&#9612;</span><a href="/gakumas/%E6%9C%89%E6%9D%91%E9%BA%BB%E5%A4%AE" title="有村麻央" class="rel-wiki-page">有村麻央</a><br />
+<span class="wikicolor" style="color:#eafdff">&#9612;</span><a href="/gakumas/%E8%91%9B%E5%9F%8E%E3%83%AA%E3%83%BC%E3%83%AA%E3%83%A4" title="葛城リーリヤ" class="rel-wiki-page">葛城リーリヤ</a><br />
+<span class="wikicolor" style="color:#f68b1f">&#9612;</span><a href="/gakumas/%E5%80%89%E6%9C%AC%E5%8D%83%E5%A5%88" title="倉本千奈" class="rel-wiki-page">倉本千奈</a><br />
+<span class="wikicolor" style="color:#7cfc00">&#9612;</span><a href="/gakumas/%E7%B4%AB%E9%9B%B2%E6%B8%85%E5%A4%8F" title="紫雲清夏" class="rel-wiki-page">紫雲清夏</a><br />
+<span class="wikicolor" style="color:#00afcc">&#9612;</span><a href="/gakumas/%E7%AF%A0%E6%BE%A4%E5%BA%83" title="篠澤広" class="rel-wiki-page">篠澤広</a><br />
+<span class="wikicolor" style="color:#f6ae54">&#9612;</span><a href="/gakumas/%E5%8D%81%E7%8E%8B%E6%98%9F%E5%8D%97" title="十王星南" class="rel-wiki-page">十王星南</a><br />
+<span class="wikicolor" style="color:#A0B6DD">&#9612;</span><a href="/gakumas/%E7%A7%A6%E8%B0%B7%E7%BE%8E%E9%88%B4" title="秦谷美鈴" class="rel-wiki-page">秦谷美鈴</a><br />
+<span class="wikicolor" style="color:#ea533a">&#9612;</span><a href="/gakumas/%E8%8A%B1%E6%B5%B7%E4%BD%91%E8%8A%BD" title="花海佑芽" class="rel-wiki-page">花海佑芽</a><br />
+<span class="wikicolor" style="color:#f6adc6">&#9612;</span><a href="/gakumas/%E5%A7%AB%E5%B4%8E%E8%8E%89%E6%B3%A2" title="姫崎莉波" class="rel-wiki-page">姫崎莉波</a></p>
+</div>
+</div>
+<div class="fold-container fold-open clearfix">
+    <button class="fold-toggle-button hidden-on-open"><i class="fal fa-plus-square"></i></button>
+    <button class="fold-toggle-button visible-on-open"><i class="fal fa-minus-square"></i></button>
+    <div class="fold-summary hidden-on-open">スキルカード</div>
+    <div class="fold-content visible-on-open"><p><strong>スキルカード</strong><br />
+<a href="/gakumas/%E3%82%B9%E3%82%AD%E3%83%AB%E3%82%AB%E3%83%BC%E3%83%89%E4%B8%80%E8%A6%A7" title="スキルカード一覧" class="rel-wiki-page">全カード一覧</a><br />
+<a href="/gakumas/%E3%82%BB%E3%83%B3%E3%82%B9%E3%82%B9%E3%82%AD%E3%83%AB%E4%B8%80%E8%A6%A7" title="センススキル一覧" class="rel-wiki-page">センス</a><br />
+<a href="/gakumas/%E3%83%AD%E3%82%B8%E3%83%83%E3%82%AF%E3%82%B9%E3%82%AD%E3%83%AB%E4%B8%80%E8%A6%A7" title="ロジックスキル一覧" class="rel-wiki-page">ロジック</a><br />
+<a href="/gakumas/%E3%82%A2%E3%83%8E%E3%83%9E%E3%83%AA%E3%83%BC%E3%82%B9%E3%82%AD%E3%83%AB%E4%B8%80%E8%A6%A7" title="アノマリースキル一覧" class="rel-wiki-page">アノマリー</a><br />
+<a href="/gakumas/%E3%83%95%E3%83%AA%E3%83%BC%E3%82%B9%E3%82%AD%E3%83%AB%E4%B8%80%E8%A6%A7" title="フリースキル一覧" class="rel-wiki-page">フリー</a><br />
+<a href="/gakumas/%E3%82%AB%E3%82%B9%E3%82%BF%E3%83%9E%E3%82%A4%E3%82%BA%E6%97%A9%E8%A6%8B%E8%A1%A8" title="カスタマイズ早見表" class="rel-wiki-page">カスタマイズ早見表</a></p>
+</div>
+</div>
+<div class="fold-container  clearfix">
+    <button class="fold-toggle-button hidden-on-open"><i class="fal fa-plus-square"></i></button>
+    <button class="fold-toggle-button visible-on-open"><i class="fal fa-minus-square"></i></button>
+    <div class="fold-summary hidden-on-open"><a href="/gakumas/%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E4%B8%80%E8%A6%A7" title="サポートカード一覧" class="rel-wiki-page">サポートカード(更新停止中)</a></div>
+    <div class="fold-content visible-on-open"><p><a href="/gakumas/%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E4%B8%80%E8%A6%A7" title="サポートカード一覧" class="rel-wiki-page">サポートカード(更新停止中)</a></p>
+<ul class="list1"><li>効果別<br />
+<a href="/gakumas/%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA%E5%88%A5#gc8f2842" title="サポートカードカテゴリ別" class="rel-wiki-page">SP率</a><br />
+<a href="/gakumas/%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA%E5%88%A5#pd339037" title="サポートカードカテゴリ別" class="rel-wiki-page">カード強化時</a><br />
+<a href="/gakumas/%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA%E5%88%A5#j950daa4" title="サポートカードカテゴリ別" class="rel-wiki-page">カード獲得時</a><br />
+<a href="/gakumas/%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA%E5%88%A5#g0b10577" title="サポートカードカテゴリ別" class="rel-wiki-page">お休み</a><br />
+<a href="/gakumas/%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA%E5%88%A5#x420309e" title="サポートカードカテゴリ別" class="rel-wiki-page">授業</a><br />
+<a href="/gakumas/%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA%E5%88%A5#k2deac61" title="サポートカードカテゴリ別" class="rel-wiki-page">おでかけ</a><br />
+<a href="/gakumas/%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA%E5%88%A5#k0c9956f" title="サポートカードカテゴリ別" class="rel-wiki-page">相談/交換</a><br />
+<a href="/gakumas/%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA%E5%88%A5#ae5d7f65" title="サポートカードカテゴリ別" class="rel-wiki-page">活動支給</a></li></ul>
+</div>
+</div>
+<div class="fold-container  clearfix">
+    <button class="fold-toggle-button hidden-on-open"><i class="fal fa-plus-square"></i></button>
+    <button class="fold-toggle-button visible-on-open"><i class="fal fa-minus-square"></i></button>
+    <div class="fold-summary hidden-on-open">チャレンジPアイテム</div>
+    <div class="fold-content visible-on-open"><p><strong>チャレンジPアイテム</strong><br />
+<a href="/gakumas/%E3%83%81%E3%83%A3%E3%83%AC%E3%83%B3%E3%82%B8P%E3%82%A2%E3%82%A4%E3%83%86%E3%83%A0%E4%B8%80%E8%A6%A7" title="チャレンジPアイテム一覧" class="rel-wiki-page">全Pアイテム一覧</a><br />
+<a href="/gakumas/%E5%A5%BD%E8%AA%BF%E3%82%AD%E3%83%A3%E3%83%A9%E3%83%81%E3%83%A3%E3%83%AC%E3%83%B3%E3%82%B8P%E3%82%A2%E3%82%A4%E3%83%86%E3%83%A0%E4%B8%80%E8%A6%A7" title="好調キャラチャレンジPアイテム一覧" class="rel-wiki-page">好調</a><br />
+<a href="/gakumas/%E9%9B%86%E4%B8%AD%E3%82%AD%E3%83%A3%E3%83%A9%E3%83%81%E3%83%A3%E3%83%AC%E3%83%B3%E3%82%B8P%E3%82%A2%E3%82%A4%E3%83%86%E3%83%A0%E4%B8%80%E8%A6%A7" title="集中キャラチャレンジPアイテム一覧" class="rel-wiki-page">集中</a><br />
+<a href="/gakumas/%E5%A5%BD%E5%8D%B0%E8%B1%A1%E3%82%AD%E3%83%A3%E3%83%A9%E3%83%81%E3%83%A3%E3%83%AC%E3%83%B3%E3%82%B8P%E3%82%A2%E3%82%A4%E3%83%86%E3%83%A0%E4%B8%80%E8%A6%A7" title="好印象キャラチャレンジPアイテム一覧" class="rel-wiki-page">好印象</a><br />
+<a href="/gakumas/%E3%82%84%E3%82%8B%E6%B0%97%E3%82%AD%E3%83%A3%E3%83%A9%E3%83%81%E3%83%A3%E3%83%AC%E3%83%B3%E3%82%B8P%E3%82%A2%E3%82%A4%E3%83%86%E3%83%A0%E4%B8%80%E8%A6%A7" title="やる気キャラチャレンジPアイテム一覧" class="rel-wiki-page">やる気</a></p>
+</div>
+</div>
+<ul class="list1"><li><a href="/gakumas/%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88P%E3%82%A2%E3%82%A4%E3%83%86%E3%83%A0%E4%B8%80%E8%A6%A7" title="コンテストPアイテム一覧" class="rel-wiki-page">コンテストPアイテム</a></li></ul>
+<h2 id="h2_content_7_12" class="heading-after-first">他</h2>
+<ul class="list1"><li><a href="/gakumas/%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E6%AD%B4%E5%8F%B2" title="コンテストの歴史" class="rel-wiki-page">コンテストの歴史</a></li>
+<li><a href="/gakumas/Wiki%E7%94%A8%E8%AA%9E%E9%9B%86" title="Wiki用語集" class="rel-wiki-page">Wiki用語集</a></li>
+<li><a href="/gakumas/%E6%84%8F%E8%A6%8B%E6%9D%BF" title="意見板" class="rel-wiki-page">意見板</a></li>
+<li><a href="/gakumas/%E3%83%AA%E3%83%B3%E3%82%AF%E3%82%B3%E3%83%B3%E3%83%86%E3%82%B9%E3%83%88" title="リンクコンテスト" class="rel-wiki-page">リンクコンテスト</a></li></ul>
+<h2 id="h2_content_7_13" class="heading-after-first">編集用項目</h2>
+<ul class="list1"><li><a href="/gakumas/MenuBar" title="MenuBar" class="rel-wiki-page">MenuBar</a></li>
+<li><a href="/gakumas/%E3%82%AD%E3%83%A3%E3%83%A9%E5%88%A5%E3%83%9A%E3%83%BC%E3%82%B8%E3%83%86%E3%83%B3%E3%83%97%E3%83%AC" title="キャラ別ページテンプレ" class="rel-wiki-page">キャラ別テンプレ</a></li>
+<li><a href="/gakumas/includex%E3%81%AE%E4%BD%BF%E3%81%84%E6%96%B9" title="includexの使い方" class="rel-wiki-page">スキルカード引用法</a></li>
+<li><a href="/gakumas/%E3%82%B9%E3%82%AD%E3%83%AB%E3%82%AB%E3%83%BC%E3%83%89%E7%B7%A8%E9%9B%86%E8%80%85%E7%94%A8" title="スキルカード編集者用" class="rel-wiki-page">スキル一覧(編集用)</a></li>
+<li><a href="/gakumas/%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%82%AB%E3%83%BC%E3%83%89%E7%B7%A8%E9%9B%86%E8%80%85%E7%94%A8" title="サポートカード編集者用" class="rel-wiki-page">サポカ一覧(編集用)</a></li></ul>
+<h2 id="h2_content_7_14" class="heading-after-first">閲覧数</h2>
+<p><strong>現在 <span class="wikiwiki-online">?</span>人が閲覧中です</strong><br />
+今日 <span class="wikiwiki-counter wikiwiki-counter-today">?</span><br />
+昨日 <span class="wikiwiki-counter wikiwiki-counter-yesterday">?</span><br />
+合計 <span class="wikiwiki-counter wikiwiki-counter-total">?</span></p>
+
+<div class="recent-container" data-recent-hash="acf71b84c4a1a8adb039cf97166cfce7"></div>
+<div style="text-align:center">〔<a href="/gakumas/%E4%BA%BA%E6%B0%97100" title="人気100" class="rel-wiki-page"><strong>人気</strong></a>/<a href="/gakumas/%E4%BB%8A%E6%97%A5100" title="今日100" class="rel-wiki-page"><strong>今日人気</strong></a>〕〔<a href="/gakumas/RecentChanges" title="RecentChanges" class="rel-wiki-page"><strong>最新</strong></a>〕</div>
+<hr class="full_hr" />
+<div style="text-align:right"><span style="font-size:10px">T.<span class="wikiwiki-counter wikiwiki-counter-today">?</span>　Y.<span class="wikiwiki-counter wikiwiki-counter-yesterday">?</span></span><br />
+<span style="font-size:10px"><span class="wikicolor" style="color:#663300">NOW.<span class="wikiwiki-online">?</span></span></span>　<span style="font-size:10px">TOTAL.<span class="wikiwiki-counter wikiwiki-counter-total">?</span></span></div>                </div>
+                <div class="admenu-sticky">
+<!-- /19033742/WIKIWIKI_PC_MENU_STICKY -->
+<div id='div-gpt-ad-1567834179057-0'></div>
+</div>
+<script>
+if (document.documentElement.clientWidth > 805 && !wi_ismobile && wi_group === 'N' && wi_agreement === 'false' && !wi_isinbound &&
+    document.getElementById('body').clientHeight - document.getElementById('menubar').clientHeight > 1000) {
+    googletag.cmd.push(() => {
+        googletag.display(
+            googletag.defineSlot('/19033742/WIKIWIKI_PC_MENU_STICKY', [[120,600],[160,600],[1,1]], 'div-gpt-ad-1567834179057-0').addService(googletag.pubads())
+        );
+    });
+    defineSlotFlux.push({"slotID": "div-gpt-ad-1567834179057-0", "sizes": [[160,600]], "slotName":"WIKIWIKI_PC_MENU_STICKY"});
+}
+</script>
+<style>
+.admenu-sticky {
+    display: flex;
+    justify-content: center;
+    position: -webkit-sticky;
+    position: sticky;
+    margin-top: 50px;
+    top: 50px;
+    max-width: 160px;
+    margin-left: auto;
+    margin-right: auto;
+}
+</style>
+
+            </div>
+            </div>
+
+    
+    <div id="footer">
+                <div class="container">
+            <hr />
+            <div class="footer-block clearfix">
+                <div class="footer-block-item-left" id="signature">
+                    <!-- google_ad_section_start(weight=ignore) -->
+                    レンタルWIKI by <a href="https://wikiwiki.jp/" title="無料レンタルWIKIサービス">WIKIWIKI.jp*</a>&nbsp;/&nbsp;
+                    Designed by <a href="https://wikiwiki.jp/pp/skin-design-policy" title="スキンデザインのご利用についてのお願い">Olivia</a>&nbsp;/&nbsp;
+                    <a href="https://wikiwiki.jp/pp/aboutad" title="広告について">広告について</a>&nbsp;/&nbsp;
+                    無料レンタル掲示板 <a href="https://z.wikiwiki.jp/" title="zawazawa">zawazawa</a>
+                    <!-- google_ad_section_end -->
+                </div>
+                <div class="footer-block-item-right">
+                    <div class="footer-mixirss">
+                        <div class="toolbar"><a href="/gakumas/::cmd/mixirss" title="最終更新のRSS" rel="nofollow"><span class="system-icon rss"></span></a></div>                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="pageload" style="display: none" data-pageload="{&quot;time&quot;:{&quot;all&quot;:{&quot;real&quot;:0.008080005645751953,&quot;cost&quot;:0.3134582042694092},&quot;body&quot;:{&quot;real&quot;:0.002379894256591797,&quot;cost&quot;:0.28667712211608887},&quot;main&quot;:{&quot;real&quot;:0.28429722785949707,&quot;cost&quot;:0.28429722785949707},&quot;menu&quot;:{&quot;real&quot;:0.018255949020385742,&quot;cost&quot;:0.018255949020385742},&quot;head&quot;:{&quot;real&quot;:0.0018739700317382812,&quot;cost&quot;:0.0018739700317382812},&quot;foot&quot;:{&quot;real&quot;:0.0009510517120361328,&quot;cost&quot;:0.0009510517120361328}},&quot;include&quot;:0,&quot;memory&quot;:1236736,&quot;io&quot;:{&quot;read&quot;:{&quot;files&quot;:1,&quot;bytes&quot;:8,&quot;locks&quot;:1},&quot;write&quot;:{&quot;files&quot;:0,&quot;bytes&quot;:0,&quot;locks&quot;:0},&quot;directory&quot;:{&quot;traversals&quot;:0,&quot;files&quot;:0},&quot;misc&quot;:55},&quot;contentSize&quot;:{&quot;all&quot;:71324,&quot;body&quot;:47059},&quot;timestamp&quot;:&quot;2026-12-08 16:28:45&quot;}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mark.js@8.11.1/dist/jquery.mark.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/js/fontawesome.min.js" data-auto-replace-svg="false"></script>
+<script type="text/javascript" src="https://cdn.wikiwiki.jp/to/w/common/assets/dist/wikiwiki-7e53e6e799c0ebeafb04.min.js"></script>
+    <script>
+        if (window.FontAwesome) {
+            window.FontAwesome.dom.watch();
+        } else {
+            console.warn('FontAwesome is not loaded.');
+        }
+    </script>
+    <script>
+        bootLazy.addJqPluginInit('.post-button', function() {
+            this.postButton();
+        });
+    </script>
+<div id="wikiwiki-pageview-counter" data-endpoint="https://counter.wikiwiki.jp/c/gakumas/pv/HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3" style="display: none;"></div>
+<script>
+    $('#wikiwiki-pageview-counter').pageview();
+</script>
+    <script>
+        bootLazy.addJqPluginInit('.plugin-fa-loader', function() {
+            this.fontAwesomeLoader();
+        });
+    </script>
+<script type="text/javascript">
+    bootLazy.addJqPluginInit('.fold-container', function() {
+        this.fold({
+            buttonSelector: '.fold-toggle-button',
+            openClassName: 'fold-open'
+        });
+    });
+</script>
+    <script type="text/javascript">
+        bootLazy.addJqPluginInit('.recent-container[data-recent-hash="acf71b84c4a1a8adb039cf97166cfce7"]', function() {
+            this.recent({"timestamp":1792801688,"list":[{"time":1792801688,"page":"コスト計算方法","link":"/gakumas/%E3%82%B3%E3%82%B9%E3%83%88%E8%A8%88%E7%AE%97%E6%96%B9%E6%B3%95"},{"time":1792674745,"page":"初LEGEND/コンテ育成","link":"/gakumas/%E5%88%9DLEGEND/%E3%82%B3%E3%83%B3%E3%83%86%E8%82%B2%E6%88%90"},{"time":1792670181,"page":"N.I.Aマスター/SS育成","link":"/gakumas/N.I.A%E3%83%9E%E3%82%B9%E3%82%BF%E3%83%BC/SS%E8%82%B2%E6%88%90"},{"time":1792668875,"page":"初LEGEND","link":"/gakumas/%E5%88%9DLEGEND"},{"time":1792634528,"page":"十王星南","link":"/gakumas/%E5%8D%81%E7%8E%8B%E6%98%9F%E5%8D%97"},{"time":1792634374,"page":"花海佑芽","link":"/gakumas/%E8%8A%B1%E6%B5%B7%E4%BD%91%E8%8A%BD"},{"time":1792634340,"page":"姫崎莉波","link":"/gakumas/%E5%A7%AB%E5%B4%8E%E8%8E%89%E6%B3%A2"},{"time":1792634142,"page":"葛城リーリヤ","link":"/gakumas/%E8%91%9B%E5%9F%8E%E3%83%AA%E3%83%BC%E3%83%AA%E3%83%A4"},{"time":1792633883,"page":"篠澤広","link":"/gakumas/%E7%AF%A0%E6%BE%A4%E5%BA%83"},{"time":1792502274,"page":"HIF/メモリーアビリティ","link":"/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3"}]});
+        });
+    </script>
+    <script>
+        bootLazy.addJqPluginInit('#responsive-navigation', function() {
+            this.responsiveNavigation({
+                menuBarSelector: '#menubar',
+                editMenuSelector: '#edit-menu',
+
+                mainContentsBottomElement: '#main-contents-bottom',
+                sidebarBottomElement: '#sidebar-bottom',
+                menuBarContainerElement: '#contents .column-left',
+                footerElement: '#footer',
+
+                overlayAdRenderedEventName: 'overlay-ad-rendered',
+                overlayAdMarginTop: 25
+            });
+        });
+    </script>
+    <script>
+        $('#share-button-root').sharePanel({
+            title: "HIF\/メモリーアビリティ - 学園アイドルマスターコンテスト Wiki*",
+            controlPanelUrl: "https:\/\/c.wikiwiki.jp\/wiki\/gakumas\/design",
+            imageUrl: "https:\/\/icon.wikiwiki.jp\/symbolicon\/gakumas\/ogCustomImage\/6b989dcdef38.png",
+            description: "ゲームアプリ学園「アイドルマスター」のコンテストをメインとした攻略wikiです。",
+            shareUrl: "https:\/\/wikiwiki.jp\/gakumas\/HIF\/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3",
+            shortUrlRequestUrl: "\/gakumas\/::cmd\/short_url?mode=json&page=HIF%2F%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3",
+            hasOgSettings: true,
+        })
+    </script>
+<script>
+    $('#admin-contact-root').adminContact({
+        logoImgUrl: "https:\/\/icon.wikiwiki.jp\/symbolicon\/gakumas\/appleTouchIcon\/8c98310cee16.png",
+        pageTitle: "学園アイドルマスターコンテスト Wiki*",
+        controlPanelUrl: "https:\/\/c.wikiwiki.jp\/wiki\/gakumas\/settings",
+        contact: "",
+        helpLink: 'https://wikiwiki.jp/pp/admin_contact',
+    });
+</script>
+<script>
+$("#load-panel-root").loadpanel({
+    dataSelector: "#pageload",
+    helpLink: 'https://wikiwiki.jp/pp/page_load_panel'
+});
+</script>
+<script>
+    $('.admin-login-status').adminLoginStatus({
+        cookieName: 'login_session_status',
+    });
+</script>
+<script>
+    $(function() {
+        $('.search-words').searchWordHighlight({
+            paramName: 'word',
+            selector: "#content,#note",
+            limit: 10,
+            markedClassResolver: function (i) { return "word" + i; }
+        });
+    });
+</script>
+<script>$(".realtime-date").realtimeDate();</script>
+<script>
+    $("body").notificationBar();
+</script>
+<script>
+$("#contents").anchorLink({
+    url: '/gakumas/HIF/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%BC%E3%82%A2%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3',
+});
+</script>
+<script>window.lazyLoadViewingContext = {"viewingPage":"HIF\/メモリーアビリティ","viewingMode":"read"};</script>
+    <script>
+        bootLazy.addJqPluginInit('.tooltip', function() {
+            this.tooltip();
+        });
+    </script>
+    <script>
+        bootLazy.addPlainScript(function() {
+            lightbox.option({
+                resizeDuration: 0
+            });
+        });
+    </script>
+<script>
+    $(function() {
+        window.bootLazy.bootOn(document);
+    });
+</script>
+<script>
+    $(document).pukiwiki();
+</script>
+<script>
+jQuery(function() {
+    $('form').usageStatistics({
+        keyName: 'usageStatistics',
+        smsAuthCookieName: 'authkey',
+        hasPostedCookieName: '__posted2',
+    });
+    $(document).browsingStatistics({
+        keyName: 'browsingStatistics'
+    });
+});
+</script>
+</body>
+</html>

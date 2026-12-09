@@ -10,3 +10,5 @@ start_motivation,6,カスタムPアイテムの試験開始時効果
 start_good_impression,6,カスタムPアイテムの試験開始時効果
 fill_cards,logic_059/logic_060/logic_066/logic_069,応援棒で足す基本カード(やる気向けの4種から推定)
 start_hp,35,試験開始時の体力(仮)
+training,6,特訓の段階(固有スキルカードが+になるか)。p_idols.csv ではなくここに書く
+bloom,1,才能開花の段階(固有Pアイテムが+になるか)

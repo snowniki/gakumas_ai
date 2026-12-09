@@ -1,6 +1,11 @@
 ﻿key,value,note
 exams,hif_r1;hif_r2,ラウンド1とラウンド2の合計点で比べる(ラウンド1の獲得点はスコア×1.2)
 same_deck,yes,ラウンド1と2は全く同じデッキ(インターバルでのカード購入・チェンジ・カスタマイズ・ドリンク購入は考えない)
+r1_hp,full,ラウンド1は体力満タンから始まる
+r2_hp,carry,ラウンド2はラウンド1の終わりの体力を引き継ぐ
+interval_pp,,インターバルで使えるPポイント(要確認)。理想のドリンク4本を買った残りで体力を回復する
+hp_per_10pp,2,Pポイント10で体力2回復
+drink_price_pp,drinks.csv,ドリンクの値段はレア度で決まる(R 50・SR 75・SSR 100)。data/drinks.csv の price_pp 列
 drinks_per_round,4,ドリンクはラウンドごとに4本。ラウンド1で使い切っても、ラウンド2でまた同じ4本を使える
 min_deck,22,デッキは22枚以上。上限なし
 max_drinks,4,ドリンクは4本まで
@@ -15,5 +20,6 @@ p_idol,sense,Pアイドルは選べるが、センスのPアイドルだけ
 pitems,same_character,Pアイテムは選べるが、センスのもので、Pアイドルと同じキャラクターのものだけ
 hif_abilities,any,HIFアビリティは選べる(付けられるカードと種類は data/hif_abilities.csv)
 hif_ability_max,4,1デッキで付けられるHIFアビリティは4つまで
+legend,exclude,レジェンドスキル(cards.csv の legend=yes)は H.I.F では使えないのでプールから外す
 pool,data/pool_hif_event.csv,候補のカード(tools/pool_report.py で作る)
 bonus_mode,fixed,探索ではスコアボーナスを固定にする

@@ -33,6 +33,7 @@ def main():
     ap.add_argument("--plans", default="free,sense,logic,anomaly", help="候補にするプラン(カンマ区切り)")
     ap.add_argument("--owned", default="", help="持っているカードの CSV(id 列)。なければ全カード")
     ap.add_argument("--all-idol-cards", action="store_true", help="持っていない P アイドルの固有カードも候補にする")
+    ap.add_argument("--with-legend", action="store_true", help="レジェンドスキルも候補にする(H.I.F では使えない)")
     ap.add_argument("--extra", default="", help="プラン外でも使えるカード名(カンマ区切り。例 届いて!,輝くキミへ)")
     ap.add_argument("--out", default="", help="候補の一覧を書く CSV(例 data/pool_hif_mixed.csv)")
     args = ap.parse_args()
@@ -66,6 +67,9 @@ def main():
 
     pool, skipped = [], collections.Counter()
     for c in cards:
+        if c.get("legend") == "yes" and not args.with_legend:
+            skipped["レジェンドスキル(H.I.F では使えない)"] += 1
+            continue
         if c["type"] == "trouble" or c["source"] == "trouble":
             skipped["トラブルカード"] += 1
             continue
@@ -153,6 +157,8 @@ def main():
     drinks = read("data/drinks.csv")
     item_ids = {e["id"] for e in read("data/item_effects.csv")}
     dr_ok = [d for d in drinks if d["id"] in item_ids and (d["plan"] in plans)]
+    for d in dr_ok:
+        pass
     print(f"■ ドリンク: {len(drinks)} 種のうち候補(プラン対象・効果対応) {len(dr_ok)} 種")
     by = collections.Counter(d["plan"] for d in dr_ok)
     print("  " + "  ".join(f"{k}:{v}" for k, v in sorted(by.items())))
